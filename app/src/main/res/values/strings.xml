@@ -446,7 +446,7 @@
     <string name="brief_description_of_your_issue">Brief description of your issue</string>
     <string name="message">Message *</string>
     <string name="please_provide_details_about_your_inquiry">Please provide details about your inquiry…</string>
-    <string name="email_support">We typically respond within 24–48 hours.\nFor urgent matters, email us at: support@aceofbusiness.com</string>
+    <string name="email_support">We typically respond within 24–48 hours.\nFor urgent matters, email us at: aobsupport@gmail.com</string>
     <string name="sending">Sending...</string>
     <string name="please_enter_name">Please enter your name</string>
     <string name="please_enter_subject">Please enter a subject</string>
@@ -502,5 +502,12 @@
     <string name="delete_account_message">Your account and all your data will be permanently deleted: businesses, posts, comments, likes, follows, ratings and appointments. This cannot be undone.</string>
     <string name="account_deleted">Your account has been deleted</string>
     <string name="delete_account_failed">Could not delete account. Please try again.</string>
+
+    <string name="session_expired">Your session has expired. Please log in again.</string>
+    <string name="no_app_available">No app available for this action</string>
+    <string name="email_inquiry_subject">Inquiry about %1$s</string>
+    <string name="failed_to_submit_appointment">Failed to submit appointment. Please try again.</string>
+    <string name="please_enter_rejection_reason">Please enter a reason for the rejection</string>
+    <string name="rejection_reason_prefix">Reason: %1$s</string>
 
 </resources>

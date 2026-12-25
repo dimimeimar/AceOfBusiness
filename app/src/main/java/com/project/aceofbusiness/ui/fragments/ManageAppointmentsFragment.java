@@ -12,14 +12,14 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
-
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.adapters.AppointmentAdapter;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.Appointment;
 import com.project.aceofbusiness.models.Business;
+import com.project.aceofbusiness.utils.DateUtils;
+import com.project.aceofbusiness.utils.JsonUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class ManageAppointmentsFragment extends Fragment {
+public class ManageAppointmentsFragment extends BaseFragment {
     private Spinner businessFilterSpinner, statusFilterSpinner;
     private ListView appointmentsListView;
     private ProgressBar progressBar;
@@ -158,14 +158,14 @@ public class ManageAppointmentsFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             userBusinesses.clear();
                             for (int i = 0; i < results.length(); i++) {
                                 try {
                                     JSONObject obj = results.getJSONObject(i);
                                     Business business = new Business();
-                                    business.setId(obj.optString("id"));
-                                    business.setName(obj.optString("name"));
+                                    business.setId(JsonUtils.string(obj, "id"));
+                                    business.setName(JsonUtils.string(obj, "name"));
                                     userBusinesses.add(business);
                                 } catch (Exception e) {}
                             }
@@ -176,7 +176,7 @@ public class ManageAppointmentsFragment extends Fragment {
 
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             showLoading(false);
                             Toast.makeText(getContext(), getString(R.string.failed_to_load_businesses), Toast.LENGTH_SHORT).show();
                         });
@@ -230,7 +230,7 @@ public class ManageAppointmentsFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             showLoading(false);
                             allAppointments.clear();
 
@@ -238,15 +238,17 @@ public class ManageAppointmentsFragment extends Fragment {
                                 try {
                                     JSONObject obj = results.getJSONObject(i);
                                     Appointment appointment = new Appointment();
-                                    appointment.setId(obj.optString("id"));
-                                    appointment.setUserId(obj.optString("user_id"));
-                                    appointment.setBusinessId(obj.optString("business_id"));
-                                    appointment.setBusinessName(obj.optString("business_name"));
-                                    appointment.setRequestedTime(obj.optString("requested_time"));
-                                    appointment.setDescription(obj.optString("description"));
-                                    appointment.setStatus(obj.optString("status", "pending"));
-                                    appointment.setSuggestedTime(obj.optString("suggested_time"));
-                                    appointment.setRejectionReason(obj.optString("rejection_reason"));
+                                    appointment.setId(JsonUtils.string(obj, "id"));
+                                    appointment.setUserId(JsonUtils.string(obj, "user_id"));
+                                    appointment.setBusinessId(JsonUtils.string(obj, "business_id"));
+                                    appointment.setBusinessName(JsonUtils.string(obj, "business_name"));
+                                    appointment.setRequestedTime(JsonUtils.string(obj, "requested_time"));
+                                    appointment.setDescription(JsonUtils.string(obj, "description"));
+                                    appointment.setStatus(JsonUtils.string(obj, "status", "pending"));
+                                    appointment.setSuggestedTime(JsonUtils.string(obj, "suggested_time"));
+                                    appointment.setRejectionReason(JsonUtils.string(obj, "rejection_reason"));
+                                    appointment.setCreatedAt(DateUtils.parseTimestamp(JsonUtils.string(obj, "created_at")));
+                                    appointment.setRequestedDate(DateUtils.parseDay(JsonUtils.string(obj, "requested_date")));
                                     allAppointments.add(appointment);
                                 } catch (Exception e) {}
                             }
@@ -264,7 +266,7 @@ public class ManageAppointmentsFragment extends Fragment {
 
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             showLoading(false);
                             Toast.makeText(getContext(), getString(R.string.failed_to_load_appointments), Toast.LENGTH_SHORT).show();
                             showEmptyState(getString(R.string.error_loading_appointments));
@@ -332,5 +334,4 @@ public class ManageAppointmentsFragment extends Fragment {
         super.onResume();
         if (!allAppointments.isEmpty()) loadAppointments();
     }
-
 }

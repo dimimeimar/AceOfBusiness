@@ -435,7 +435,7 @@
     <string name="brief_description_of_your_issue">Breve descripción de tu problema</string>
     <string name="message">Mensaje *</string>
     <string name="please_provide_details_about_your_inquiry">Por favor, proporciona detalles sobre tu consulta…</string>
-    <string name="email_support">Normalmente respondemos en un plazo de 24 a 48 horas.\nPara asuntos urgentes, escríbenos a: support@aceofbusiness.com</string>
+    <string name="email_support">Normalmente respondemos en un plazo de 24 a 48 horas.\nPara asuntos urgentes, escríbenos a: aobsupport@gmail.com</string>
     <string name="sending">Enviando...</string>
     <string name="please_enter_name">Por favor, introduce tu nombre</string>
     <string name="please_enter_subject">Por favor, introduce un asunto</string>
@@ -488,4 +488,24 @@
     <string name="delete_account_message">Tu cuenta y todos tus datos se eliminarán de forma permanente: negocios, publicaciones, comentarios, me gusta, seguidores, valoraciones y citas. Esta acción no se puede deshacer.</string>
     <string name="account_deleted">Tu cuenta ha sido eliminada</string>
     <string name="delete_account_failed">No se pudo eliminar la cuenta. Inténtalo de nuevo.</string>
+
+    <string name="session_expired">Tu sesión ha caducado. Inicia sesión de nuevo.</string>
+    <string name="no_app_available">No hay ninguna aplicación para esta acción</string>
+    <string name="email_inquiry_subject">Consulta sobre %1$s</string>
+    <string name="failed_to_submit_appointment">No se pudo enviar la cita. Inténtalo de nuevo.</string>
+    <string name="please_enter_rejection_reason">Indica el motivo del rechazo</string>
+    <string name="rejection_reason_prefix">Motivo: %1$s</string>
+    <string name="add_photos">Añadir fotos</string>
+    <string name="no_photos_selected">Ninguna foto seleccionada</string>
+    <string name="photos_selected_count">%1$d/10 fotos seleccionadas</string>
+    <string name="max_photos_reached">Puedes seleccionar hasta 10 fotos</string>
+    <string name="cancel_accepted_appointment">Cancelar cita aceptada</string>
+    <string name="status_cancelled_label">CANCELADA</string>
+    <string name="filter_status_cancelled">Canceladas</string>
+    <string name="appointment_cancelled_notification_title">Cita cancelada</string>
+    <string name="appointment_cancelled_notification_body">Un cliente ha cancelado su cita en %1$s</string>
+    <string name="no_connection_title">Sin conexión a Internet</string>
+    <string name="no_connection_message">Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="retry">Reintentar</string>
+
 </resources>

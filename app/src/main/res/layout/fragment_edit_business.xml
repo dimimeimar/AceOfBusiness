@@ -12,7 +12,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
-        android:paddingBottom="250dp"
+        android:paddingStart="@dimen/form_side_padding"
+        android:paddingEnd="@dimen/form_side_padding"
+        android:paddingBottom="24dp"
         >
 
         <TextView
@@ -66,7 +68,7 @@
 
         <Spinner
             android:id="@+id/businessSpinner"
-            android:layout_width="280dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
             android:background="#818181"
             android:layout_marginBottom="16dp"
@@ -74,7 +76,7 @@
 
         <EditText
             android:id="@+id/editTextBusinessName"
-            android:layout_width="280dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginBottom="8dp"
             android:background="@drawable/edittext_selector"
@@ -86,7 +88,7 @@
 
         <EditText
             android:id="@+id/editTextBusinessDescription"
-            android:layout_width="280dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginBottom="8dp"
             android:background="@drawable/edittext_selector"
@@ -98,7 +100,7 @@
 
         <EditText
             android:id="@+id/editTextBusinessAddress"
-            android:layout_width="280dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginBottom="8dp"
             android:background="@drawable/edittext_selector"
@@ -110,7 +112,7 @@
 
         <EditText
             android:id="@+id/editTextBusinessPhone"
-            android:layout_width="280dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginBottom="8dp"
             android:background="@drawable/edittext_selector"
@@ -122,7 +124,7 @@
 
         <EditText
             android:id="@+id/editTextBusinessEmail"
-            android:layout_width="280dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginBottom="8dp"
             android:background="@drawable/edittext_selector"
@@ -136,7 +138,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/categoryPickerButton"
             style="@style/AppButton"
-            android:layout_width="280dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="@string/select_category"
             android:textSize="14sp" />
@@ -144,7 +146,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/updateBusinessButton"
             style="@style/AppButton"
-            android:layout_width="280dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="@string/update_business"
             android:textStyle="bold"
@@ -153,7 +155,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/deleteBusinessButton"
             style="@style/AppButton"
-            android:layout_width="280dp"
+            android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="@string/delete_business"
             android:textStyle="bold"

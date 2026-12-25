@@ -1,26 +1,16 @@
 package com.project.aceofbusiness.ui.activities;
 
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
 import com.project.aceofbusiness.R;
-import com.project.aceofbusiness.managers.LanguageManager;
 import com.project.aceofbusiness.managers.SessionManager;
 import com.project.aceofbusiness.managers.SupabaseManager;
-
-import java.util.Locale;
+import com.project.aceofbusiness.utils.UiUtils;
 
 public class MainActivity extends BaseActivity  {
     private Button openRegister, buttonLogin;
@@ -31,13 +21,9 @@ public class MainActivity extends BaseActivity  {
     protected void onCreate(Bundle savedInstanceState) {
         androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        enableDarkEdgeToEdge();
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        applyWindowInsets(findViewById(R.id.main));
 
         openRegister = findViewById(R.id.buttonRegister);
         emailET = findViewById(R.id.emailET);
@@ -45,9 +31,6 @@ public class MainActivity extends BaseActivity  {
         buttonLogin = findViewById(R.id.buttonLogin);
         forgotPasswordTV = findViewById(R.id.forgotPasswordTV);
         forgotPasswordTV.setOnClickListener(v -> showForgotPasswordDialog());
-
-        checkIfUserLoggedIn();
-        handleDeepLink(getIntent());
 
         openRegister.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, RegisterActivity.class)));
 
@@ -65,7 +48,7 @@ public class MainActivity extends BaseActivity  {
                 return;
             }
 
-            if (!isValidEmail(email)) {
+            if (!UiUtils.isValidEmail(email)) {
                 Toast.makeText(this, getString(R.string.invalid_email_address), Toast.LENGTH_LONG).show();
                 return;
             }
@@ -76,37 +59,30 @@ public class MainActivity extends BaseActivity  {
             SupabaseManager.getInstance().signIn(email, password, new SupabaseManager.AuthCallback() {
                 @Override
                 public void onSuccess(String userId, String accessToken, String refreshToken) {
-                    runOnUiThread(() -> {
-                        SessionManager.getInstance(MainActivity.this).saveSession(userId, accessToken, refreshToken);
-                        navigateToHome();
-                    });
+                    SessionManager.getInstance(MainActivity.this).saveSession(userId, accessToken, refreshToken);
+                    navigateToHome();
                 }
 
                 @Override
                 public void onError(String error) {
-                    runOnUiThread(() -> {
-                        buttonLogin.setEnabled(true);
-                        buttonLogin.setText(getString(R.string.login));
-                        Toast.makeText(MainActivity.this, getString(R.string.wrong_credentials), Toast.LENGTH_SHORT).show();
-                    });
+                    buttonLogin.setEnabled(true);
+                    buttonLogin.setText(getString(R.string.login));
+                    int message = SupabaseManager.ERROR_NETWORK.equals(error)
+                            ? R.string.no_connection_message : R.string.wrong_credentials;
+                    Toast.makeText(MainActivity.this, getString(message), Toast.LENGTH_LONG).show();
                 }
             });
         });
+
+        if (!handleDeepLink(getIntent())) checkIfUserLoggedIn();
     }
 
     @Override
-    protected void attachBaseContext(Context newBase) {
-        String lang = LanguageManager.getLanguage(newBase);
-        Locale locale = new Locale(lang);
-        Locale.setDefault(locale);
-        android.content.res.Configuration config = new android.content.res.Configuration();
-        config.setLocale(locale);
-        Context context = newBase.createConfigurationContext(config);
-        super.attachBaseContext(context);
+    protected boolean requiresSession() {
+        return false;
     }
 
     private void checkIfUserLoggedIn() {
-        SessionManager.getInstance(this).restoreSession();
         if (SessionManager.getInstance(this).hasSession()) {
             navigateToHome();
         }
@@ -119,24 +95,20 @@ public class MainActivity extends BaseActivity  {
         finish();
     }
 
-    public static boolean isValidEmail(String email) {
-        String regex = "^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$";
-        return email.matches(regex);
-    }
-
     private void showForgotPasswordDialog() {
         android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
         builder.setTitle(getString(R.string.reset_password));
 
         android.widget.EditText emailInput = new android.widget.EditText(this);
         emailInput.setHint(getString(R.string.enter_your_email));
-        emailInput.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        emailInput.setPadding(48, 24, 48, 24);
+        emailInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        emailInput.setPadding(dp(16), dp(12), dp(16), dp(12));
         builder.setView(emailInput);
 
         builder.setPositiveButton(getString(R.string.send), (dialog, which) -> {
             String email = emailInput.getText().toString().trim();
-            if (email.isEmpty() || !isValidEmail(email)) {
+            if (email.isEmpty() || !UiUtils.isValidEmail(email)) {
                 Toast.makeText(this, getString(R.string.please_enter_valid_email), Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -144,16 +116,12 @@ public class MainActivity extends BaseActivity  {
             SupabaseManager.getInstance().resetPassword(email, new SupabaseManager.SimpleCallback() {
                 @Override
                 public void onSuccess() {
-                    runOnUiThread(() -> Toast.makeText(MainActivity.this,
-                            getString(R.string.reset_email_sent),
-                            Toast.LENGTH_LONG).show());
+                    Toast.makeText(MainActivity.this, getString(R.string.reset_email_sent), Toast.LENGTH_LONG).show();
                 }
 
                 @Override
                 public void onError(String error) {
-                    runOnUiThread(() -> Toast.makeText(MainActivity.this,
-                            getString(R.string.failed_to_send_reset_email),
-                            Toast.LENGTH_SHORT).show());
+                    Toast.makeText(MainActivity.this, getString(R.string.failed_to_send_reset_email), Toast.LENGTH_SHORT).show();
                 }
             });
         });
@@ -162,34 +130,22 @@ public class MainActivity extends BaseActivity  {
         builder.show();
     }
 
-    private void handleDeepLink(Intent intent) {
-        if (intent == null || intent.getData() == null) {
-            android.util.Log.d("DeepLink", "No data in intent");
-            return;
-        }
+    private boolean handleDeepLink(Intent intent) {
+        if (intent == null || intent.getData() == null) return false;
 
         android.net.Uri data = intent.getData();
-        android.util.Log.d("DeepLink", "URI: " + data.toString());
-        android.util.Log.d("DeepLink", "Scheme: " + data.getScheme());
-        android.util.Log.d("DeepLink", "Host: " + data.getHost());
-        android.util.Log.d("DeepLink", "Query: " + data.getQuery());
+        if (!"aceofbusiness".equals(data.getScheme()) || !"reset-password".equals(data.getHost())) return false;
 
-        if ("aceofbusiness".equals(data.getScheme()) && "reset-password".equals(data.getHost())) {
-            String fragment = data.getFragment();
-            String accessToken = null;
-            if (fragment != null) {
-                for (String param : fragment.split("&")) {
-                    if (param.startsWith("access_token=")) {
-                        accessToken = param.substring("access_token=".length());
-                        break;
-                    }
-                }
-            }
-            android.util.Log.d("DeepLink", "Access token: " + accessToken);
-            if (accessToken != null) {
-                showResetPasswordDialog(accessToken);
+        String fragment = data.getFragment();
+        if (fragment == null) return false;
+
+        for (String param : fragment.split("&")) {
+            if (param.startsWith("access_token=")) {
+                showResetPasswordDialog(param.substring("access_token=".length()));
+                return true;
             }
         }
+        return false;
     }
 
     private void showResetPasswordDialog(String accessToken) {
@@ -198,7 +154,7 @@ public class MainActivity extends BaseActivity  {
         android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
         layout.setOrientation(android.widget.LinearLayout.VERTICAL);
         layout.setBackgroundColor(0xFF1A1A1A);
-        layout.setPadding(64, 48, 64, 48);
+        layout.setPadding(dp(24), dp(16), dp(24), dp(16));
 
         android.widget.TextView title = new android.widget.TextView(this);
         title.setText(getString(R.string.set_new_password));
@@ -217,7 +173,7 @@ public class MainActivity extends BaseActivity  {
                 new android.widget.LinearLayout.LayoutParams(
                         android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        subtitleParams.setMargins(0, 8, 0, 32);
+        subtitleParams.setMargins(0, dp(4), 0, dp(12));
         subtitle.setLayoutParams(subtitleParams);
         layout.addView(subtitle);
 
@@ -228,17 +184,17 @@ public class MainActivity extends BaseActivity  {
         passwordInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT |
                 android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         passwordInput.setBackgroundColor(0xFF333333);
-        passwordInput.setPadding(32, 24, 32, 24);
+        passwordInput.setPadding(dp(12), dp(10), dp(12), dp(10));
         android.widget.LinearLayout.LayoutParams inputParams =
                 new android.widget.LinearLayout.LayoutParams(
                         android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        inputParams.setMargins(0, 0, 0, 16);
+        inputParams.setMargins(0, 0, 0, dp(8));
         passwordInput.setLayoutParams(inputParams);
         layout.addView(passwordInput);
 
         android.widget.Button updateBtn = new android.widget.Button(this);
-        Toast.makeText(this, getString(R.string.password_min_length_6), Toast.LENGTH_SHORT).show();
+        updateBtn.setText(getString(R.string.update_password));
         updateBtn.setTextColor(0xFFFFFFFF);
         updateBtn.setBackgroundColor(0xFF333333);
         updateBtn.setAllCaps(false);
@@ -246,12 +202,12 @@ public class MainActivity extends BaseActivity  {
                 new android.widget.LinearLayout.LayoutParams(
                         android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        btnParams.setMargins(0, 8, 0, 0);
+        btnParams.setMargins(0, dp(4), 0, 0);
         updateBtn.setLayoutParams(btnParams);
         layout.addView(updateBtn);
 
         builder.setView(layout);
-        builder.setCancelable(false);
+        builder.setOnCancelListener(d -> checkIfUserLoggedIn());
 
         android.app.AlertDialog dialog = builder.create();
         if (dialog.getWindow() != null) {
@@ -262,7 +218,7 @@ public class MainActivity extends BaseActivity  {
         updateBtn.setOnClickListener(v -> {
             String newPassword = passwordInput.getText().toString().trim();
             if (newPassword.length() < 6) {
-                Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.password_min_length_6), Toast.LENGTH_SHORT).show();
                 return;
             }
             dialog.dismiss();
@@ -273,38 +229,22 @@ public class MainActivity extends BaseActivity  {
     }
 
     private void updatePassword(String accessToken, String newPassword) {
-        new Thread(() -> {
-            try {
-                org.json.JSONObject body = new org.json.JSONObject();
-                body.put("password", newPassword);
-
-                okhttp3.Request request = new okhttp3.Request.Builder()
-                        .url("https://ycoylrscbbnrmbgrsjtg.supabase.co/auth/v1/user")
-                        .addHeader("apikey", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inljb3lscnNjYmJucm1iZ3JzanRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQyMjk3NDQsImV4cCI6MjA3OTgwNTc0NH0.6Bov95gMAmxtq2_jPBM-wQWVOv9Mo1q1DrkpURpADbc")
-                        .addHeader("Authorization", "Bearer " + accessToken)
-                        .addHeader("Content-Type", "application/json")
-                        .put(okhttp3.RequestBody.create(body.toString(),
-                                okhttp3.MediaType.parse("application/json")))
-                        .build();
-
-                okhttp3.OkHttpClient client = new okhttp3.OkHttpClient();
-                okhttp3.Response response = client.newCall(request).execute();
-                String responseBody = response.body().string();
-                android.util.Log.e("ResetPassword", "Code: " + response.code() + " Body: " + responseBody);
-                boolean success = response.isSuccessful();
-                response.close();
-
-                runOnUiThread(() -> {
-                    if (success) {
-                        Toast.makeText(this, getString(R.string.password_updated_successfully), Toast.LENGTH_LONG).show();
-                    } else {
-                        Toast.makeText(this, getString(R.string.failed_to_update_password), Toast.LENGTH_SHORT).show();
-                    }
-                });
-            } catch (Exception e) {
-                runOnUiThread(() ->
-                        Toast.makeText(this, getString(R.string.error_with_message, e.getMessage()), Toast.LENGTH_SHORT).show());
+        SupabaseManager.getInstance().updatePassword(accessToken, newPassword, new SupabaseManager.SimpleCallback() {
+            @Override
+            public void onSuccess() {
+                Toast.makeText(MainActivity.this, getString(R.string.password_updated_successfully), Toast.LENGTH_LONG).show();
+                if (isAlive()) checkIfUserLoggedIn();
             }
-        }).start();
+
+            @Override
+            public void onError(String error) {
+                Toast.makeText(MainActivity.this, getString(R.string.failed_to_update_password), Toast.LENGTH_LONG).show();
+                if (isAlive()) checkIfUserLoggedIn();
+            }
+        });
+    }
+
+    private int dp(int value) {
+        return UiUtils.dp(this, value);
     }
 }

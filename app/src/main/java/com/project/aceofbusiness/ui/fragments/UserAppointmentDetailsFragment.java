@@ -9,24 +9,20 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
-
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.models.Appointment;
+import com.project.aceofbusiness.utils.DateUtils;
+import com.project.aceofbusiness.utils.JsonUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-
-public class UserAppointmentDetailsFragment extends Fragment {
+public class UserAppointmentDetailsFragment extends BaseFragment {
     private static final String ARG_APPOINTMENT_ID = "appointment_id";
 
     private TextView businessNameTV, requestedDateTV, requestedTimeTV;
-    private TextView descriptionTV, statusTV;
+    private TextView descriptionTV, statusTV, rejectionReasonTV;
     private LinearLayout suggestedDateLayout;
     private TextView suggestedDateInfoTV, suggestedTimeInfoTV;
     private Button acceptSuggestedDateBtn, cancelAppointmentBtn;
@@ -66,6 +62,7 @@ public class UserAppointmentDetailsFragment extends Fragment {
         requestedTimeTV = view.findViewById(R.id.requestedTimeTV);
         descriptionTV = view.findViewById(R.id.descriptionTV);
         statusTV = view.findViewById(R.id.statusTV);
+        rejectionReasonTV = view.findViewById(R.id.rejectionReasonTV);
         suggestedDateLayout = view.findViewById(R.id.suggestedDateLayout);
         suggestedDateInfoTV = view.findViewById(R.id.suggestedDateInfoTV);
         suggestedTimeInfoTV = view.findViewById(R.id.suggestedTimeInfoTV);
@@ -91,39 +88,36 @@ public class UserAppointmentDetailsFragment extends Fragment {
                     @Override
                     public void onSuccess(JSONArray results) {
                         if (results.length() == 0) {
-                            if (getActivity() != null)
-                                getActivity().runOnUiThread(() ->
-                                        Toast.makeText(getContext(), getString(R.string.appointment_not_found), Toast.LENGTH_SHORT).show());
+                            runOnUI(() ->
+                                    Toast.makeText(getContext(), getString(R.string.appointment_not_found), Toast.LENGTH_SHORT).show());
                             return;
                         }
                         try {
                             JSONObject obj = results.getJSONObject(0);
                             appointment = new Appointment();
-                            appointment.setId(obj.optString("id"));
-                            appointment.setBusinessId(obj.optString("business_id"));
-                            appointment.setBusinessName(obj.optString("business_name"));
-                            appointment.setRequestedTime(obj.optString("requested_time"));
-                            appointment.setDescription(obj.optString("description"));
-                            appointment.setStatus(obj.optString("status", "pending"));
-                            appointment.setSuggestedTime(obj.optString("suggested_time"));
+                            appointment.setId(JsonUtils.string(obj, "id"));
+                            appointment.setBusinessId(JsonUtils.string(obj, "business_id"));
+                            appointment.setBusinessName(JsonUtils.string(obj, "business_name"));
+                            appointment.setRequestedTime(JsonUtils.string(obj, "requested_time"));
+                            appointment.setDescription(JsonUtils.string(obj, "description"));
+                            appointment.setStatus(JsonUtils.string(obj, "status", "pending"));
+                            appointment.setRejectionReason(JsonUtils.string(obj, "rejection_reason"));
+                            appointment.setSuggestedTime(JsonUtils.string(obj, "suggested_time"));
 
-                            appointment.setRequestedDate(parseSupabaseDate(obj.optString("requested_date")));
-                            appointment.setSuggestedDate(parseSupabaseDate(obj.optString("suggested_date")));
+                            appointment.setRequestedDate(DateUtils.parseDay(JsonUtils.string(obj, "requested_date")));
+                            appointment.setSuggestedDate(DateUtils.parseDay(JsonUtils.string(obj, "suggested_date")));
 
-                            if (getActivity() != null)
-                                getActivity().runOnUiThread(() -> displayAppointmentDetails());
+                            runOnUI(() -> displayAppointmentDetails());
                         } catch (Exception e) {
-                            if (getActivity() != null)
-                                getActivity().runOnUiThread(() ->
-                                        Toast.makeText(getContext(), getString(R.string.failed_to_parse_appointment), Toast.LENGTH_SHORT).show());
+                            runOnUI(() ->
+                                    Toast.makeText(getContext(), getString(R.string.failed_to_parse_appointment), Toast.LENGTH_SHORT).show());
                         }
                     }
 
                     @Override
                     public void onError(String error) {
-                        if (getActivity() != null)
-                            getActivity().runOnUiThread(() ->
-                                    Toast.makeText(getContext(), getString(R.string.failed_to_load_appointment), Toast.LENGTH_SHORT).show());
+                        runOnUI(() ->
+                                Toast.makeText(getContext(), getString(R.string.failed_to_load_appointment), Toast.LENGTH_SHORT).show());
                     }
                 }
         );
@@ -134,10 +128,8 @@ public class UserAppointmentDetailsFragment extends Fragment {
 
         businessNameTV.setText(appointment.getBusinessName());
 
-        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-
         if (appointment.getRequestedDate() != null) {
-            requestedDateTV.setText(getString(R.string.requested_date_prefix, dateFormat.format(appointment.getRequestedDate())));
+            requestedDateTV.setText(getString(R.string.requested_date_prefix, DateUtils.formatDay(appointment.getRequestedDate())));
         } else {
             requestedDateTV.setText(getString(R.string.requested_date_prefix, getString(R.string.date_placeholder_dash)));
         }
@@ -148,9 +140,14 @@ public class UserAppointmentDetailsFragment extends Fragment {
         String status = appointment.getStatus();
         statusTV.setText(getString(R.string.status_prefix, getStatusLabel(status)));
 
+        String reason = appointment.getRejectionReason();
+        boolean showReason = "rejected".equals(status) && reason != null && !reason.isEmpty();
+        rejectionReasonTV.setVisibility(showReason ? View.VISIBLE : View.GONE);
+        if (showReason) rejectionReasonTV.setText(getString(R.string.rejection_reason_prefix, reason));
+
         if ("suggested".equals(status) && appointment.getSuggestedDate() != null) {
             suggestedDateLayout.setVisibility(View.VISIBLE);
-            suggestedDateInfoTV.setText(getString(R.string.suggested_date_prefix, dateFormat.format(appointment.getSuggestedDate())));
+            suggestedDateInfoTV.setText(getString(R.string.suggested_date_prefix, DateUtils.formatDay(appointment.getSuggestedDate())));
             suggestedTimeInfoTV.setText(getString(R.string.suggested_time_prefix, appointment.getSuggestedTime()));
         } else {
             suggestedDateLayout.setVisibility(View.GONE);
@@ -168,10 +165,9 @@ public class UserAppointmentDetailsFragment extends Fragment {
         }
 
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault());
             JSONObject data = new JSONObject();
             data.put("status", "accepted");
-            data.put("requested_date", sdf.format(appointment.getSuggestedDate()));
+            data.put("requested_date", DateUtils.toWireDay(appointment.getSuggestedDate()));
             data.put("requested_time", appointment.getSuggestedTime());
             data.put("suggested_date", JSONObject.NULL);
             data.put("suggested_time", JSONObject.NULL);
@@ -180,25 +176,22 @@ public class UserAppointmentDetailsFragment extends Fragment {
                     new SupabaseManager.DbCallback() {
                         @Override
                         public void onSuccess(JSONObject result) {
-                            if (getActivity() != null)
-                                getActivity().runOnUiThread(() -> {
-                                    Toast.makeText(getContext(), getString(R.string.suggested_date_accepted), Toast.LENGTH_SHORT).show();
-                                    getParentFragmentManager().popBackStack();
-                                });
+                            runOnUI(() -> {
+                                Toast.makeText(getContext(), getString(R.string.suggested_date_accepted), Toast.LENGTH_SHORT).show();
+                                closeScreen();
+                            });
                         }
 
                         @Override
                         public void onError(String error) {
-                            if (getActivity() != null)
-                                getActivity().runOnUiThread(() ->
-                                        Toast.makeText(getContext(), getString(R.string.failed_to_accept_suggested_date), Toast.LENGTH_SHORT).show());
+                            runOnUI(() ->
+                                    Toast.makeText(getContext(), getString(R.string.failed_to_accept_suggested_date), Toast.LENGTH_SHORT).show());
                         }
                     });
         } catch (Exception e) {
             Toast.makeText(getContext(), getString(R.string.error_with_message, e.getMessage()), Toast.LENGTH_SHORT).show();
         }
     }
-
 
     private void cancelAppointment() {
         if (appointment == null) return;
@@ -212,18 +205,16 @@ public class UserAppointmentDetailsFragment extends Fragment {
                         @Override
                         public void onSuccess(JSONObject result) {
                             notifyBusinessOwnerOfCancellation();
-                            if (getActivity() != null)
-                                getActivity().runOnUiThread(() -> {
-                                    Toast.makeText(getContext(), getString(R.string.appointment_cancelled), Toast.LENGTH_SHORT).show();
-                                    getParentFragmentManager().popBackStack();
-                                });
+                            runOnUI(() -> {
+                                Toast.makeText(getContext(), getString(R.string.appointment_cancelled), Toast.LENGTH_SHORT).show();
+                                closeScreen();
+                            });
                         }
 
                         @Override
                         public void onError(String error) {
-                            if (getActivity() != null)
-                                getActivity().runOnUiThread(() ->
-                                        Toast.makeText(getContext(), getString(R.string.failed_to_cancel_appointment), Toast.LENGTH_SHORT).show());
+                            runOnUI(() ->
+                                    Toast.makeText(getContext(), getString(R.string.failed_to_cancel_appointment), Toast.LENGTH_SHORT).show());
                         }
                     });
         } catch (Exception e) {
@@ -231,12 +222,12 @@ public class UserAppointmentDetailsFragment extends Fragment {
         }
     }
 
-
     private void notifyBusinessOwnerOfCancellation() {
-        if (appointment == null) return;
+        android.content.Context notificationContext = getContext();
+        if (appointment == null || notificationContext == null) return;
 
-        final String notifTitle = getString(R.string.appointment_cancelled_notification_title);
-        final String notifBody = getString(R.string.appointment_cancelled_notification_body, appointment.getBusinessName());
+        final String notifTitle = notificationContext.getString(R.string.appointment_cancelled_notification_title);
+        final String notifBody = notificationContext.getString(R.string.appointment_cancelled_notification_body, appointment.getBusinessName());
         final String businessId = appointment.getBusinessId();
         final String appointmentId = appointment.getId();
 
@@ -248,7 +239,7 @@ public class UserAppointmentDetailsFragment extends Fragment {
                     public void onSuccess(JSONArray results) {
                         if (results.length() == 0) return;
                         try {
-                            String ownerId = results.getJSONObject(0).optString("owner_id");
+                            String ownerId = JsonUtils.string(results.getJSONObject(0), "owner_id");
 
                             JSONObject notifData = new JSONObject();
                             notifData.put("user_id", ownerId);
@@ -272,47 +263,20 @@ public class UserAppointmentDetailsFragment extends Fragment {
     }
 
     private void sendPushNotification(String userId, String title, String body, String appointmentId) {
-        String accessToken = SupabaseManager.getInstance().getAccessToken();
+        try {
+            JSONObject data = new JSONObject();
+            data.put("user_id", userId);
+            data.put("title", title);
+            data.put("body", body);
+            data.put("type", "appointment_status");
+            data.put("reference_id", appointmentId);
+            data.put("reference_type", "appointment");
 
-        new Thread(() -> {
-            try {
-                JSONObject data = new JSONObject();
-                data.put("user_id", userId);
-                data.put("title", title);
-                data.put("body", body);
-                data.put("type", "appointment_status");
-                data.put("reference_id", appointmentId);
-                data.put("reference_type", "appointment");
-
-                okhttp3.Request request = new okhttp3.Request.Builder()
-                        .url("https://ycoylrscbbnrmbgrsjtg.supabase.co/functions/v1/send-push-notification")
-                        .addHeader("Authorization", "Bearer " + accessToken)
-                        .addHeader("Content-Type", "application/json")
-                        .post(okhttp3.RequestBody.create(data.toString(),
-                                okhttp3.MediaType.parse("application/json")))
-                        .build();
-
-                okhttp3.OkHttpClient client = new okhttp3.OkHttpClient();
-                okhttp3.Response response = client.newCall(request).execute();
-                response.close();
-            } catch (Exception e) {}
-        }).start();
-    }
-
-    private Date parseSupabaseDate(String dateStr) {
-        if (dateStr == null || dateStr.isEmpty()) return null;
-        String[] formats = {
-                "yyyy-MM-dd HH:mm:ssX",
-                "yyyy-MM-dd'T'HH:mm:ssX",
-                "yyyy-MM-dd HH:mm:ss",
-                "yyyy-MM-dd'T'HH:mm:ss"
-        };
-        for (String format : formats) {
-            try {
-                return new SimpleDateFormat(format, Locale.getDefault()).parse(dateStr);
-            } catch (Exception e) {}
-        }
-        return null;
+            SupabaseManager.getInstance().invokeFunction("send-push-notification", data, new SupabaseManager.SimpleCallback() {
+                @Override public void onSuccess() {}
+                @Override public void onError(String error) {}
+            });
+        } catch (Exception e) {}
     }
 
     private String getStatusLabel(String status) {

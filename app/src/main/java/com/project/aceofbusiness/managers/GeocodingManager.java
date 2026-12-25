@@ -1,5 +1,8 @@
 package com.project.aceofbusiness.managers;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -16,21 +19,23 @@ public class GeocodingManager {
     }
 
     public static void geocodeAddress(String address, GeocodingCallback callback) {
+        Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
+            HttpURLConnection connection = null;
             try {
                 String encodedAddress = java.net.URLEncoder.encode(address, "UTF-8");
                 String urlStr = "https://nominatim.openstreetmap.org/search?q=" + encodedAddress +
                         "&format=json&limit=1";
 
                 URL url = new URL(urlStr);
-                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("GET");
                 connection.setRequestProperty("User-Agent", "AceOfBusiness/1.0");
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(10000);
 
                 BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(connection.getInputStream()));
+                        new InputStreamReader(connection.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
                 StringBuilder response = new StringBuilder();
                 String line;
                 while ((line = reader.readLine()) != null) response.append(line);
@@ -38,17 +43,18 @@ public class GeocodingManager {
 
                 JSONArray results = new JSONArray(response.toString());
                 if (results.length() == 0) {
-                    callback.onError("Address not found");
+                    main.post(() -> callback.onError("Address not found"));
                     return;
                 }
 
                 JSONObject result = results.getJSONObject(0);
                 double lat = Double.parseDouble(result.getString("lat"));
                 double lon = Double.parseDouble(result.getString("lon"));
-                callback.onSuccess(lat, lon);
-
+                main.post(() -> callback.onSuccess(lat, lon));
             } catch (Exception e) {
-                callback.onError(e.getMessage());
+                main.post(() -> callback.onError(e.getMessage()));
+            } finally {
+                if (connection != null) connection.disconnect();
             }
         }).start();
     }

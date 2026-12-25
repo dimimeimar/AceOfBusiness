@@ -435,7 +435,7 @@
     <string name="brief_description_of_your_issue">Breve descrizione del tuo problema</string>
     <string name="message">Messaggio *</string>
     <string name="please_provide_details_about_your_inquiry">Fornisci dettagli sulla tua richiesta…</string>
-    <string name="email_support">Di solito rispondiamo entro 24–48 ore.\nPer questioni urgenti, scrivici a: support@aceofbusiness.com</string>
+    <string name="email_support">Di solito rispondiamo entro 24–48 ore.\nPer questioni urgenti, scrivici a: aobsupport@gmail.com</string>
     <string name="sending">Invio in corso...</string>
     <string name="please_enter_name">Inserisci il tuo nome</string>
     <string name="please_enter_subject">Inserisci un oggetto</string>
@@ -487,4 +487,24 @@
     <string name="delete_account_message">Il tuo account e tutti i tuoi dati verranno eliminati definitivamente: attività, post, commenti, mi piace, follower, valutazioni e appuntamenti. Questa azione non può essere annullata.</string>
     <string name="account_deleted">Il tuo account è stato eliminato</string>
     <string name="delete_account_failed">Impossibile eliminare l\'account. Riprova.</string>
+
+    <string name="session_expired">La sessione è scaduta. Accedi di nuovo.</string>
+    <string name="no_app_available">Nessuna app disponibile per questa azione</string>
+    <string name="email_inquiry_subject">Richiesta su %1$s</string>
+    <string name="failed_to_submit_appointment">Invio dell\'appuntamento non riuscito. Riprova.</string>
+    <string name="please_enter_rejection_reason">Inserisci il motivo del rifiuto</string>
+    <string name="rejection_reason_prefix">Motivo: %1$s</string>
+    <string name="add_photos">Aggiungi foto</string>
+    <string name="no_photos_selected">Nessuna foto selezionata</string>
+    <string name="photos_selected_count">%1$d/10 foto selezionate</string>
+    <string name="max_photos_reached">Puoi selezionare fino a 10 foto</string>
+    <string name="cancel_accepted_appointment">Annulla appuntamento accettato</string>
+    <string name="status_cancelled_label">ANNULLATO</string>
+    <string name="filter_status_cancelled">Annullati</string>
+    <string name="appointment_cancelled_notification_title">Appuntamento annullato</string>
+    <string name="appointment_cancelled_notification_body">Un cliente ha annullato il suo appuntamento presso %1$s</string>
+    <string name="no_connection_title">Nessuna connessione a Internet</string>
+    <string name="no_connection_message">Controlla la connessione e riprova.</string>
+    <string name="retry">Riprova</string>
+
 </resources>

@@ -3,7 +3,6 @@ package com.project.aceofbusiness.ui.fragments;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,20 +11,18 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
-
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
+import com.project.aceofbusiness.utils.DateUtils;
 
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-public class BookAppointmentFragment extends Fragment {
+public class BookAppointmentFragment extends BaseFragment {
     private static final String ARG_BUSINESS_ID = "business_id";
     private static final String ARG_BUSINESS_NAME = "business_name";
 
@@ -95,7 +92,7 @@ public class BookAppointmentFragment extends Fragment {
                     Calendar selected = Calendar.getInstance();
                     selected.set(year, month, dayOfMonth);
                     selectedDate = selected.getTime();
-                    selectedDateTV.setText(new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(selectedDate));
+                    selectedDateTV.setText(DateUtils.formatDay(selectedDate));
                     selectedDateTV.setVisibility(View.VISIBLE);
                 },
                 calendar.get(Calendar.YEAR),
@@ -152,7 +149,7 @@ public class BookAppointmentFragment extends Fragment {
             data.put("user_id", currentUserId);
             data.put("business_id", businessId);
             data.put("business_name", businessName);
-            data.put("requested_date", new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault()).format(selectedDate));
+            data.put("requested_date", DateUtils.toWireDay(selectedDate));
             data.put("requested_time", selectedTime);
             data.put("description", description);
             data.put("status", "pending");
@@ -160,19 +157,20 @@ public class BookAppointmentFragment extends Fragment {
             SupabaseManager.getInstance().insert("appointments", data, new SupabaseManager.DbCallback() {
                 @Override
                 public void onSuccess(JSONObject result) {
-                    getActivity().runOnUiThread(() -> {
+                    runOnUI(() -> {
                         submitAppointmentBtn.setEnabled(true);
                         submitAppointmentBtn.setText(getString(R.string.submit_appointment));
                         Toast.makeText(getContext(), getString(R.string.appointment_submitted_successfully), Toast.LENGTH_LONG).show();
-                        getParentFragmentManager().popBackStack();
+                        closeScreen();
                     });
                 }
 
                 @Override
                 public void onError(String error) {
-                    getActivity().runOnUiThread(() -> {
+                    runOnUI(() -> {
                         submitAppointmentBtn.setEnabled(true);
                         submitAppointmentBtn.setText(getString(R.string.submit_appointment));
+                        Toast.makeText(getContext(), getString(R.string.failed_to_submit_appointment), Toast.LENGTH_LONG).show();
                     });
                 }
             });

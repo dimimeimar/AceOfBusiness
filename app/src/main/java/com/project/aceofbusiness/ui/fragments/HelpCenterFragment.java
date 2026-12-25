@@ -10,15 +10,13 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
-
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.User;
-import com.project.aceofbusiness.ui.activities.MainActivity;
+import com.project.aceofbusiness.utils.UiUtils;
 
-public class HelpCenterFragment extends Fragment {
+public class HelpCenterFragment extends BaseFragment {
     private EditText nameEditText, emailEditText, subjectEditText, messageEditText;
     private Spinner categorySpinner;
     private Button submitButton;
@@ -111,7 +109,7 @@ public class HelpCenterFragment extends Fragment {
             Toast.makeText(getContext(), getString(R.string.please_enter_name), Toast.LENGTH_SHORT).show();
             return;
         }
-        if (email.isEmpty() || !MainActivity.isValidEmail(email)) {
+        if (email.isEmpty() || !UiUtils.isValidEmail(email)) {
             Toast.makeText(getContext(), getString(R.string.please_enter_valid_email), Toast.LENGTH_SHORT).show();
             return;
         }
@@ -131,55 +129,38 @@ public class HelpCenterFragment extends Fragment {
         submitButton.setEnabled(false);
         submitButton.setText(R.string.sending);
 
-        new Thread(() -> {
-            try {
-                org.json.JSONObject data = new org.json.JSONObject();
-                data.put("name", name);
-                data.put("email", email);
-                data.put("category", category);
-                data.put("subject", subject);
-                data.put("message", message);
+        org.json.JSONObject data = new org.json.JSONObject();
+        try {
+            data.put("name", name);
+            data.put("email", email);
+            data.put("category", category);
+            data.put("subject", subject);
+            data.put("message", message);
+        } catch (Exception e) {
+            onRequestFinished(false);
+            return;
+        }
 
-                okhttp3.Request request = new okhttp3.Request.Builder()
-                        .url("https://ycoylrscbbnrmbgrsjtg.supabase.co/functions/v1/send-help-email")
-                        .addHeader("Authorization", "Bearer " + SupabaseManager.getInstance().getAccessToken())
-                        .addHeader("Content-Type", "application/json")
-                        .post(okhttp3.RequestBody.create(data.toString(),
-                                okhttp3.MediaType.parse("application/json")))
-                        .build();
-
-                okhttp3.OkHttpClient client = new okhttp3.OkHttpClient();
-                okhttp3.Response response = client.newCall(request).execute();
-
-                boolean success = response.isSuccessful();
-                response.close();
-
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> {
-                        submitButton.setEnabled(true);
-                        submitButton.setText(getString(R.string.submit));
-                        if (success) {
-                            Toast.makeText(getContext(), getString(R.string.message_sent_success),
-                                    Toast.LENGTH_LONG).show();
-
-                            clearForm();
-                        } else {
-                            Toast.makeText(getContext(),
-                                    getString(R.string.message_sent_failed),
-                                    Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                }
-            } catch (Exception e) {
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> {
-                        submitButton.setEnabled(true);
-                        submitButton.setText(getString(R.string.submit));
-                        Toast.makeText(getContext(), getString(R.string.message_sent_failed), Toast.LENGTH_SHORT).show();
-                    });
-                }
+        SupabaseManager.getInstance().invokeFunction("send-help-email", data, new SupabaseManager.SimpleCallback() {
+            @Override
+            public void onSuccess() {
+                runOnUI(() -> onRequestFinished(true));
             }
-        }).start();
+
+            @Override
+            public void onError(String error) {
+                runOnUI(() -> onRequestFinished(false));
+            }
+        });
+    }
+
+    private void onRequestFinished(boolean success) {
+        submitButton.setEnabled(true);
+        submitButton.setText(getString(R.string.submit));
+        Toast.makeText(getContext(),
+                getString(success ? R.string.message_sent_success : R.string.message_sent_failed),
+                Toast.LENGTH_LONG).show();
+        if (success) clearForm();
     }
 
     private void clearForm() {

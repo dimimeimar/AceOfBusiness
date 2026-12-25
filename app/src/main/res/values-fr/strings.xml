@@ -435,7 +435,7 @@
     <string name="brief_description_of_your_issue">Brève description de votre problème</string>
     <string name="message">Message *</string>
     <string name="please_provide_details_about_your_inquiry">Veuillez fournir des détails sur votre demande…</string>
-    <string name="email_support">Nous répondons généralement sous 24 à 48 heures.\nPour les questions urgentes, contactez-nous à : support@aceofbusiness.com</string>
+    <string name="email_support">Nous répondons généralement sous 24 à 48 heures.\nPour les questions urgentes, contactez-nous à : aobsupport@gmail.com</string>
     <string name="sending">Envoi en cours...</string>
     <string name="please_enter_name">Veuillez entrer votre nom</string>
     <string name="please_enter_subject">Veuillez entrer un sujet</string>
@@ -487,4 +487,24 @@
     <string name="delete_account_message">Votre compte et toutes vos données seront définitivement supprimés : entreprises, publications, commentaires, mentions J\'aime, abonnés, évaluations et rendez-vous. Cette action est irréversible.</string>
     <string name="account_deleted">Votre compte a été supprimé</string>
     <string name="delete_account_failed">Impossible de supprimer le compte. Veuillez réessayer.</string>
+
+    <string name="session_expired">Votre session a expiré. Veuillez vous reconnecter.</string>
+    <string name="no_app_available">Aucune application disponible pour cette action</string>
+    <string name="email_inquiry_subject">Demande concernant %1$s</string>
+    <string name="failed_to_submit_appointment">Échec de l\'envoi du rendez-vous. Veuillez réessayer.</string>
+    <string name="please_enter_rejection_reason">Veuillez indiquer la raison du refus</string>
+    <string name="rejection_reason_prefix">Raison : %1$s</string>
+    <string name="add_photos">Ajouter des photos</string>
+    <string name="no_photos_selected">Aucune photo sélectionnée</string>
+    <string name="photos_selected_count">%1$d/10 photos sélectionnées</string>
+    <string name="max_photos_reached">Vous pouvez sélectionner jusqu\'à 10 photos</string>
+    <string name="cancel_accepted_appointment">Annuler le rendez-vous accepté</string>
+    <string name="status_cancelled_label">ANNULÉ</string>
+    <string name="filter_status_cancelled">Annulés</string>
+    <string name="appointment_cancelled_notification_title">Rendez-vous annulé</string>
+    <string name="appointment_cancelled_notification_body">Un client a annulé son rendez-vous chez %1$s</string>
+    <string name="no_connection_title">Pas de connexion Internet</string>
+    <string name="no_connection_message">Vérifiez votre connexion et réessayez.</string>
+    <string name="retry">Réessayer</string>
+
 </resources>

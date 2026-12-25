@@ -9,30 +9,26 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.annotation.Nullable;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.adapters.CommentAdapter;
 import com.project.aceofbusiness.managers.SupabaseManager;
+import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.Comment;
 import com.project.aceofbusiness.models.Post;
 import com.project.aceofbusiness.ui.views.CircularImageView;
+import com.project.aceofbusiness.utils.DateUtils;
+import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 
 public class PostDetailsActivity extends BaseActivity  {
     private ImageView detailLikeButton;
@@ -51,6 +47,7 @@ public class PostDetailsActivity extends BaseActivity  {
     private String businessName;
     private String businessOwnerId;
     private boolean isLiked = false;
+    private boolean likeInProgress = false;
 
     private List<Comment> commentsList = new ArrayList<>();
     private CommentAdapter commentAdapter;
@@ -60,13 +57,9 @@ public class PostDetailsActivity extends BaseActivity  {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        enableDarkEdgeToEdge();
         setContentView(R.layout.activity_post_details);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        applyWindowInsets(findViewById(R.id.main));
 
         initializeViews();
         loadPostData();
@@ -96,7 +89,8 @@ public class PostDetailsActivity extends BaseActivity  {
         post.setCaption(getIntent().getStringExtra("caption"));
         post.setImageUrl(getIntent().getStringExtra("imageUrl"));
         post.setLikes(getIntent().getIntExtra("likes", 0));
-        post.setCreatedAt(new Date(getIntent().getLongExtra("createdAt", System.currentTimeMillis())));
+        post.setCreatedAt(getIntent().hasExtra("createdAt")
+                ? new Date(getIntent().getLongExtra("createdAt", 0)) : null);
         businessName = getIntent().getStringExtra("businessName");
         post.setBusinessId(getIntent().getStringExtra("businessId"));
         businessOwnerId = getIntent().getStringExtra("ownerId");
@@ -104,7 +98,7 @@ public class PostDetailsActivity extends BaseActivity  {
 
     private void populatePostDetails() {
         detailBusinessNameTextView.setText(businessName);
-        detailPostDateTextView.setText(getTimeAgo(post.getCreatedAt()));
+        detailPostDateTextView.setText(DateUtils.timeAgo(this, post.getCreatedAt()));
         detailLikesCountTextView.setText(getString(R.string.n_likes, post.getLikes()));
 
         if (post.getCaption() != null && !post.getCaption().isEmpty()) {
@@ -139,6 +133,9 @@ public class PostDetailsActivity extends BaseActivity  {
     }
 
     private void setupImageCarousel() {
+        com.project.aceofbusiness.models.PostImage preview = new com.project.aceofbusiness.models.PostImage();
+        preview.setImageUrl(post.getImageUrl());
+        postImages.add(preview);
         carouselAdapter = new com.project.aceofbusiness.adapters.PostImageCarouselAdapter(this, postImages);
         postImagesViewPager.setAdapter(carouselAdapter);
     }
@@ -155,10 +152,10 @@ public class PostDetailsActivity extends BaseActivity  {
                             try {
                                 JSONObject obj = results.getJSONObject(i);
                                 com.project.aceofbusiness.models.PostImage img = new com.project.aceofbusiness.models.PostImage();
-                                img.setId(obj.optString("id"));
-                                img.setPostId(obj.optString("post_id"));
-                                img.setImageUrl(obj.optString("image_url"));
-                                img.setThumbnailUrl(obj.optString("thumbnail_url"));
+                                img.setId(JsonUtils.string(obj, "id"));
+                                img.setPostId(JsonUtils.string(obj, "post_id"));
+                                img.setImageUrl(JsonUtils.string(obj, "image_url"));
+                                img.setThumbnailUrl(JsonUtils.string(obj, "thumbnail_url"));
                                 img.setSortOrder(obj.optInt("sort_order", i));
                                 loaded.add(img);
                             } catch (Exception e) {}
@@ -198,7 +195,6 @@ public class PostDetailsActivity extends BaseActivity  {
                 }
         );
     }
-
 
     private void setupDotsIndicator(int count) {
         imageDotsIndicator.removeAllViews();
@@ -267,7 +263,7 @@ public class PostDetailsActivity extends BaseActivity  {
         android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
         layout.setOrientation(android.widget.LinearLayout.VERTICAL);
         layout.setBackgroundColor(0xFF1A1A1A);
-        layout.setPadding(48, 32, 48, 32);
+        layout.setPadding(dp(16), dp(12), dp(16), dp(12));
 
         TextView title = new TextView(this);
         if (replyTarget != null) {
@@ -282,7 +278,7 @@ public class PostDetailsActivity extends BaseActivity  {
         android.widget.LinearLayout.LayoutParams titleParams = new android.widget.LinearLayout.LayoutParams(
                 android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                 android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        titleParams.setMargins(0, 0, 0, 16);
+        titleParams.setMargins(0, 0, 0, dp(8));
         title.setLayoutParams(titleParams);
         layout.addView(title);
 
@@ -291,7 +287,7 @@ public class PostDetailsActivity extends BaseActivity  {
         input.setHintTextColor(0xFF666666);
         input.setTextColor(0xFFFFFFFF);
         input.setBackgroundColor(0xFF333333);
-        input.setPadding(24, 20, 24, 20);
+        input.setPadding(dp(8), dp(8), dp(8), dp(8));
         input.setTextSize(14);
         input.setMinLines(3);
         input.setMaxLines(6);
@@ -333,32 +329,29 @@ public class PostDetailsActivity extends BaseActivity  {
     private void loadComments() {
         if (post.getId() == null) return;
         loadingComments = true;
+        emptyCommentsTV.setText(getString(R.string.no_comments_yet));
+        emptyCommentsTV.setOnClickListener(null);
 
         SupabaseManager.getInstance().select(
                 "comments",
-                "post_id=eq." + post.getId() + "&select=id,post_id,user_id,parent_id,content,created_at",
+                "post_id=eq." + post.getId() + "&select=id,post_id,user_id,parent_id,content,created_at&order=created_at.asc",
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
                         if (!loadingComments) return;
                         loadingComments = false;
                         List<Comment> allComments = new ArrayList<>();
-                        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ssX", Locale.getDefault());
-
                         for (int i = 0; i < results.length(); i++) {
                             try {
                                 JSONObject obj = results.getJSONObject(i);
                                 Comment comment = new Comment();
-                                comment.setId(obj.optString("id"));
-                                comment.setPostId(obj.optString("post_id"));
-                                comment.setUserId(obj.optString("user_id"));
-                                comment.setContent(obj.optString("content"));
-                                String parentId = obj.isNull("parent_id") ? null : obj.optString("parent_id");
+                                comment.setId(JsonUtils.string(obj, "id"));
+                                comment.setPostId(JsonUtils.string(obj, "post_id"));
+                                comment.setUserId(JsonUtils.string(obj, "user_id"));
+                                comment.setContent(JsonUtils.string(obj, "content"));
+                                String parentId = obj.isNull("parent_id") ? null : JsonUtils.string(obj, "parent_id");
                                 comment.setParentId(parentId);
-                                String dateStr = obj.optString("created_at");
-                                if (!dateStr.isEmpty()) {
-                                    try { comment.setCreatedAt(sdf.parse(dateStr)); } catch (Exception e) {}
-                                }
+                                comment.setCreatedAt(DateUtils.parseTimestamp(JsonUtils.string(obj, "created_at")));
                                 allComments.add(comment);
                             } catch (Exception e) {}
                         }
@@ -368,7 +361,11 @@ public class PostDetailsActivity extends BaseActivity  {
 
                     @Override
                     public void onError(String error) {
-                        android.util.Log.e("PostDetails", "Error loading comments: " + error);
+                        loadingComments = false;
+                        if (!commentsList.isEmpty()) return;
+                        emptyCommentsTV.setText(getString(R.string.retry));
+                        emptyCommentsTV.setOnClickListener(v -> loadComments());
+                        emptyCommentsTV.setVisibility(View.VISIBLE);
                     }
                 }
         );
@@ -385,34 +382,12 @@ public class PostDetailsActivity extends BaseActivity  {
             return;
         }
 
-        final int[] loaded = {0};
-        for (Comment comment : allComments) {
-            SupabaseManager.getInstance().select(
-                    "users",
-                    "id=eq." + comment.getUserId() + "&select=display_name,email",
-                    new SupabaseManager.SelectCallback() {
-                        @Override
-                        public void onSuccess(JSONArray results) {
-                            if (results.length() > 0) {
-                                try {
-                                    JSONObject user = results.getJSONObject(0);
-                                    String name = user.optString("display_name");
-                                    if (name.isEmpty()) name = user.optString("email").split("@")[0];
-                                    comment.setDisplayName(name);
-                                } catch (Exception e) {}
-                            }
-                            loaded[0]++;
-                            if (loaded[0] == allComments.size()) buildCommentTree(allComments);
-                        }
-
-                        @Override
-                        public void onError(String error) {
-                            loaded[0]++;
-                            if (loaded[0] == allComments.size()) buildCommentTree(allComments);
-                        }
-                    }
-            );
-        }
+        List<String> userIds = new ArrayList<>();
+        for (Comment comment : allComments) userIds.add(comment.getUserId());
+        UserManager.getInstance().loadDisplayNames(userIds, names -> {
+            for (Comment comment : allComments) comment.setDisplayName(names.get(comment.getUserId()));
+            buildCommentTree(allComments);
+        });
     }
 
     private void buildCommentTree(List<Comment> allComments) {
@@ -461,8 +436,9 @@ public class PostDetailsActivity extends BaseActivity  {
                 public void onSuccess(JSONObject result) {
                     runOnUiThread(() -> {
                         replyingTo = null;
+                        if (!isAlive()) return;
                         dialog.dismiss();
-                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> loadComments(), 500);
+                        loadComments();
                     });
                 }
 
@@ -515,7 +491,8 @@ public class PostDetailsActivity extends BaseActivity  {
 
     private void toggleLike() {
         String currentUserId = SupabaseManager.getInstance().getCurrentUserId();
-        if (currentUserId == null) return;
+        if (currentUserId == null || likeInProgress) return;
+        likeInProgress = true;
         if (isLiked) unlikePost(currentUserId);
         else likePost(currentUserId);
     }
@@ -529,6 +506,7 @@ public class PostDetailsActivity extends BaseActivity  {
             SupabaseManager.getInstance().insert("likes", data, new SupabaseManager.DbCallback() {
                 @Override
                 public void onSuccess(JSONObject result) {
+                    likeInProgress = false;
                     int newLikes = post.getLikes() + 1;
                     post.setLikes(newLikes);
                     isLiked = true;
@@ -537,9 +515,11 @@ public class PostDetailsActivity extends BaseActivity  {
                         detailLikesCountTextView.setText(getString(R.string.n_likes, newLikes));
                     });
                 }
-                @Override public void onError(String error) {}
+                @Override public void onError(String error) { likeInProgress = false; }
             });
-        } catch (Exception e) {}
+        } catch (Exception e) {
+            likeInProgress = false;
+        }
     }
 
     private void unlikePost(String currentUserId) {
@@ -549,6 +529,7 @@ public class PostDetailsActivity extends BaseActivity  {
                 new SupabaseManager.SimpleCallback() {
                     @Override
                     public void onSuccess() {
+                        likeInProgress = false;
                         int newLikes = Math.max(0, post.getLikes() - 1);
                         post.setLikes(newLikes);
                         isLiked = false;
@@ -557,58 +538,18 @@ public class PostDetailsActivity extends BaseActivity  {
                             detailLikesCountTextView.setText(getString(R.string.n_likes, newLikes));
                         });
                     }
-                    @Override public void onError(String error) {}
+                    @Override public void onError(String error) { likeInProgress = false; }
                 }
         );
     }
 
-    private void loadImageFromUrl(ImageView imageView, String imagePath) {
-        if (imageView instanceof com.project.aceofbusiness.ui.views.CircularImageView) {
-            com.bumptech.glide.Glide.with(this)
-                    .asBitmap()
-                    .load(imagePath)
-                    .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL)
-                    .placeholder(R.drawable.no_image_placeholder)
-                    .error(R.drawable.no_image_placeholder)
-                    .into(new com.bumptech.glide.request.target.CustomTarget<android.graphics.Bitmap>() {
-                        @Override
-                        public void onResourceReady(@androidx.annotation.NonNull android.graphics.Bitmap resource,
-                                                    @Nullable com.bumptech.glide.request.transition.Transition<? super android.graphics.Bitmap> transition) {
-                            imageView.setImageBitmap(resource);
-                        }
-
-                        @Override
-                        public void onLoadCleared(@Nullable android.graphics.drawable.Drawable placeholder) {
-                            imageView.setImageResource(R.drawable.no_image_placeholder);
-                        }
-
-                        @Override
-                        public void onLoadFailed(@Nullable android.graphics.drawable.Drawable errorDrawable) {
-                            imageView.setImageResource(R.drawable.no_image_placeholder);
-                        }
-                    });
-        } else {
-            com.bumptech.glide.Glide.with(this)
-                    .load(imagePath)
-                    .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL)
-                    .placeholder(R.drawable.no_image_placeholder)
-                    .error(R.drawable.no_image_placeholder)
-                    .into(imageView);
-        }
-    }
-
-    private String getTimeAgo(Date date) {
-        if (date == null) return getString(R.string.unknown_label);
-        long timeAgo = System.currentTimeMillis() - date.getTime();
-        if (timeAgo < TimeUnit.MINUTES.toMillis(1)) return getString(R.string.just_now);
-        else if (timeAgo < TimeUnit.HOURS.toMillis(1)) return TimeUnit.MILLISECONDS.toMinutes(timeAgo) + getString(R.string.time_minutes);
-        else if (timeAgo < TimeUnit.DAYS.toMillis(1)) return TimeUnit.MILLISECONDS.toHours(timeAgo) + getString(R.string.time_hours);
-        else if (timeAgo < TimeUnit.DAYS.toMillis(7)) return TimeUnit.MILLISECONDS.toDays(timeAgo) + getString(R.string.time_days);
-        else return new SimpleDateFormat("MMM dd", Locale.getDefault()).format(date);
+    private int dp(int value) {
+        return UiUtils.dp(this, value);
     }
 
     private void openEditPost() {
         Intent intent = new Intent(this, HomeActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra("openEditPost", true);
         intent.putExtra("postId", post.getId());
         intent.putExtra("caption", post.getCaption());
@@ -629,8 +570,8 @@ public class PostDetailsActivity extends BaseActivity  {
                     public void onSuccess(JSONArray results) {
                         if (results.length() == 0) return;
                         try {
-                            String imageUrl = results.getJSONObject(0).optString("profile_image_url");
-                            if (!imageUrl.isEmpty()) loadImageFromUrl(businessProfileImageView, imageUrl);
+                            String imageUrl = JsonUtils.string(results.getJSONObject(0), "profile_image_url");
+                            if (isAlive()) UiUtils.loadImage(businessProfileImageView, imageUrl);
                         } catch (Exception e) {}
                     }
                     @Override public void onError(String error) {}

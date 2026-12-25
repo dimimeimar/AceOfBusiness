@@ -44,7 +44,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
         Post post = posts.get(position);
 
         holder.businessNameTextView.setText(post.getBusinessName() != null && !post.getBusinessName().isEmpty()
-                ? post.getBusinessName() : post.getBusinessId());
+                ? post.getBusinessName() : "");
 
         if (post.getImageCount() > 1) {
             holder.multiImageBadge.setText(String.valueOf(post.getImageCount()));

@@ -8,7 +8,6 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 
@@ -17,14 +16,20 @@ import com.project.aceofbusiness.adapters.PostAdapter;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.models.Business;
 import com.project.aceofbusiness.models.Post;
+import com.project.aceofbusiness.utils.BusinessMapper;
+import com.project.aceofbusiness.utils.JsonUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-public class FeedFragment extends Fragment {
+public class FeedFragment extends BaseFragment {
+    private static final int NAMES_CHUNK = 100;
+
     private RecyclerView postsRecyclerView;
     private PostAdapter postAdapter;
     private List<Post> postsList;
@@ -83,14 +88,14 @@ public class FeedFragment extends Fragment {
                             try {
                                 JSONObject obj = results.getJSONObject(i);
                                 Post post = new Post();
-                                post.setId(obj.optString("id"));
-                                post.setBusinessId(obj.optString("business_id"));
-                                post.setCaption(obj.optString("caption"));
-                                post.setImageUrl(obj.optString("image_url"));
-                                post.setThumbnailUrl(obj.optString("thumbnail_url"));
+                                post.setId(JsonUtils.string(obj, "id"));
+                                post.setBusinessId(JsonUtils.string(obj, "business_id"));
+                                post.setCaption(JsonUtils.string(obj, "caption"));
+                                post.setImageUrl(JsonUtils.string(obj, "image_url"));
+                                post.setThumbnailUrl(JsonUtils.string(obj, "thumbnail_url"));
                                 post.setImageCount(obj.optInt("image_count", 1));
                                 post.setLikes(obj.optInt("likes_count", 0));
-                                post.setBusinessName("...");
+                                post.setBusinessName("");
                                 postsList.add(post);
                             } catch (Exception e) {
                                 android.util.Log.e("FeedFragment", "Parse error: " + e.getMessage());
@@ -110,7 +115,7 @@ public class FeedFragment extends Fragment {
                         runOnUI(() -> {
                             progressBar.setVisibility(View.GONE);
                             emptyStateTextView.setVisibility(View.VISIBLE);
-                            android.util.Log.e("FeedFragment", "Error loading posts: " + error);
+                            Toast.makeText(getContext(), getString(R.string.failed_to_load_posts_simple), Toast.LENGTH_SHORT).show();
                         });
                     }
                 }
@@ -118,27 +123,39 @@ public class FeedFragment extends Fragment {
     }
 
     private void enrichPostsWithBusinessNames() {
-        for (Post post : postsList) {
-            if (post.getBusinessId() == null || post.getBusinessId().isEmpty()) continue;
-
-            SupabaseManager.getInstance().select(
-                    "businesses",
-                    "id=eq." + post.getBusinessId() + "&select=name",
-                    new SupabaseManager.SelectCallback() {
-                        @Override
-                        public void onSuccess(JSONArray results) {
-                            if (results.length() > 0) {
-                                try {
-                                    String name = results.getJSONObject(0).optString("name", getString(R.string.unknown_business));
-                                    post.setBusinessName(name);
-                                    runOnUI(() -> postAdapter.notifyDataSetChanged());
-                                } catch (Exception e) {}
-                            }
-                        }
-                        @Override public void onError(String error) {}
-                    }
-            );
+        List<Post> posts = postsList;
+        List<String> ids = new ArrayList<>();
+        for (Post post : posts) {
+            String id = post.getBusinessId();
+            if (id != null && !id.isEmpty() && !ids.contains(id)) ids.add(id);
         }
+        for (int start = 0; start < ids.size(); start += NAMES_CHUNK) {
+            loadBusinessNames(posts, ids.subList(start, Math.min(start + NAMES_CHUNK, ids.size())));
+        }
+    }
+
+    private void loadBusinessNames(List<Post> posts, List<String> ids) {
+        SupabaseManager.getInstance().select(
+                "businesses",
+                "id=in.(" + String.join(",", ids) + ")&select=id,name",
+                new SupabaseManager.SelectCallback() {
+                    @Override
+                    public void onSuccess(JSONArray results) {
+                        Map<String, String> names = new HashMap<>();
+                        for (int i = 0; i < results.length(); i++) {
+                            JSONObject row = results.optJSONObject(i);
+                            if (row != null) names.put(JsonUtils.string(row, "id"), JsonUtils.string(row, "name"));
+                        }
+                        for (Post post : posts) {
+                            String name = names.get(post.getBusinessId());
+                            if (name != null) post.setBusinessName(name);
+                        }
+                        runOnUI(() -> postAdapter.notifyDataSetChanged());
+                    }
+
+                    @Override public void onError(String error) {}
+                }
+        );
     }
 
     private void openBusinessDisplay(String businessId) {
@@ -150,32 +167,15 @@ public class FeedFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        if (results.length() == 0) return;
-                        try {
-                            JSONObject obj = results.getJSONObject(0);
-                            Business business = new Business();
-                            business.setId(obj.optString("id"));
-                            business.setName(obj.optString("name"));
-                            business.setDescription(obj.optString("description"));
-                            business.setAddress(obj.optString("address"));
-                            business.setPhone(obj.optString("phone"));
-                            business.setEmail(obj.optString("email"));
-                            business.setCategory(obj.optString("category"));
-                            business.setFollowers(obj.optInt("followers", 0));
-                            business.setRating(obj.optInt("rating_sum", 0));
-                            business.setRatingCount(obj.optInt("rating_count", 0));
-                            business.setProfileImageUrl(obj.optString("profile_image_url"));
-
-                            runOnUI(() -> {
-                                BusinessDisplayFragment fragment = BusinessDisplayFragment.newInstance(business);
-                                getParentFragmentManager().beginTransaction()
-                                        .replace(R.id.fragment_container, fragment)
-                                        .addToBackStack(null)
-                                        .commit();
-                            });
-                        } catch (Exception e) {
-                            android.util.Log.e("FeedFragment", "Parse error: " + e.getMessage());
-                        }
+                        runOnUI(() -> {
+                            JSONObject row = results.optJSONObject(0);
+                            if (row == null || getParentFragmentManager().isStateSaved()) return;
+                            Business business = BusinessMapper.fromJson(requireContext(), row);
+                            getParentFragmentManager().beginTransaction()
+                                    .replace(R.id.fragment_container, BusinessDisplayFragment.newInstance(business))
+                                    .addToBackStack(null)
+                                    .commit();
+                        });
                     }
 
                     @Override
@@ -185,11 +185,5 @@ public class FeedFragment extends Fragment {
                     }
                 }
         );
-    }
-
-    private void runOnUI(Runnable action) {
-        if (isAdded() && getActivity() != null) {
-            getActivity().runOnUiThread(action);
-        }
     }
 }

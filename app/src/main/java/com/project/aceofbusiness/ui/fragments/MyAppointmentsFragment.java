@@ -1,7 +1,6 @@
 package com.project.aceofbusiness.ui.fragments;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,22 +10,20 @@ import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
-import androidx.fragment.app.Fragment;
 
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.adapters.AppointmentAdapter;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.Appointment;
+import com.project.aceofbusiness.utils.DateUtils;
+import com.project.aceofbusiness.utils.JsonUtils;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
-public class MyAppointmentsFragment extends Fragment {
+public class MyAppointmentsFragment extends BaseFragment {
     private ListView appointmentsListView;
     private ProgressBar progressBar;
     private TextView emptyStateTV;
@@ -157,17 +154,18 @@ public class MyAppointmentsFragment extends Fragment {
                             try {
                                 org.json.JSONObject obj = results.getJSONObject(i);
                                 Appointment appointment = new Appointment();
-                                appointment.setId(obj.optString("id"));
-                                appointment.setUserId(obj.optString("user_id"));
-                                appointment.setBusinessId(obj.optString("business_id"));
-                                appointment.setBusinessName(obj.optString("business_name"));
-                                appointment.setRequestedTime(obj.optString("requested_time"));
-                                appointment.setDescription(obj.optString("description"));
-                                appointment.setStatus(obj.optString("status", "pending"));
-                                appointment.setSuggestedTime(obj.optString("suggested_time"));
-                                appointment.setRejectionReason(obj.optString("rejection_reason"));
+                                appointment.setId(JsonUtils.string(obj, "id"));
+                                appointment.setUserId(JsonUtils.string(obj, "user_id"));
+                                appointment.setBusinessId(JsonUtils.string(obj, "business_id"));
+                                appointment.setBusinessName(JsonUtils.string(obj, "business_name"));
+                                appointment.setRequestedTime(JsonUtils.string(obj, "requested_time"));
+                                appointment.setDescription(JsonUtils.string(obj, "description"));
+                                appointment.setStatus(JsonUtils.string(obj, "status", "pending"));
+                                appointment.setSuggestedTime(JsonUtils.string(obj, "suggested_time"));
+                                appointment.setRejectionReason(JsonUtils.string(obj, "rejection_reason"));
+                                appointment.setCreatedAt(DateUtils.parseTimestamp(JsonUtils.string(obj, "created_at")));
 
-                                appointment.setRequestedDate(parseSupabaseDate(obj.optString("requested_date")));
+                                appointment.setRequestedDate(DateUtils.parseDay(JsonUtils.string(obj, "requested_date")));
                                 allAppointments.add(appointment);
                             } catch (Exception e) {}
                         }
@@ -178,8 +176,8 @@ public class MyAppointmentsFragment extends Fragment {
                             return a2.getCreatedAt().compareTo(a1.getCreatedAt());
                         });
 
-                        if (getActivity() != null) {
-                            getActivity().runOnUiThread(() -> {
+                        if (isAdded()) {
+                            runOnUI(() -> {
                                 showLoading(false);
                                 if (allAppointments.isEmpty()) showEmptyState(getString(R.string.no_appointments_yet));
                                 else applyFilters();
@@ -189,8 +187,8 @@ public class MyAppointmentsFragment extends Fragment {
 
                     @Override
                     public void onError(String error) {
-                        if (getActivity() != null) {
-                            getActivity().runOnUiThread(() -> {
+                        if (isAdded()) {
+                            runOnUI(() -> {
                                 showLoading(false);
                                 showEmptyState(getString(R.string.error_loading_appointments));
                             });
@@ -199,6 +197,7 @@ public class MyAppointmentsFragment extends Fragment {
                 }
         );
     }
+
     private void applyFilters() {
         filteredAppointments.clear();
 
@@ -263,21 +262,5 @@ public class MyAppointmentsFragment extends Fragment {
         if (!allAppointments.isEmpty()) {
             loadMyAppointments();
         }
-    }
-
-    private Date parseSupabaseDate(String dateStr) {
-        if (dateStr == null || dateStr.isEmpty()) return null;
-        String[] formats = {
-                "yyyy-MM-dd HH:mm:ssX",
-                "yyyy-MM-dd'T'HH:mm:ssX",
-                "yyyy-MM-dd HH:mm:ss",
-                "yyyy-MM-dd'T'HH:mm:ss"
-        };
-        for (String format : formats) {
-            try {
-                return new SimpleDateFormat(format, Locale.getDefault()).parse(dateStr);
-            } catch (Exception e) {}
-        }
-        return null;
     }
 }

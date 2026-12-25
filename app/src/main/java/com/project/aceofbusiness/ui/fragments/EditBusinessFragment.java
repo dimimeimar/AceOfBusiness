@@ -1,7 +1,6 @@
 package com.project.aceofbusiness.ui.fragments;
 
 import android.app.Dialog;
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -21,17 +20,19 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.adapters.CategoryPickerAdapter;
+import com.project.aceofbusiness.managers.GeocodingManager;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.Business;
-import com.project.aceofbusiness.ui.activities.MainActivity;
+import com.project.aceofbusiness.utils.BusinessMapper;
+import com.project.aceofbusiness.utils.ImageUtils;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -40,7 +41,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class EditBusinessFragment extends Fragment {
+public class EditBusinessFragment extends BaseFragment {
     private Spinner businessSpinner;
     private MaterialButton categoryPickerButton;
     private EditText editTextBusinessName, editTextBusinessDescription,
@@ -51,13 +52,14 @@ public class EditBusinessFragment extends Fragment {
     private List<Business> userBusinesses;
     private List<String> categoriesList;
     private String selectedCategory = "";
+    private int selectedCategoryIndex = -1;
     private Business selectedBusiness;
     private String selectedBusinessId;
     private ImageView businessProfileImageView;
     private LinearLayout profileImageSelectionLayout;
     private Uri newProfileImageUri;
     private boolean profileImageChanged = false;
-    private ActivityResultLauncher<Intent> profileImagePickerLauncher;
+    private ActivityResultLauncher<androidx.activity.result.PickVisualMediaRequest> profileImagePickerLauncher;
 
     public EditBusinessFragment() {
     }
@@ -123,6 +125,7 @@ public class EditBusinessFragment extends Fragment {
 
         CategoryPickerAdapter adapter = new CategoryPickerAdapter(filteredList, (category, index) -> {
             selectedCategory = category;
+            selectedCategoryIndex = categoriesList.indexOf(category);
             categoryPickerButton.setText(category);
             dialog.dismiss();
         });
@@ -186,32 +189,16 @@ public class EditBusinessFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             userBusinesses.clear();
-                            for (int i = 0; i < results.length(); i++) {
-                                try {
-                                    JSONObject obj = results.getJSONObject(i);
-                                    Business business = new Business();
-                                    business.setId(obj.optString("id"));
-                                    business.setName(obj.optString("name"));
-                                    business.setDescription(obj.optString("description"));
-                                    business.setAddress(obj.optString("address"));
-                                    business.setPhone(obj.optString("phone"));
-                                    business.setEmail(obj.optString("email"));
-                                    business.setCategory(obj.optString("category"));
-                                    business.setProfileImageUrl(obj.optString("profile_image_url"));
-                                    userBusinesses.add(business);
-                                } catch (Exception e) {
-                                    android.util.Log.e("EditBusiness", "Parse error: " + e.getMessage());
-                                }
-                            }
+                            userBusinesses.addAll(BusinessMapper.fromJson(requireContext(), results));
                             updateBusinessSpinner();
                         });
                     }
 
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() ->
+                        runOnUI(() ->
                                 Toast.makeText(getContext(), getString(R.string.failed_to_load_businesses), Toast.LENGTH_SHORT).show());
                     }
                 }
@@ -233,6 +220,7 @@ public class EditBusinessFragment extends Fragment {
     private void populateBusinessData(Business business) {
         if (business == null) return;
 
+        clearFields();
         editTextBusinessName.setText(business.getName());
         editTextBusinessDescription.setText(business.getDescription());
         editTextBusinessAddress.setText(business.getAddress());
@@ -243,11 +231,12 @@ public class EditBusinessFragment extends Fragment {
 
         if (business.getCategory() != null && !business.getCategory().isEmpty()) {
             selectedCategory = business.getCategory();
+            selectedCategoryIndex = business.getCategoryIndex();
             categoryPickerButton.setText(business.getCategory());
         }
 
         if (business.getProfileImageUrl() != null && !business.getProfileImageUrl().isEmpty()) {
-            loadProfileImage(businessProfileImageView, business.getProfileImageUrl());
+            UiUtils.loadImage(businessProfileImageView, business.getProfileImageUrl());
             businessProfileImageView.setVisibility(View.VISIBLE);
             profileImageSelectionLayout.setVisibility(View.GONE);
         } else {
@@ -278,7 +267,7 @@ public class EditBusinessFragment extends Fragment {
             return;
         }
 
-        if (!MainActivity.isValidEmail(email)) {
+        if (!UiUtils.isValidEmail(email)) {
             Toast.makeText(getContext(), getString(R.string.please_enter_valid_email), Toast.LENGTH_SHORT).show();
             return;
         }
@@ -286,109 +275,128 @@ public class EditBusinessFragment extends Fragment {
         updateBusinessButton.setEnabled(false);
         updateBusinessButton.setText(getString(R.string.updating));
 
-        if (profileImageChanged && newProfileImageUri != null) {
-            uploadProfileImageAndUpdate(name, description, address, phone, email);
-        } else {
-            updateBusinessInSupabase(name, description, address, phone, email, null);
-        }
-    }
-
-    private void uploadProfileImageAndUpdate(String name, String description, String address, String phone, String email) {
-        updateBusinessButton.setText(getString(R.string.uploading_image));
-
+        Business business = selectedBusiness;
+        JSONObject data = new JSONObject();
         try {
-            android.graphics.Bitmap bitmap = android.provider.MediaStore.Images.Media.getBitmap(
-                    getActivity().getContentResolver(), newProfileImageUri);
-            bitmap = scaleBitmapIfNeeded(bitmap, 1024);
-
-            if (selectedBusiness.getProfileImageUrl() != null && !selectedBusiness.getProfileImageUrl().isEmpty()) {
-                String oldFileName = selectedBusiness.getProfileImageUrl()
-                        .substring(selectedBusiness.getProfileImageUrl().lastIndexOf("/") + 1);
-                SupabaseManager.getInstance().deleteImage(oldFileName, new SupabaseManager.SimpleCallback() {
-                    @Override public void onSuccess() {}
-                    @Override public void onError(String error) {
-                        android.util.Log.e("EditBusiness", "Failed to delete old image: " + error);
-                    }
-                });
-            }
-
-            String fileName = "business_profile_" + System.currentTimeMillis() + ".jpg";
-
-            SupabaseManager.getInstance().uploadImage(bitmap, fileName, new SupabaseManager.UploadCallback() {
-                @Override
-                public void onSuccess(String publicUrl) {
-                    getActivity().runOnUiThread(() ->
-                            updateBusinessInSupabase(name, description, address, phone, email, publicUrl));
-                }
-
-                @Override
-                public void onError(String error) {
-                    getActivity().runOnUiThread(() -> {
-                        updateBusinessButton.setEnabled(true);
-                        updateBusinessButton.setText(getString(R.string.update_business));
-                        Toast.makeText(getContext(), getString(R.string.image_upload_failed, error), Toast.LENGTH_LONG).show();
-                    });
-                }
-            });
-        } catch (Exception e) {
-            updateBusinessButton.setEnabled(true);
-            updateBusinessButton.setText(getString(R.string.update_business));
-            Toast.makeText(getContext(), getString(R.string.failed_to_process_image), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void updateBusinessInSupabase(String name, String description, String address, String phone, String email, String profileImageUrl) {
-        try {
-            JSONObject data = new JSONObject();
             data.put("name", name);
             data.put("description", description);
             data.put("address", address);
             data.put("phone", phone);
             data.put("email", email);
             data.put("category", selectedCategory);
-            if (profileImageUrl != null) {
-                data.put("profile_image_url", profileImageUrl);
+            if (selectedCategoryIndex >= 0) data.put("category_index", selectedCategoryIndex);
+        } catch (Exception e) {
+            showUpdateError(getString(R.string.error_with_message, e.getMessage()));
+            return;
+        }
+
+        if (profileImageChanged && newProfileImageUri != null) {
+            uploadProfileImage(business, data);
+        } else {
+            resolveLocation(business, data);
+        }
+    }
+
+    private void showUpdateError(String message) {
+        updateBusinessButton.setEnabled(true);
+        updateBusinessButton.setText(getString(R.string.update_business));
+        Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();
+    }
+
+    private void uploadProfileImage(Business business, JSONObject data) {
+        updateBusinessButton.setText(getString(R.string.uploading_image));
+        ImageUtils.prepare(requireContext(), newProfileImageUri, ImageUtils.PROFILE_SIZE, new ImageUtils.ImageCallback() {
+            @Override
+            public void onReady(android.graphics.Bitmap image, android.graphics.Bitmap thumbnail) {
+                String fileName = ImageUtils.newFileName("business_profile") + ".jpg";
+                SupabaseManager.getInstance().uploadImage(image, fileName, new SupabaseManager.UploadCallback() {
+                    @Override
+                    public void onSuccess(String publicUrl) {
+                        try {
+                            data.put("profile_image_url", publicUrl);
+                        } catch (Exception e) {
+                            runOnUI(() -> showUpdateError(getString(R.string.failed_to_process_image)));
+                            return;
+                        }
+                        resolveLocation(business, data);
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        runOnUI(() -> showUpdateError(getString(R.string.image_upload_failed, error)));
+                    }
+                });
             }
 
-            SupabaseManager.getInstance().update(
-                    "businesses",
-                    "id=eq." + selectedBusinessId,
-                    data,
-                    new SupabaseManager.DbCallback() {
-                        @Override
-                        public void onSuccess(JSONObject result) {
-                            getActivity().runOnUiThread(() -> {
-                                updateBusinessButton.setEnabled(true);
-                                updateBusinessButton.setText(getString(R.string.update_business));
-                                Toast.makeText(getContext(), getString(R.string.business_updated_successfully), Toast.LENGTH_SHORT).show();
-                                selectedBusiness.setName(name);
-                                selectedBusiness.setDescription(description);
-                                selectedBusiness.setAddress(address);
-                                selectedBusiness.setPhone(phone);
-                                selectedBusiness.setEmail(email);
-                                selectedBusiness.setCategory(selectedCategory);
-                                if (profileImageUrl != null) {
-                                    selectedBusiness.setProfileImageUrl(profileImageUrl);
-                                }
-                                updateBusinessSpinner();
-                            });
-                        }
+            @Override
+            public void onError() {
+                runOnUI(() -> showUpdateError(getString(R.string.failed_to_process_image)));
+            }
+        });
+    }
 
-                        @Override
-                        public void onError(String error) {
-                            getActivity().runOnUiThread(() -> {
-                                updateBusinessButton.setEnabled(true);
-                                updateBusinessButton.setText(getString(R.string.update_business));
-                                Toast.makeText(getContext(), getString(R.string.failed_to_update_business, error), Toast.LENGTH_SHORT).show();
-                            });
-                        }
-                    }
-            );
-        } catch (Exception e) {
-            updateBusinessButton.setEnabled(true);
-            updateBusinessButton.setText(getString(R.string.update_business));
-            Toast.makeText(getContext(), getString(R.string.error_with_message, e.getMessage()), Toast.LENGTH_SHORT).show();
+    private void resolveLocation(Business business, JSONObject data) {
+        String address = data.optString("address");
+        boolean addressChanged = !address.equals(business.getAddress());
+        boolean missingLocation = business.getLatitude() == 0 && business.getLongitude() == 0;
+        if (!addressChanged && !missingLocation) {
+            saveBusiness(business, data);
+            return;
         }
+
+        GeocodingManager.geocodeAddress(address, new GeocodingManager.GeocodingCallback() {
+            @Override
+            public void onSuccess(double latitude, double longitude) {
+                saveWithLocation(business, data, latitude, longitude);
+            }
+
+            @Override
+            public void onError(String error) {
+                saveWithLocation(business, data, 0, 0);
+            }
+        });
+    }
+
+    private void saveWithLocation(Business business, JSONObject data, double latitude, double longitude) {
+        try {
+            data.put("latitude", latitude);
+            data.put("longitude", longitude);
+        } catch (Exception e) {
+            runOnUI(() -> showUpdateError(getString(R.string.error_with_message, e.getMessage())));
+            return;
+        }
+        saveBusiness(business, data);
+    }
+
+    private void saveBusiness(Business business, JSONObject data) {
+        SupabaseManager.getInstance().update("businesses", "id=eq." + business.getId(), data,
+                new SupabaseManager.DbCallback() {
+                    @Override
+                    public void onSuccess(JSONObject result) {
+                        if (data.has("profile_image_url")) deleteOldProfileImage(business.getProfileImageUrl());
+                        runOnUI(() -> {
+                            updateBusinessButton.setEnabled(true);
+                            updateBusinessButton.setText(getString(R.string.update_business));
+                            Toast.makeText(getContext(), getString(R.string.business_updated_successfully), Toast.LENGTH_SHORT).show();
+                            loadUserBusinesses();
+                        });
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        runOnUI(() -> showUpdateError(getString(R.string.failed_to_update_business, error)));
+                    }
+                }
+        );
+    }
+
+    private void deleteOldProfileImage(String url) {
+        String fileName = ImageUtils.fileNameFromUrl(url);
+        if (fileName == null) return;
+        SupabaseManager.getInstance().deleteImage(fileName, new SupabaseManager.SimpleCallback() {
+            @Override public void onSuccess() {}
+            @Override public void onError(String error) {}
+        });
     }
 
     private void confirmDeleteBusiness() {
@@ -415,7 +423,7 @@ public class EditBusinessFragment extends Fragment {
                 new SupabaseManager.SimpleCallback() {
                     @Override
                     public void onSuccess() {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             deleteBusinessButton.setEnabled(true);
                             deleteBusinessButton.setText(getString(R.string.delete_business));
                             Toast.makeText(getContext(), getString(R.string.business_deleted_successfully), Toast.LENGTH_SHORT).show();
@@ -428,7 +436,7 @@ public class EditBusinessFragment extends Fragment {
 
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             deleteBusinessButton.setEnabled(true);
                             deleteBusinessButton.setText(getString(R.string.delete_business));
                             Toast.makeText(getContext(), getString(R.string.failed_to_delete_business), Toast.LENGTH_SHORT).show();
@@ -438,55 +446,22 @@ public class EditBusinessFragment extends Fragment {
         );
     }
 
-    private void loadProfileImage(ImageView imageView, String imageUrl) {
-        if (imageUrl == null || imageUrl.isEmpty() || !imageUrl.startsWith("http")) return;
-        new Thread(() -> {
-            try {
-                java.net.URL url = new java.net.URL(imageUrl);
-                android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(
-                        url.openConnection().getInputStream());
-                getActivity().runOnUiThread(() -> {
-                    if (bitmap != null) imageView.setImageBitmap(bitmap);
-                    else imageView.setImageResource(R.drawable.no_image_placeholder);
-                });
-            } catch (Exception e) {
-                getActivity().runOnUiThread(() ->
-                        imageView.setImageResource(R.drawable.no_image_placeholder));
-            }
-        }).start();
-    }
-
-    private android.graphics.Bitmap scaleBitmapIfNeeded(android.graphics.Bitmap bitmap, int maxSize) {
-        int width = bitmap.getWidth();
-        int height = bitmap.getHeight();
-        if (width <= maxSize && height <= maxSize) return bitmap;
-        float scale = Math.min((float) maxSize / width, (float) maxSize / height);
-        return android.graphics.Bitmap.createScaledBitmap(bitmap,
-                Math.round(width * scale), Math.round(height * scale), true);
-    }
-
     private void setupProfileImagePickerLauncher() {
         profileImagePickerLauncher = registerForActivityResult(
-                new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == getActivity().RESULT_OK && result.getData() != null) {
-                        Intent data = result.getData();
-                        if (data.getData() != null) {
-                            newProfileImageUri = data.getData();
-                            profileImageChanged = true;
-                            try {
-                                android.graphics.Bitmap bitmap = android.provider.MediaStore.Images.Media.getBitmap(
-                                        getActivity().getContentResolver(), newProfileImageUri);
-                                businessProfileImageView.setImageBitmap(bitmap);
-                                businessProfileImageView.setVisibility(View.VISIBLE);
-                                profileImageSelectionLayout.setVisibility(View.GONE);
-                            } catch (Exception e) {
-                                Toast.makeText(getContext(), getString(R.string.failed_to_load_image), Toast.LENGTH_SHORT).show();
-                            }
-                        }
-                    }
+                new androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
+                uri -> {
+                    if (uri == null) return;
+                    newProfileImageUri = uri;
+                    profileImageChanged = true;
+                    if (getView() != null) showSelectedProfileImage();
                 }
         );
+    }
+
+    private void showSelectedProfileImage() {
+        com.bumptech.glide.Glide.with(this).load(newProfileImageUri).centerCrop().into(businessProfileImageView);
+        businessProfileImageView.setVisibility(View.VISIBLE);
+        profileImageSelectionLayout.setVisibility(View.GONE);
     }
 
     private void setupProfileImagePicker() {
@@ -495,9 +470,9 @@ public class EditBusinessFragment extends Fragment {
     }
 
     private void openProfileImagePicker() {
-        Intent intent = new Intent(Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-        intent.setType("image/*");
-        profileImagePickerLauncher.launch(intent);
+        profileImagePickerLauncher.launch(new androidx.activity.result.PickVisualMediaRequest.Builder()
+                .setMediaType(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
     }
 
     private void clearFields() {
@@ -508,6 +483,7 @@ public class EditBusinessFragment extends Fragment {
         editTextBusinessEmail.setText("");
         categoryPickerButton.setText(getString(R.string.select_category));
         selectedCategory = "";
+        selectedCategoryIndex = -1;
         selectedBusinessId = null;
         newProfileImageUri = null;
         profileImageChanged = false;

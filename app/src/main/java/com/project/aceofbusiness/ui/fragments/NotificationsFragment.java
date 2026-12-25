@@ -8,26 +8,21 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import androidx.fragment.app.Fragment;
-
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
+import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.UiUtils;
+import com.project.aceofbusiness.utils.DateUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-import java.util.concurrent.TimeUnit;
-
-public class NotificationsFragment extends Fragment {
+public class NotificationsFragment extends BaseFragment {
 
     private LinearLayout notificationsContainer;
     private ProgressBar progressBar;
     private TextView emptyStateTV;
     private TextView markAllReadBtn;
-
 
     public static NotificationsFragment newInstance() {
         return new NotificationsFragment();
@@ -44,9 +39,6 @@ public class NotificationsFragment extends Fragment {
 
         markAllReadBtn.setOnClickListener(v -> markAllAsRead());
         loadNotifications();
-        if (getActivity() instanceof OnNotificationsReadListener) {
-            ((OnNotificationsReadListener) getActivity()).onNotificationsRead();
-        }
 
         return view;
     }
@@ -80,11 +72,11 @@ public class NotificationsFragment extends Fragment {
                             for (int i = 0; i < results.length(); i++) {
                                 try {
                                     JSONObject obj = results.getJSONObject(i);
-                                    String id = obj.optString("id");
-                                    String title = obj.optString("title");
-                                    String body = obj.optString("body");
+                                    String id = JsonUtils.string(obj, "id");
+                                    String title = JsonUtils.string(obj, "title");
+                                    String body = JsonUtils.string(obj, "body");
                                     boolean isRead = obj.optBoolean("is_read", false);
-                                    String createdAt = obj.optString("created_at");
+                                    String createdAt = JsonUtils.string(obj, "created_at");
 
                                     View itemView = createNotificationItem(id, title, body, isRead, createdAt);
                                     notificationsContainer.addView(itemView);
@@ -104,13 +96,13 @@ public class NotificationsFragment extends Fragment {
     private View createNotificationItem(String id, String title, String body, boolean isRead, String createdAt) {
         LinearLayout item = new LinearLayout(getContext());
         item.setOrientation(LinearLayout.VERTICAL);
-        item.setPadding(48, 32, 48, 32);
+        item.setPadding(dp(16), dp(12), dp(16), dp(12));
         item.setBackgroundColor(isRead ? 0xFF0A0A0A : 0xFF1A1A1A);
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.setMargins(0, 0, 0, 2);
+        params.setMargins(0, 0, 0, dp(1));
         item.setLayoutParams(params);
 
         LinearLayout headerRow = new LinearLayout(getContext());
@@ -130,7 +122,7 @@ public class NotificationsFragment extends Fragment {
         headerRow.addView(titleTV);
 
         TextView timeTV = new TextView(getContext());
-        timeTV.setText(getTimeAgo(createdAt));
+        timeTV.setText(DateUtils.timeAgo(requireContext(), DateUtils.parseTimestamp(createdAt)));
         timeTV.setTextColor(0xFF666666);
         timeTV.setTextSize(11);
         timeTV.setGravity(android.view.Gravity.END);
@@ -145,7 +137,7 @@ public class NotificationsFragment extends Fragment {
         LinearLayout.LayoutParams bodyParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        bodyParams.setMargins(0, 8, 0, 0);
+        bodyParams.setMargins(0, dp(4), 0, 0);
         bodyTV.setLayoutParams(bodyParams);
         item.addView(bodyTV);
 
@@ -156,13 +148,14 @@ public class NotificationsFragment extends Fragment {
             LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
-            footerParams.setMargins(0, 12, 0, 0);
+            footerParams.setMargins(0, dp(4), 0, 0);
             footerRow.setLayoutParams(footerParams);
 
             TextView markReadBtn = new TextView(getContext());
             markReadBtn.setText(getString(R.string.mark_as_read));
             markReadBtn.setTextColor(0xFFC3BEBE);
             markReadBtn.setTextSize(12);
+            markReadBtn.setPadding(dp(12), dp(8), 0, dp(8));
             markReadBtn.setClickable(true);
             markReadBtn.setFocusable(true);
             markReadBtn.setOnClickListener(v -> markAsRead(id));
@@ -188,6 +181,12 @@ public class NotificationsFragment extends Fragment {
         return wrapper;
     }
 
+    private void notifyActivity() {
+        if (getActivity() instanceof OnNotificationsReadListener) {
+            ((OnNotificationsReadListener) getActivity()).onNotificationsRead();
+        }
+    }
+
     private void markAsRead(String notificationId) {
         try {
             JSONObject data = new JSONObject();
@@ -200,7 +199,10 @@ public class NotificationsFragment extends Fragment {
                     new SupabaseManager.DbCallback() {
                         @Override
                         public void onSuccess(JSONObject result) {
-                            runOnUI(() -> loadNotifications());
+                            runOnUI(() -> {
+                                loadNotifications();
+                                notifyActivity();
+                            });
                         }
                         @Override public void onError(String error) {}
                     }
@@ -223,7 +225,10 @@ public class NotificationsFragment extends Fragment {
                     new SupabaseManager.DbCallback() {
                         @Override
                         public void onSuccess(JSONObject result) {
-                            runOnUI(() -> loadNotifications());
+                            runOnUI(() -> {
+                                loadNotifications();
+                                notifyActivity();
+                            });
                         }
                         @Override public void onError(String error) {}
                     }
@@ -231,37 +236,8 @@ public class NotificationsFragment extends Fragment {
         } catch (Exception e) {}
     }
 
-    private String getTimeAgo(String dateStr) {
-        try {
-            if (dateStr == null || dateStr.isEmpty()) return "";
-            String[] formats = {
-                    "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX",
-                    "yyyy-MM-dd'T'HH:mm:ssXXX",
-                    "yyyy-MM-dd'T'HH:mm:ss",
-                    "yyyy-MM-dd HH:mm:ssX"
-            };
-            Date date = null;
-            for (String format : formats) {
-                try {
-                    date = new SimpleDateFormat(format, Locale.getDefault()).parse(dateStr);
-                    if (date != null) break;
-                } catch (Exception e) {}
-            }
-            if (date == null) return "";
-            long diff = System.currentTimeMillis() - date.getTime();
-            if (diff < TimeUnit.MINUTES.toMillis(1)) return getString(R.string.just_now);
-            else if (diff < TimeUnit.HOURS.toMillis(1)) return TimeUnit.MILLISECONDS.toMinutes(diff) + getString(R.string.time_minutes);
-            else if (diff < TimeUnit.DAYS.toMillis(1)) return TimeUnit.MILLISECONDS.toHours(diff) + getString(R.string.time_hours);
-            else return TimeUnit.MILLISECONDS.toDays(diff) + getString(R.string.time_days);
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
-    private void runOnUI(Runnable action) {
-        if (isAdded() && getActivity() != null) {
-            getActivity().runOnUiThread(action);
-        }
+    private int dp(int value) {
+        return UiUtils.dp(requireContext(), value);
     }
 
     public interface OnNotificationsReadListener {

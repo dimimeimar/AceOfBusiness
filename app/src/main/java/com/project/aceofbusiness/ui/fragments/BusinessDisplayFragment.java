@@ -13,8 +13,6 @@ import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
-
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
@@ -22,18 +20,18 @@ import com.project.aceofbusiness.models.Business;
 import com.project.aceofbusiness.models.Post;
 import com.project.aceofbusiness.ui.activities.FollowersListActivity;
 import com.project.aceofbusiness.ui.activities.PostDetailsActivity;
+import com.project.aceofbusiness.utils.DateUtils;
+import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 
-public class BusinessDisplayFragment extends Fragment {
+public class BusinessDisplayFragment extends BaseFragment {
     private static final String ARG_BUSINESS_ID = "business_id";
     private static final String ARG_BUSINESS_NAME = "business_name";
     private static final String ARG_BUSINESS_DESCRIPTION = "business_description";
@@ -99,8 +97,8 @@ public class BusinessDisplayFragment extends Fragment {
             business.setEmail(getArguments().getString(ARG_BUSINESS_EMAIL));
             business.setCategory(getArguments().getString(ARG_BUSINESS_CATEGORY));
             business.setFollowers(getArguments().getInt(ARG_BUSINESS_FOLLOWERS, 0));
-            business.setRating(getArguments().getInt(ARG_BUSINESS_RATING, 5));
-            business.setRatingCount(getArguments().getInt(ARG_BUSINESS_RATING_COUNT, 1));
+            business.setRating(getArguments().getInt(ARG_BUSINESS_RATING, 0));
+            business.setRatingCount(getArguments().getInt(ARG_BUSINESS_RATING_COUNT, 0));
             business.setProfileImageUrl(getArguments().getString(ARG_BUSINESS_PROFILE_IMAGE));
         }
     }
@@ -114,7 +112,7 @@ public class BusinessDisplayFragment extends Fragment {
         setupClickListeners();
         setupTabNavigation();
         checkIfFollowing();
-        recalculateBusinessRating();
+        refreshBusinessRating(false);
         setupFollowButton();
         loadBusinessPosts();
         return view;
@@ -141,17 +139,13 @@ public class BusinessDisplayFragment extends Fragment {
     private void populateBusinessInfo() {
         if (business == null) return;
 
-        if (businessNameTV != null) businessNameTV.setText(business.getName() != null ? business.getName() : "Unknown Business");
-        if (businessCategoryTV != null) businessCategoryTV.setText(business.getCategory() != null ? business.getCategory() : "Uncategorized");
+        if (businessNameTV != null) businessNameTV.setText(business.getName() != null ? business.getName() : getString(R.string.unknown_business));
+        if (businessCategoryTV != null) businessCategoryTV.setText(business.getCategory() != null ? business.getCategory() : "");
         if (followersCount != null) followersCount.setText(String.valueOf(business.getFollowers()));
 
         updateRatingDisplay();
 
-        if (business.getProfileImageUrl() != null && !business.getProfileImageUrl().isEmpty()) {
-            loadImageFromUrl(businessProfileImage, business.getProfileImageUrl());
-        } else {
-            businessProfileImage.setImageResource(R.drawable.no_image_placeholder);
-        }
+        UiUtils.loadImage(businessProfileImage, business.getProfileImageUrl());
     }
 
     private void setupClickListeners() {
@@ -188,7 +182,7 @@ public class BusinessDisplayFragment extends Fragment {
         if (business == null) return;
         BookAppointmentFragment fragment = BookAppointmentFragment.newInstance(
                 business.getId(), business.getName());
-        getParentFragmentManager()
+        requireActivity().getSupportFragmentManager()
                 .beginTransaction()
                 .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right,
                         android.R.anim.slide_in_left, android.R.anim.slide_out_right)
@@ -212,7 +206,7 @@ public class BusinessDisplayFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             businessPosts.clear();
                             postsContainer.removeAllViews();
 
@@ -221,7 +215,8 @@ public class BusinessDisplayFragment extends Fragment {
                                 emptyView.setText(getString(R.string.no_posts_yet));
                                 emptyView.setTextSize(16);
                                 emptyView.setGravity(android.view.Gravity.CENTER);
-                                emptyView.setPadding(16, 32, 16, 32);
+                                emptyView.setTextColor(0xFF999999);
+                                emptyView.setPadding(dp(16), dp(24), dp(16), dp(24));
                                 postsContainer.addView(emptyView);
                                 return;
                             }
@@ -230,12 +225,14 @@ public class BusinessDisplayFragment extends Fragment {
                                 try {
                                     JSONObject obj = results.getJSONObject(i);
                                     Post post = new Post();
-                                    post.setId(obj.optString("id"));
-                                    post.setBusinessId(obj.optString("business_id"));
-                                    post.setImageUrl(obj.optString("image_url"));
-                                    post.setThumbnailUrl(obj.optString("thumbnail_url"));
+                                    post.setId(JsonUtils.string(obj, "id"));
+                                    post.setBusinessId(JsonUtils.string(obj, "business_id"));
+                                    post.setOwnerId(JsonUtils.string(obj, "owner_id"));
+                                    post.setCreatedAt(DateUtils.parseTimestamp(JsonUtils.string(obj, "created_at")));
+                                    post.setImageUrl(JsonUtils.string(obj, "image_url"));
+                                    post.setThumbnailUrl(JsonUtils.string(obj, "thumbnail_url"));
                                     post.setImageCount(obj.optInt("image_count", 1));
-                                    post.setCaption(obj.optString("caption"));
+                                    post.setCaption(JsonUtils.string(obj, "caption"));
                                     post.setLikes(obj.optInt("likes_count", 0));
                                     businessPosts.add(post);
                                 } catch (Exception e) {
@@ -249,7 +246,7 @@ public class BusinessDisplayFragment extends Fragment {
 
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() ->
+                        runOnUI(() ->
                                 Toast.makeText(getContext(), getString(R.string.failed_to_load_posts, error), Toast.LENGTH_LONG).show());
                     }
                 }
@@ -262,52 +259,39 @@ public class BusinessDisplayFragment extends Fragment {
     }
 
     private void populatePostsGrid() {
-        int columns = 2;
-        int screenWidth = getResources().getDisplayMetrics().widthPixels;
-        int itemSize = (screenWidth - 6) / columns;
+        int columns = getResources().getInteger(R.integer.post_grid_columns);
+        int margin = dp(1);
+        int width = getResources().getDisplayMetrics().widthPixels;
+        int itemHeight = width / columns;
 
         LinearLayout currentRow = null;
+        int cells = (businessPosts.size() + columns - 1) / columns * columns;
 
-        for (int i = 0; i < businessPosts.size(); i++) {
+        for (int i = 0; i < cells; i++) {
             if (i % columns == 0) {
                 currentRow = new LinearLayout(getContext());
                 currentRow.setOrientation(LinearLayout.HORIZONTAL);
                 currentRow.setLayoutParams(new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT));
-                currentRow.setWeightSum(columns);
                 postsContainer.addView(currentRow);
             }
 
-            Post post = businessPosts.get(i);
-            View gridItem = createGridItem(post);
-
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(itemSize, itemSize);
-            params.setMargins(2, 2, 2, 2);
-            gridItem.setLayoutParams(params);
-            currentRow.addView(gridItem);
-        }
-
-        if (businessPosts.size() % columns != 0) {
-            View placeholder = new View(getContext());
-            int itemsInLastRow = businessPosts.size() % columns;
-            for (int i = itemsInLastRow; i < columns; i++) {
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(itemSize, itemSize);
-                params.setMargins(2, 2, 2, 2);
-                placeholder.setLayoutParams(params);
-                currentRow.addView(placeholder);
-            }
+            View cell = i < businessPosts.size() ? createGridItem(businessPosts.get(i)) : new View(getContext());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, itemHeight, 1f);
+            params.setMargins(margin, margin, margin, margin);
+            cell.setLayoutParams(params);
+            currentRow.addView(cell);
         }
     }
 
     private View createGridItem(Post post) {
         View gridItem = LayoutInflater.from(getContext()).inflate(R.layout.post_grid_item, postsContainer, false);
         ImageView gridImageView = gridItem.findViewById(R.id.gridPostImageView);
-        gridImageView.setAdjustViewBounds(true);
         gridImageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         TextView gridCaption = gridItem.findViewById(R.id.gridPostCaption);
 
-        loadImageFromUrl(gridImageView, post.getImageUrl());
+        UiUtils.loadImage(gridImageView, post.getThumbnailUrl());
 
         if (post.getCaption() != null && !post.getCaption().isEmpty()) {
             gridCaption.setText(post.getCaption());
@@ -328,38 +312,13 @@ public class BusinessDisplayFragment extends Fragment {
         intent.putExtra("businessName", business.getName());
         intent.putExtra("postId", post.getId());
         intent.putExtra("businessId", post.getBusinessId());
+        intent.putExtra("ownerId", post.getOwnerId());
+        if (post.getCreatedAt() != null) intent.putExtra("createdAt", post.getCreatedAt().getTime());
         startActivity(intent);
     }
 
-    private void loadImageFromUrl(ImageView imageView, String imageUrl) {
-        if (imageUrl == null || imageUrl.isEmpty() || !imageUrl.startsWith("http")) {
-            imageView.setImageResource(R.drawable.no_image_placeholder);
-            return;
-        }
-        new Thread(() -> {
-            try {
-                java.net.URL url = new java.net.URL(imageUrl);
-                android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(
-                        url.openConnection().getInputStream());
-                getActivity().runOnUiThread(() -> {
-                    if (bitmap != null) imageView.setImageBitmap(bitmap);
-                    else imageView.setImageResource(R.drawable.no_image_placeholder);
-                });
-            } catch (Exception e) {
-                getActivity().runOnUiThread(() ->
-                        imageView.setImageResource(R.drawable.no_image_placeholder));
-            }
-        }).start();
-    }
-
-    private String getTimeAgo(Date date) {
-        if (date == null) return "Unknown";
-        long timeAgo = System.currentTimeMillis() - date.getTime();
-        if (timeAgo < TimeUnit.MINUTES.toMillis(1)) return "Just now";
-        else if (timeAgo < TimeUnit.HOURS.toMillis(1)) return TimeUnit.MILLISECONDS.toMinutes(timeAgo) + "m";
-        else if (timeAgo < TimeUnit.DAYS.toMillis(1)) return TimeUnit.MILLISECONDS.toHours(timeAgo) + "h";
-        else if (timeAgo < TimeUnit.DAYS.toMillis(7)) return TimeUnit.MILLISECONDS.toDays(timeAgo) + "d";
-        else return new SimpleDateFormat("MMM dd", Locale.getDefault()).format(date);
+    private int dp(int value) {
+        return UiUtils.dp(requireContext(), value);
     }
 
     private void showTab(String tabName) {
@@ -397,6 +356,12 @@ public class BusinessDisplayFragment extends Fragment {
         });
     }
 
+    private void updateFollowButton() {
+        followButton.setText(getString(isFollowing ? R.string.unfollow : R.string.follow));
+        followButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                isFollowing ? 0xFF8A8A8A : 0xFFD6D3C4));
+    }
+
     private void checkIfFollowing() {
         String currentUserId = UserManager.getInstance().getCurrentUserId();
         if (currentUserId == null || business == null || business.getId() == null) {
@@ -410,15 +375,9 @@ public class BusinessDisplayFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        getActivity().runOnUiThread(() -> {
-                            if (results.length() > 0) {
-                                isFollowing = true;
-                                followButton.setText("Unfollow");
-                                followButton.setBackgroundColor(getResources().getColor(android.R.color.darker_gray));
-                            } else {
-                                isFollowing = false;
-                                followButton.setText("Follow");
-                            }
+                        runOnUI(() -> {
+                            isFollowing = results.length() > 0;
+                            updateFollowButton();
                         });
                     }
 
@@ -427,10 +386,10 @@ public class BusinessDisplayFragment extends Fragment {
                 }
         );
 
-        refreshFollowersCount();
+        refreshFollowersCount(false);
     }
 
-    private void refreshFollowersCount() {
+    private void refreshFollowersCount(boolean save) {
         if (business == null || business.getId() == null) return;
 
         SupabaseManager.getInstance().select(
@@ -439,13 +398,9 @@ public class BusinessDisplayFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        int actualCount = results.length();
-                        business.setFollowers(actualCount);
-                        if (getActivity() != null) {
-                            getActivity().runOnUiThread(() -> {
-                                if (followersCount != null) followersCount.setText(String.valueOf(actualCount));
-                            });
-                        }
+                        business.setFollowers(results.length());
+                        runOnUI(() -> followersCount.setText(String.valueOf(business.getFollowers())));
+                        if (save) saveFollowersCount();
                     }
 
                     @Override
@@ -471,19 +426,18 @@ public class BusinessDisplayFragment extends Fragment {
             SupabaseManager.getInstance().insert("follows", data, new SupabaseManager.DbCallback() {
                 @Override
                 public void onSuccess(JSONObject result) {
-                    getActivity().runOnUiThread(() -> {
+                    refreshFollowersCount(true);
+                    runOnUI(() -> {
                         isFollowing = true;
                         followButton.setEnabled(true);
-                        Toast.makeText(getContext(), getString(R.string.now_following, business.getName()), Toast.LENGTH_SHORT).show();
-                        followButton.setBackgroundColor(getResources().getColor(android.R.color.darker_gray));
-                        updateFollowersCount(1);
+                        updateFollowButton();
                         Toast.makeText(getContext(), getString(R.string.now_following, business.getName()), Toast.LENGTH_SHORT).show();
                     });
                 }
 
                 @Override
                 public void onError(String error) {
-                    getActivity().runOnUiThread(() -> {
+                    runOnUI(() -> {
                         followButton.setEnabled(true);
                         Toast.makeText(getContext(), getString(R.string.failed_to_follow), Toast.LENGTH_SHORT).show();
                     });
@@ -506,18 +460,18 @@ public class BusinessDisplayFragment extends Fragment {
                 new SupabaseManager.SimpleCallback() {
                     @Override
                     public void onSuccess() {
-                        getActivity().runOnUiThread(() -> {
+                        refreshFollowersCount(true);
+                        runOnUI(() -> {
                             isFollowing = false;
                             followButton.setEnabled(true);
-                            followButton.setText(getString(R.string.follow));
-                            updateFollowersCount(-1);
+                            updateFollowButton();
                             Toast.makeText(getContext(), getString(R.string.unfollowed_business, business.getName()), Toast.LENGTH_SHORT).show();
                         });
                     }
 
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             followButton.setEnabled(true);
                             Toast.makeText(getContext(), getString(R.string.failed_to_unfollow), Toast.LENGTH_SHORT).show();
                         });
@@ -526,22 +480,20 @@ public class BusinessDisplayFragment extends Fragment {
         );
     }
 
-    private void updateFollowersCount(int change) {
-        int newFollowers = Math.max(0, business.getFollowers() + change);
-        business.setFollowers(newFollowers);
-        if (followersCount != null) followersCount.setText(String.valueOf(newFollowers));
-
+    private void saveFollowersCount() {
         try {
             JSONObject data = new JSONObject();
-            data.put("followers", newFollowers);
-            SupabaseManager.getInstance().update("businesses", "id=eq." + business.getId(), data,
-                    new SupabaseManager.DbCallback() {
-                        @Override public void onSuccess(JSONObject result) {}
-                        @Override public void onError(String error) {}
-                    });
-        } catch (Exception e) {
-            android.util.Log.e("BusinessDisplay", "Failed to update followers: " + e.getMessage());
-        }
+            data.put("followers", business.getFollowers());
+            saveBusinessCounters(data);
+        } catch (Exception e) {}
+    }
+
+    private void saveBusinessCounters(JSONObject data) {
+        SupabaseManager.getInstance().update("businesses", "id=eq." + business.getId(), data,
+                new SupabaseManager.DbCallback() {
+                    @Override public void onSuccess(JSONObject result) {}
+                    @Override public void onError(String error) {}
+                });
     }
 
     private void showFollowersList() {
@@ -580,34 +532,34 @@ public class BusinessDisplayFragment extends Fragment {
     }
 
     private void makePhoneCall() {
-        if (business != null && business.getPhone() != null) {
-            Intent intent = new Intent(Intent.ACTION_DIAL);
-            intent.setData(Uri.parse("tel:" + business.getPhone()));
-            startActivity(intent);
-        }
+        if (business == null || business.getPhone() == null) return;
+        openExternal(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(business.getPhone()))));
     }
 
     private void sendEmail() {
-        if (business != null && business.getEmail() != null) {
-            Intent intent = new Intent(Intent.ACTION_SENDTO);
-            intent.setData(Uri.parse("mailto:" + business.getEmail()));
-            intent.putExtra(Intent.EXTRA_SUBJECT, "Inquiry about " + business.getName());
-            startActivity(Intent.createChooser(intent, "Send Email"));
-        }
+        if (business == null || business.getEmail() == null) return;
+        Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + business.getEmail()));
+        intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.email_inquiry_subject, business.getName()));
+        openExternal(intent);
     }
 
     private void openDirections() {
-        if (business != null && business.getAddress() != null) {
-            Intent mapIntent = new Intent(Intent.ACTION_VIEW);
-            mapIntent.setData(Uri.parse("geo:0,0?q=" + Uri.encode(business.getAddress())));
-            mapIntent.setPackage("com.google.android.apps.maps");
-            if (mapIntent.resolveActivity(getActivity().getPackageManager()) != null) {
-                startActivity(mapIntent);
-            } else {
-                Intent webIntent = new Intent(Intent.ACTION_VIEW);
-                webIntent.setData(Uri.parse("https://www.google.com/maps/search/?api=1&query=" + Uri.encode(business.getAddress())));
-                startActivity(webIntent);
-            }
+        if (business == null || business.getAddress() == null) return;
+        String address = Uri.encode(business.getAddress());
+        Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + address));
+        try {
+            startActivity(mapIntent);
+        } catch (android.content.ActivityNotFoundException e) {
+            openExternal(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://www.google.com/maps/search/?api=1&query=" + address)));
+        }
+    }
+
+    private void openExternal(Intent intent) {
+        try {
+            startActivity(intent);
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(getContext(), getString(R.string.no_app_available), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -638,7 +590,7 @@ public class BusinessDisplayFragment extends Fragment {
                         if (results.length() > 0) {
                             try {
                                 float existing = (float) results.getJSONObject(0).optDouble("rating", 0);
-                                getActivity().runOnUiThread(() -> {
+                                runOnUI(() -> {
                                     ratingBar.setRating(existing);
                                     updateRatingText(ratingText, existing);
                                 });
@@ -701,15 +653,15 @@ public class BusinessDisplayFragment extends Fragment {
                                         new SupabaseManager.DbCallback() {
                                             @Override
                                             public void onSuccess(JSONObject result) {
-                                                recalculateBusinessRating();
-                                                getActivity().runOnUiThread(() -> {
+                                                refreshBusinessRating(true);
+                                                runOnUI(() -> {
                                                     rateButton.setEnabled(true);
                                                     Toast.makeText(getContext(), getString(R.string.rating_updated), Toast.LENGTH_SHORT).show();
                                                 });
                                             }
                                             @Override
                                             public void onError(String error) {
-                                                getActivity().runOnUiThread(() -> {
+                                                runOnUI(() -> {
                                                     rateButton.setEnabled(true);
                                                     Toast.makeText(getContext(), getString(R.string.failed_to_update_rating), Toast.LENGTH_SHORT).show();
                                                 });
@@ -719,15 +671,15 @@ public class BusinessDisplayFragment extends Fragment {
                                 SupabaseManager.getInstance().insert("ratings", data, new SupabaseManager.DbCallback() {
                                     @Override
                                     public void onSuccess(JSONObject result) {
-                                        recalculateBusinessRating();
-                                        getActivity().runOnUiThread(() -> {
+                                        refreshBusinessRating(true);
+                                        runOnUI(() -> {
                                             rateButton.setEnabled(true);
                                             Toast.makeText(getContext(), getString(R.string.rating_submitted), Toast.LENGTH_SHORT).show();
                                         });
                                     }
                                     @Override
                                     public void onError(String error) {
-                                        getActivity().runOnUiThread(() -> {
+                                        runOnUI(() -> {
                                             rateButton.setEnabled(true);
                                             Toast.makeText(getContext(), getString(R.string.failed_to_submit_rating), Toast.LENGTH_SHORT).show();
                                         });
@@ -735,58 +687,55 @@ public class BusinessDisplayFragment extends Fragment {
                                 });
                             }
                         } catch (Exception e) {
-                            getActivity().runOnUiThread(() -> rateButton.setEnabled(true));
+                            runOnUI(() -> rateButton.setEnabled(true));
                         }
                     }
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() -> rateButton.setEnabled(true));
+                        runOnUI(() -> rateButton.setEnabled(true));
                     }
                 }
         );
     }
 
-    private void recalculateBusinessRating() {
+    private void refreshBusinessRating(boolean save) {
+        if (business == null || business.getId() == null) return;
+
         SupabaseManager.getInstance().select(
                 "ratings",
-                "business_id=eq." + business.getId(),
+                "business_id=eq." + business.getId() + "&select=rating",
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        float total = 0;
-                        int count = results.length();
-                        for (int i = 0; i < count; i++) {
-                            try { total += (float) results.getJSONObject(i).optDouble("rating", 0); }
-                            catch (Exception e) {}
+                        double total = 0;
+                        for (int i = 0; i < results.length(); i++) {
+                            JSONObject row = results.optJSONObject(i);
+                            if (row != null) total += row.optDouble("rating", 0);
                         }
-                        int finalSum = Math.round(total);
-                        int finalCount = count;
-
-                        try {
-                            JSONObject data = new JSONObject();
-                            data.put("rating_sum", finalSum);
-                            data.put("rating_count", finalCount);
-                            SupabaseManager.getInstance().update("businesses", "id=eq." + business.getId(), data,
-                                    new SupabaseManager.DbCallback() {
-                                        @Override
-                                        public void onSuccess(JSONObject result) {
-                                            business.setRating(finalSum);
-                                            business.setRatingCount(finalCount);
-                                            getActivity().runOnUiThread(() -> updateRatingDisplay());
-                                        }
-                                        @Override public void onError(String error) {}
-                                    });
-                        } catch (Exception e) {}
+                        business.setRating((int) Math.round(total));
+                        business.setRatingCount(results.length());
+                        runOnUI(() -> updateRatingDisplay());
+                        if (save) saveRating();
                     }
+
                     @Override public void onError(String error) {}
                 }
         );
     }
 
+    private void saveRating() {
+        try {
+            JSONObject data = new JSONObject();
+            data.put("rating_sum", business.getRating());
+            data.put("rating_count", business.getRatingCount());
+            saveBusinessCounters(data);
+        } catch (Exception e) {}
+    }
+
     private void updateRatingDisplay() {
         if (business == null || starsCount == null || businessRatingBar == null || ratingCountText == null) return;
-        float avg = business.getRatingCount() > 0 ? (float) business.getRating() / business.getRatingCount() : 5.0f;
-        starsCount.setText(String.format("%.1f", avg));
+        float avg = business.getRatingCount() > 0 ? (float) business.getRating() / business.getRatingCount() : 0f;
+        starsCount.setText(String.format(Locale.getDefault(), "%.1f", avg));
         businessRatingBar.setRating(avg);
         ratingCountText.setText(" (" + business.getRatingCount() + ")");
     }
@@ -803,26 +752,32 @@ public class BusinessDisplayFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        StringBuilder sb = new StringBuilder("Rating Breakdown:\n\n");
                         int[] starCounts = new int[6];
                         for (int i = 0; i < results.length(); i++) {
-                            try { starCounts[(int) results.getJSONObject(i).optDouble("rating", 0)]++; }
-                            catch (Exception e) {}
+                            JSONObject row = results.optJSONObject(i);
+                            int stars = row != null ? (int) row.optDouble("rating", 0) : 0;
+                            if (stars >= 1 && stars <= 5) starCounts[stars]++;
                         }
-                        for (int i = 5; i >= 1; i--) sb.append(i).append(" ★: ").append(starCounts[i]).append("\n");
-                        float avg = business.getRatingCount() > 0 ? (float) business.getRating() / business.getRatingCount() : 5.0f;
-                        sb.append("\nAverage: ").append(String.format("%.1f", avg))
-                                .append(" ★\nTotal Ratings: ").append(business.getRatingCount());
-
-                        getActivity().runOnUiThread(() ->
-                                new android.app.AlertDialog.Builder(getContext())
-                                        .setTitle("Ratings for " + business.getName())
-                                        .setMessage(sb.toString())
-                                        .setPositiveButton("OK", null)
-                                        .show());
+                        runOnUI(() -> showRatingsBreakdown(starCounts));
                     }
+
                     @Override public void onError(String error) {}
                 }
         );
+    }
+
+    private void showRatingsBreakdown(int[] starCounts) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 5; i >= 1; i--) text.append(i).append(" ★: ").append(starCounts[i]).append("\n");
+        float average = business.getRatingCount() > 0 ? (float) business.getRating() / business.getRatingCount() : 0f;
+        text.append("\n").append(getString(R.string.average_rating)).append(": ")
+                .append(String.format(Locale.getDefault(), "%.1f", average)).append(" ★\n")
+                .append(getString(R.string.total_ratings)).append(": ").append(business.getRatingCount());
+
+        new android.app.AlertDialog.Builder(getContext())
+                .setTitle(business.getName())
+                .setMessage(text.toString())
+                .setPositiveButton(getString(R.string.ok), null)
+                .show();
     }
 }

@@ -3,7 +3,6 @@ package com.project.aceofbusiness.ui.fragments;
 import android.content.Context;
 import android.os.Bundle;
 
-import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -18,8 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-
-public class CategoryFragment extends Fragment {
+public class CategoryFragment extends BaseFragment {
     private RecyclerView categoriesRecyclerView;
     private CategoryAdapter categoryAdapter;
     private CategoryAdapter.OnCategoryClickListener categoryClickListener;
@@ -50,7 +48,6 @@ public class CategoryFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
     }
 
     @Override
@@ -60,7 +57,6 @@ public class CategoryFragment extends Fragment {
 
         initializeViews(view);
         setupCategoriesGrid();
-
 
         return view;
     }
@@ -127,5 +123,4 @@ public class CategoryFragment extends Fragment {
 
         categoryAdapter.updateCategories(filteredList);
     }
-
 }

@@ -27,7 +27,7 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 - `managers/SessionManager` (SharedPreferences tokens), `UserManager`, `LanguageManager`, `GeocodingManager`.
 - `ui/activities`: `MainActivity` (login, splash), `RegisterActivity`, `HomeActivity` (bottom navigation, hosts fragments), `PostDetailsActivity`, list activities. All extend `BaseActivity`, which applies the chosen locale in `attachBaseContext`.
 - `ui/fragments`: feed, search, categories, businesses, business display, profile, statistics, appointments, create and edit business and post, help center.
-- Navigation is fragment based inside `HomeActivity`. Use the `runOnUI()` helper pattern in fragments, because callbacks can arrive after the fragment detached.
+- Navigation is fragment based inside `HomeActivity`. Fragments extend `BaseFragment`.
 - Buttons use the `AppButton` style. Palette: `#0A0A0A`, `#1A1A1A`, `#333333`, `#666666`, `#C3BEBE`, `#FFFFFF`.
 
 ## Database notes (Supabase)
@@ -45,16 +45,30 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 - Play Console declarations were fixed after one rejection ("Play Console Requirements", organization account). Keep Financial features, Health apps and Government apps declared as "none". App category is Business. Sign in details contain two reviewer test accounts (regular and business), which must stay valid and must never be deleted.
 - Privacy policy (6 languages) is on Firebase Hosting, project `aob-privacy-policy`, static HTML. It still needs an update: OneSignal push notifications, on-device location for Nearby, Nominatim geocoding, and deletion now being done in the app.
 - Operators and contact: Sofia Santzilio and Areti Kalogiannidou, Thessaloniki, aobsupport@gmail.com.
-- Do not log coordinates or tokens. Remove OneSignal VERBOSE logging and the `Log.d("Nearby", ...)` lines in `SearchFragment` before production.
+- Do not log coordinates or tokens.
 
-## Known issues reported by testers (not fixed yet)
+## Tester issues: fixed in code on 25 Dec 2026, need testing on real devices
 
-1. Language selection does not always apply. Some devices keep English, others follow the phone language. Suspect locale handling in `BaseActivity.attachBaseContext` with AppCompat. Consider `AppCompatDelegate.setApplicationLocales`. Ask which Android version the affected phone runs.
-2. In a business profile, open a post, go back, open another post: the photo shows black and comments and likes are missing. All three come from Supabase calls, so a failed request with no fallback is the main suspect (session or token expiry, network). `BusinessDisplayFragment` also loads grid images with a raw thread and `BitmapFactory` and calls `getActivity()` from it. Needs logcat to confirm.
-3. Layout differs between phones. Suspects: fixed dp widths in several layouts (for example 280dp), and edge-to-edge enforced on Android 15+ since targetSdk 36. Ask for screenshots with the screen name.
-4. A business created while the app was in Greek is not found when browsing the English category. Cause: `BusinessesFragment.loadBusinessesForCategory` filters with `category=eq.<localized text>`. Fix: filter by `category_index` (already saved on create), and handle older rows that may have it null.
+1. Language selection: Google Play split the languages of the AAB. Fixed with `bundle { language { enableSplit = false } }`. It can only be verified with a build installed from Play, not from Android Studio.
+2. Black photo and missing comments and likes in posts: token refresh was not saved, the session was not restored after process death, and the feed and profile overloaded the network. All addressed. Confirm with testers.
+3. Layout differences: forms use `@dimen/form_side_padding`, insets include the keyboard, login and register scroll, the theme is always dark.
+4. Category in another language: matching goes through `CategoryUtils` (text in any of the six languages, then `category_index`).
 
-Suggested order: 4, then 2, 1, 3.
+## Still open, needs Supabase access
+
+- `businesses.followers`, `rating_sum` and `rating_count` are written by the client of any user. Move them to database triggers and then restrict UPDATE on `businesses` to the owner.
+- `users.email` should not be readable by every user. The app shows only `display_name`, except in the owner's appointment details.
+- Check that `likes_count` on `posts` is maintained by a trigger. The app never writes it after creation.
+- Review RLS on `notifications` and `user_push_tokens` (delete own rows is needed for logout).
+
+## Conventions added in the robustness pass
+
+- `SupabaseManager` callbacks always arrive on the main thread. A 401 refreshes the token once and repeats the request.
+- Fragments extend `BaseFragment`: use `runOnUI()` for anything that touches views and `closeScreen()` instead of `popBackStack()`.
+- Activities extend `BaseActivity`: `enableDarkEdgeToEdge()`, `applyWindowInsets(root)`, and `requiresSession()` returning false for screens before login.
+- Read JSON text with `JsonUtils.string` (never `optString`, which turns null into "null"). Build businesses with `BusinessMapper`.
+- Appointment days are sent with `DateUtils.toWireDay` (noon UTC) and read with `DateUtils.parseDay`. Timestamps use `DateUtils.parseTimestamp`.
+- Pick images with the Photo Picker and prepare them with `ImageUtils.prepare`. Show remote images with `UiUtils.loadImage`.
 
 ## History of the project
 
@@ -63,7 +77,6 @@ Suggested order: 4, then 2, 1, 3.
 - The feed was redesigned from a list to a Pinterest style staggered grid. Posts support several images (`post_images`, carousel in `PostDetailsActivity`).
 - A code quality pass moved hardcoded strings into `strings.xml` (about 324 English strings in 21 sections), fixed a duplicate string, removed string comparisons on localized text, and made all activities extend `BaseActivity`. Never use `.equals()` on localized strings for logic, use positions or indexes.
 - Help Center emails are sent through the Supabase Edge Function `send-help-email` (Resend API), because the Deno runtime has no raw SMTP and credentials must not live in the APK.
-- Supabase timestamps need the multi format `parseSupabaseDate()` helper (format like `yyyy-MM-dd HH:mm:ssX`).
 - Per earlier notes, `businessId` in appointments was stored as the business name with underscores. Verify in code before relying on it.
 - `APP_MAP.md` was used earlier as an architecture reference. This file replaces it as the main context for new sessions.
 
@@ -122,10 +135,10 @@ grant execute on function public.delete_my_account() to authenticated;
 
 ## Possible next steps
 
-- Fix the four tester issues above, bump versionCode, test on the emulator and a real phone, upload to Internal testing first, then to Closed testing.
+- Test the fixes above, bump versionCode, test on the emulator and a real phone, upload to Internal testing first, then to Closed testing.
 - Grow the tester list to 12 or more people and track the 14 day period, then apply for production access.
 - Update the privacy policy.
-- Remove debug logging, consider enabling R8 (`isMinifyEnabled`) and uploading the mapping file, and consider moving the Supabase URL and keys out of source code.
+- Consider enabling R8 (`isMinifyEnabled`) and uploading the mapping file, and consider moving the Supabase URL and keys out of source code.
 - The GitHub repo (https://github.com/dimimeimar/AceOfBusiness) also contains `app/google-services.json` and the Supabase anon key in source. Keep the repo private, or restrict the Firebase API key in Google Cloud Console if it becomes public.
 
 ## Ideas discussed for later

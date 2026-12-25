@@ -74,7 +74,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
     };
 
     public interface OnCategoryClickListener {
-        void onCategoryClick(String category);
+        void onCategoryClick(String category, int categoryIndex);
     }
 
     public CategoryAdapter(Context context, List<String> categories, OnCategoryClickListener listener) {
@@ -105,7 +105,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
-                listener.onCategoryClick(category);
+                listener.onCategoryClick(category, iconIndex);
             }
         });
     }
@@ -130,6 +130,4 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
         this.categories = newCategories;
         notifyDataSetChanged();
     }
-
-
 }

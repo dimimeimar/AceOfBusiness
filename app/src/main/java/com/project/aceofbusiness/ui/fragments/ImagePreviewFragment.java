@@ -8,11 +8,11 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 
 import com.project.aceofbusiness.R;
+import com.project.aceofbusiness.utils.UiUtils;
 
-public class ImagePreviewFragment extends Fragment {
+public class ImagePreviewFragment extends BaseFragment {
     private static final String ARG_IMAGE_URL = "image_url";
     private ImageView previewImageView;
     private View closeButton;
@@ -38,25 +38,9 @@ public class ImagePreviewFragment extends Fragment {
         String imageUrl = getArguments() != null ? getArguments().getString(ARG_IMAGE_URL) : null;
 
         if (imageUrl != null && !imageUrl.isEmpty()) {
-            loadImage(imageUrl);
+            UiUtils.loadImage(previewImageView, imageUrl);
         }
 
         return view;
-    }
-
-    private void loadImage(String imageUrl) {
-        new Thread(() -> {
-            try {
-                java.net.URL url = new java.net.URL(imageUrl);
-                android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(url.openConnection().getInputStream());
-                getActivity().runOnUiThread(() -> {
-                    if (bitmap != null) {
-                        previewImageView.setImageBitmap(bitmap);
-                    }
-                });
-            } catch (Exception e) {
-                android.util.Log.e("ImagePreview", "Error: " + e.getMessage());
-            }
-        }).start();
     }
 }

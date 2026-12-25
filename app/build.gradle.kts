@@ -25,6 +25,11 @@ android {
             )
         }
     }
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -41,18 +46,6 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
-
-    // Supabase
-    implementation("io.github.jan-tennert.supabase:postgrest-kt:2.0.3")
-    implementation("io.github.jan-tennert.supabase:storage-kt:2.0.3")
-    implementation("io.github.jan-tennert.supabase:realtime-kt:2.0.3")
-    // Ktor (required by Supabase)
-    implementation("io.ktor:ktor-client-android:2.3.7")
-    implementation("io.ktor:ktor-client-core:2.3.7")
-    implementation("io.ktor:ktor-utils:2.3.7")
-    // Coroutines (για async operations)
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
 
     // OkHttp for HTTP requests
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

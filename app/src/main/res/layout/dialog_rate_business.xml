@@ -4,6 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="24dp"
+    android:background="#1A1A1A"
     android:gravity="center">
 
     <TextView
@@ -13,7 +14,7 @@
         android:text="@string/rate_this_business"
         android:textSize="20sp"
         android:textStyle="bold"
-        android:textColor="@android:color/black"
+        android:textColor="@color/white"
         android:layout_marginBottom="16dp"/>
 
     <TextView
@@ -22,7 +23,7 @@
         android:layout_height="wrap_content"
         android:text="@string/business_name"
         android:textSize="16sp"
-        android:textColor="@android:color/darker_gray"
+        android:textColor="#C3BEBE"
         android:layout_marginBottom="24dp"/>
 
     <RatingBar
@@ -42,7 +43,7 @@
         android:layout_height="wrap_content"
         android:text="@string/_0_stars"
         android:textSize="14sp"
-        android:textColor="@android:color/darker_gray"
+        android:textColor="#C3BEBE"
         android:layout_marginBottom="24dp"/>
 
     <LinearLayout

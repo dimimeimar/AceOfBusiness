@@ -9,13 +9,12 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
-
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.Business;
 import com.project.aceofbusiness.models.Post;
+import com.project.aceofbusiness.utils.JsonUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -23,7 +22,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-public class StatisticsFragment extends Fragment {
+public class StatisticsFragment extends BaseFragment {
     private TextView totalBusinessesTV, totalPostsTV, totalLikesTV, totalFollowersTV;
     private TextView avgRatingTV, totalRatingsTV, mostLikedPostTV, bestRatedBusinessTV;
     private LinearLayout statsContainer;
@@ -92,8 +91,8 @@ public class StatisticsFragment extends Fragment {
                             try {
                                 JSONObject obj = results.getJSONObject(i);
                                 Business business = new Business();
-                                business.setId(obj.optString("id"));
-                                business.setName(obj.optString("name"));
+                                business.setId(JsonUtils.string(obj, "id"));
+                                business.setName(JsonUtils.string(obj, "name"));
                                 business.setFollowers(obj.optInt("followers", 0));
                                 business.setRating(obj.optInt("rating_sum", 0));
                                 business.setRatingCount(obj.optInt("rating_count", 0));
@@ -105,7 +104,7 @@ public class StatisticsFragment extends Fragment {
 
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             showLoading(false);
                             Toast.makeText(getContext(), getString(R.string.failed_to_load_businesses), Toast.LENGTH_SHORT).show();
                         });
@@ -126,18 +125,18 @@ public class StatisticsFragment extends Fragment {
                             try {
                                 JSONObject obj = results.getJSONObject(i);
                                 Post post = new Post();
-                                post.setId(obj.optString("id"));
-                                post.setCaption(obj.optString("caption"));
+                                post.setId(JsonUtils.string(obj, "id"));
+                                post.setCaption(JsonUtils.string(obj, "caption"));
                                 post.setLikes(obj.optInt("likes_count", 0));
                                 userPosts.add(post);
                             } catch (Exception e) {}
                         }
-                        getActivity().runOnUiThread(() -> calculateAndDisplayStatistics());
+                        runOnUI(() -> calculateAndDisplayStatistics());
                     }
 
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             showLoading(false);
                             Toast.makeText(getContext(), getString(R.string.failed_to_load_posts_simple), Toast.LENGTH_SHORT).show();
                         });

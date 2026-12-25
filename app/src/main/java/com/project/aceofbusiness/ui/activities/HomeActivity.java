@@ -12,11 +12,7 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.onesignal.OneSignal;
@@ -45,8 +41,6 @@ import androidx.fragment.app.FragmentTransaction;
 
 import org.json.JSONArray;
 
-import java.util.Locale;
-
 public class HomeActivity extends BaseActivity  implements
         CategoryAdapter.OnCategoryClickListener,
         BusinessesFragment.OnBussinessSelectedListener,
@@ -67,31 +61,17 @@ public class HomeActivity extends BaseActivity  implements
     private TextView notificationBadge;
     private android.os.Handler pollingHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private Runnable pollingRunnable;
+    private boolean pushTokenSaved = false;
     private View noConnectionOverlay;
     private android.net.ConnectivityManager connectivityManager;
     private android.net.ConnectivityManager.NetworkCallback networkCallback;
 
     @Override
-    protected void attachBaseContext(Context newBase) {
-        String lang = LanguageManager.getLanguage(newBase);
-        Locale locale = new Locale(lang);
-        Locale.setDefault(locale);
-        android.content.res.Configuration config = new android.content.res.Configuration();
-        config.setLocale(locale);
-        Context context = newBase.createConfigurationContext(config);
-        super.attachBaseContext(context);
-    }
-
-    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        enableDarkEdgeToEdge();
         setContentView(R.layout.activity_home);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.home), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return WindowInsetsCompat.CONSUMED;
-        });
+        applyWindowInsets(findViewById(R.id.home));
 
         initializeView();
         setupToolbar();
@@ -100,34 +80,29 @@ public class HomeActivity extends BaseActivity  implements
 
         userManager = UserManager.getInstance();
 
+        setupBottomNavigation();
+
         if (isNetworkAvailable()) {
             loadCurrentUser();
-            if (savedInstanceState == null) {
-                loadFeedFragment();
-            }
         } else {
             showNoConnection();
         }
 
-        setupBottomNavigation();
-        handleEditPostIntent();
-
+        if (savedInstanceState == null) {
+            loadFeedFragment();
+            handleEditPostIntent();
+        }
 
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 FragmentManager fragmentManager = getSupportFragmentManager();
+                if (fragmentManager.isStateSaved()) return;
 
                 if (fragmentManager.getBackStackEntryCount() > 0) {
-                    Fragment currentFragment = fragmentManager.findFragmentById(R.id.fragment_container);
-
-                    if (currentFragment instanceof CategoryFragment) {
-                        finish();
-                    } else {
-                        setEnabled(false);
-                        getOnBackPressedDispatcher().onBackPressed();
-                        setEnabled(true);
-                    }
+                    fragmentManager.popBackStack();
+                } else if (bottomNavigation.getSelectedItemId() != R.id.nav_feed) {
+                    navigateToHome();
                 } else {
                     finish();
                 }
@@ -135,6 +110,17 @@ public class HomeActivity extends BaseActivity  implements
         });
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleEditPostIntent();
+    }
+
+    @Override
+    protected void onKeyboardVisibilityChanged(boolean visible) {
+        if (bottomNavigation != null) bottomNavigation.setVisibility(visible ? View.GONE : View.VISIBLE);
+    }
 
     private void initializeView() {
         TextView logoText = findViewById(R.id.logoText);
@@ -169,11 +155,7 @@ public class HomeActivity extends BaseActivity  implements
             @Override
             public void onAvailable(android.net.Network network) {
                 runOnUiThread(() -> {
-                    if (noConnectionOverlay.getVisibility() == View.VISIBLE) {
-                        hideNoConnection();
-                        loadCurrentUser();
-                        loadFeedFragment();
-                    }
+                    if (noConnectionOverlay.getVisibility() == View.VISIBLE) onConnectionRestored();
                 });
             }
 
@@ -195,11 +177,17 @@ public class HomeActivity extends BaseActivity  implements
 
     private void checkConnectionAndRetry() {
         if (isNetworkAvailable()) {
-            hideNoConnection();
-            loadCurrentUser();
-            loadFeedFragment();
+            onConnectionRestored();
         } else {
             Toast.makeText(this, getString(R.string.no_connection_message), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void onConnectionRestored() {
+        hideNoConnection();
+        loadCurrentUser();
+        if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
+            bottomNavigation.setSelectedItemId(bottomNavigation.getSelectedItemId());
         }
     }
 
@@ -217,7 +205,6 @@ public class HomeActivity extends BaseActivity  implements
             getSupportActionBar().setDisplayShowTitleEnabled(false);
     }
 
-
     private void setupClickListeners() {
         settingsIcon.setOnClickListener(v -> showSettingsMenu());
     }
@@ -231,12 +218,11 @@ public class HomeActivity extends BaseActivity  implements
 
             @Override
             public void onUserLoadFailed(String error) {
-                android.util.Log.e("HomeActivity", "Failed to load user: " + error);
                 runOnUiThread(() -> showProfileNavigation());
             }
         });
 
-        OneSignal.getNotifications().requestPermission(true, com.onesignal.Continue.with(r -> {
+        OneSignal.getNotifications().requestPermission(false, com.onesignal.Continue.with(r -> {
             if (r.isSuccess()) {
                 saveOneSignalPlayerId();
             }
@@ -248,7 +234,6 @@ public class HomeActivity extends BaseActivity  implements
             bottomNavigation.getMenu().findItem(R.id.nav_profile).setVisible(true);
         }
     }
-
 
     private void showSettingsMenu() {
         PopupMenu popupMenu = new PopupMenu(this,settingsIcon);
@@ -275,7 +260,6 @@ public class HomeActivity extends BaseActivity  implements
 
         popupMenu.show();
     }
-
 
     private void showLanguageOptions() {
         android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
@@ -370,31 +354,45 @@ public class HomeActivity extends BaseActivity  implements
     }
 
     private void logout() {
+        String playerId = OneSignal.getUser().getPushSubscription().getId();
+        String currentUserId = SupabaseManager.getInstance().getCurrentUserId();
+        if (playerId != null && !playerId.isEmpty() && currentUserId != null) {
+            SupabaseManager.getInstance().delete("user_push_tokens",
+                    "user_id=eq." + currentUserId + "&onesignal_player_id=eq." + playerId,
+                    new SupabaseManager.SimpleCallback() {
+                        @Override public void onSuccess() {}
+                        @Override public void onError(String error) {}
+                    });
+        }
+        SupabaseManager.getInstance().signOut();
         SessionManager.getInstance(this).clearSession();
-        Intent loginIntent = new Intent(this, MainActivity.class);
-        loginIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(loginIntent);
-        finish();
+        openLogin();
     }
 
     private void loadCategoriesFragment() {
-        CategoryFragment fragment = CategoryFragment.newInstance("" , "");
-        replaceFragment(fragment , TAG_CATEGORIES);
+        showRootFragment(CategoryFragment.newInstance("", ""), TAG_CATEGORIES);
     }
 
     private void loadProfileFragment() {
-        ProfileFragment fragment = ProfileFragment.newInstance();
-        replaceFragment(fragment, TAG_PROFILE);
+        showRootFragment(ProfileFragment.newInstance(), TAG_PROFILE);
     }
 
     private void navigateToHome() {
-        getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        loadFeedFragment();
         bottomNavigation.setSelectedItemId(R.id.nav_feed);
+    }
+
+    private void showRootFragment(Fragment fragment, String tag) {
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        if (fragmentManager.isStateSaved()) return;
+        fragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, fragment, tag)
+                .commit();
     }
 
     private void replaceFragment(Fragment fragment, String tagCategories) {
         FragmentManager fragmentManager = getSupportFragmentManager();
+        if (fragmentManager.isStateSaved()) return;
         FragmentTransaction transaction = fragmentManager.beginTransaction();
 
         transaction.setCustomAnimations(
@@ -432,27 +430,16 @@ public class HomeActivity extends BaseActivity  implements
     }
 
     private void loadFeedFragment() {
-        getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        FeedFragment fragment = FeedFragment.newInstance();
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        FragmentTransaction transaction = fragmentManager.beginTransaction();
-        transaction.replace(R.id.fragment_container, fragment, TAG_FEED);
-        transaction.commit();
+        showRootFragment(FeedFragment.newInstance(), TAG_FEED);
     }
 
     private void loadSearchFragment() {
-        getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        SearchFragment fragment = SearchFragment.newInstance();
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        FragmentTransaction transaction = fragmentManager.beginTransaction();
-        transaction.replace(R.id.fragment_container, fragment, TAG_SEARCH);
-        transaction.commit();
+        showRootFragment(SearchFragment.newInstance(), TAG_SEARCH);
     }
 
-
     @Override
-    public void onCategoryClick(String category) {
-        BusinessesFragment fragment = BusinessesFragment.newInstance(category);
+    public void onCategoryClick(String category, int categoryIndex) {
+        BusinessesFragment fragment = BusinessesFragment.newInstance(category, categoryIndex);
         replaceFragment(fragment, TAG_BUSINESSES);
     }
 
@@ -466,6 +453,7 @@ public class HomeActivity extends BaseActivity  implements
         BusinessDisplayFragment fragment = BusinessDisplayFragment.newInstance(business);
         replaceFragment(fragment , TAG_BUSINESS_DISPLAY);
     }
+
     private void handleEditPostIntent() {
         Intent intent = getIntent();
         if (intent.getBooleanExtra("openEditPost", false)) {
@@ -474,20 +462,37 @@ public class HomeActivity extends BaseActivity  implements
             String imageUrl = intent.getStringExtra("imageUrl");
 
             EditPostFragment fragment = EditPostFragment.newInstance(postId, caption, imageUrl);
+            intent.removeExtra("openEditPost");
             replaceFragment(fragment, "edit_post_fragment");
         }
     }
 
     private void saveOneSignalPlayerId() {
+        if (pushTokenSaved) return;
         String playerId = OneSignal.getUser().getPushSubscription().getId();
-        if (playerId == null) return;
-
         String currentUserId = SupabaseManager.getInstance().getCurrentUserId();
-        if (currentUserId == null) return;
+        if (playerId == null || playerId.isEmpty() || currentUserId == null) return;
+        pushTokenSaved = true;
 
+        SupabaseManager.getInstance().select("user_push_tokens",
+                "user_id=eq." + currentUserId + "&onesignal_player_id=eq." + playerId,
+                new SupabaseManager.SelectCallback() {
+                    @Override
+                    public void onSuccess(JSONArray results) {
+                        if (results.length() == 0) insertPushToken(currentUserId, playerId);
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        pushTokenSaved = false;
+                    }
+                });
+    }
+
+    private void insertPushToken(String userId, String playerId) {
         try {
             org.json.JSONObject data = new org.json.JSONObject();
-            data.put("user_id", currentUserId);
+            data.put("user_id", userId);
             data.put("onesignal_player_id", playerId);
 
             SupabaseManager.getInstance().insert("user_push_tokens", data,
@@ -495,7 +500,9 @@ public class HomeActivity extends BaseActivity  implements
                         @Override public void onSuccess(org.json.JSONObject result) {}
                         @Override public void onError(String error) {}
                     });
-        } catch (Exception e) {}
+        } catch (Exception e) {
+            pushTokenSaved = false;
+        }
     }
 
     private void openNotifications() {
@@ -515,6 +522,7 @@ public class HomeActivity extends BaseActivity  implements
             @Override
             public void run() {
                 loadUnreadCount();
+                saveOneSignalPlayerId();
                 pollingHandler.postDelayed(this, 30000);
             }
         };
@@ -526,7 +534,6 @@ public class HomeActivity extends BaseActivity  implements
         super.onPause();
         if (pollingRunnable != null) pollingHandler.removeCallbacks(pollingRunnable);
     }
-
 
     @Override
     protected void onDestroy() {
@@ -544,7 +551,7 @@ public class HomeActivity extends BaseActivity  implements
 
         SupabaseManager.getInstance().select(
                 "notifications",
-                "user_id=eq." + currentUserId + "&is_read=eq.false",
+                "user_id=eq." + currentUserId + "&is_read=eq.false&select=id",
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
@@ -567,5 +574,4 @@ public class HomeActivity extends BaseActivity  implements
     public void onNotificationsRead() {
         loadUnreadCount();
     }
-
 }

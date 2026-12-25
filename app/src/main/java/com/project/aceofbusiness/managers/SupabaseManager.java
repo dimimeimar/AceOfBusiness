@@ -1,28 +1,33 @@
 package com.project.aceofbusiness.managers;
 
 import android.graphics.Bitmap;
-import android.util.Log;
+import android.os.Handler;
+import android.os.Looper;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Call;
 import okhttp3.Callback;
+import okhttp3.Dispatcher;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Set;
 
 public class SupabaseManager {
-    private static final String TAG = "SupabaseManager";
+    public static final String ERROR_NETWORK = "network_error";
+
     private static SupabaseManager instance;
 
     private static final String SUPABASE_URL = "https://ycoylrscbbnrmbgrsjtg.supabase.co";
@@ -33,23 +38,35 @@ public class SupabaseManager {
     private static final MediaType JPEG = MediaType.parse("image/jpeg");
 
     private final OkHttpClient client;
-    private String accessToken = null;
-    private String currentUserId = null;
-    private String refreshToken = null;
+    private final ExecutorService worker = Executors.newFixedThreadPool(2);
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Object refreshLock = new Object();
+
+    private volatile String accessToken = null;
+    private volatile String currentUserId = null;
+    private volatile String refreshToken = null;
+    private volatile SessionListener sessionListener;
 
     private SupabaseManager() {
+        Dispatcher dispatcher = new Dispatcher();
+        dispatcher.setMaxRequestsPerHost(12);
         client = new OkHttpClient.Builder()
-                .connectTimeout(30, TimeUnit.SECONDS)
+                .dispatcher(dispatcher)
+                .connectTimeout(20, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
-                .writeTimeout(30, TimeUnit.SECONDS)
+                .writeTimeout(60, TimeUnit.SECONDS)
                 .build();
     }
 
-    public static SupabaseManager getInstance() {
+    public static synchronized SupabaseManager getInstance() {
         if (instance == null) {
             instance = new SupabaseManager();
         }
         return instance;
+    }
+
+    public void setSessionListener(SessionListener listener) {
+        this.sessionListener = listener;
     }
 
     public void setAccessToken(String token) {
@@ -76,272 +93,383 @@ public class SupabaseManager {
         return accessToken != null;
     }
 
-    private String authHeader() {
-        if (accessToken != null) {
-            return "Bearer " + accessToken;
+    private static class Result {
+        final int code;
+        final String body;
+
+        Result(int code, String body) {
+            this.code = code;
+            this.body = body;
         }
-        return "Bearer " + SUPABASE_ANON_KEY;
+
+        boolean isSuccessful() {
+            return code >= 200 && code < 300;
+        }
+
+        String errorMessage(String fallback) {
+            try {
+                JSONObject json = new JSONObject(body);
+                for (String key : new String[]{"message", "msg", "error_description", "error"}) {
+                    String value = json.optString(key, "");
+                    if (!value.isEmpty()) return value;
+                }
+            } catch (Exception e) {
+                return fallback + " (" + code + ")";
+            }
+            return fallback + " (" + code + ")";
+        }
     }
 
-    // ─────────────────────────────────────────
-    // AUTH
-    // ─────────────────────────────────────────
+    private interface ResultHandler {
+        void onResult(Result result);
+        void onFailure(String error);
+    }
 
-    public void signUp(String email, String password, String displayName, AuthCallback callback) {
-        new Thread(() -> {
+    private Request.Builder builder(String path) {
+        return new Request.Builder()
+                .url(SUPABASE_URL + path)
+                .header("apikey", SUPABASE_ANON_KEY);
+    }
+
+    private Request authorize(Request request, String token) {
+        return request.newBuilder()
+                .header("Authorization", "Bearer " + (token != null ? token : SUPABASE_ANON_KEY))
+                .build();
+    }
+
+    private RequestBody jsonBody(JSONObject data) {
+        return RequestBody.create(data.toString(), JSON);
+    }
+
+    private Result executeOnce(Request request) throws IOException {
+        try (Response response = client.newCall(request).execute()) {
+            return new Result(response.code(), response.body().string());
+        }
+    }
+
+    private Result executeAuthorized(Request request) throws IOException {
+        String token = accessToken;
+        Result result = executeOnce(authorize(request, token));
+        if (isTokenExpired(result) && token != null && refreshAccessToken(token)) {
+            return executeOnce(authorize(request, accessToken));
+        }
+        return result;
+    }
+
+    private void enqueueAuthorized(Request request, ResultHandler handler) {
+        String token = accessToken;
+        client.newCall(authorize(request, token)).enqueue(new Callback() {
+            @Override
+            public void onFailure(Call call, IOException e) {
+                deliverFailure(handler, e);
+            }
+
+            @Override
+            public void onResponse(Call call, Response response) {
+                Result result;
+                try (Response r = response) {
+                    result = new Result(r.code(), r.body().string());
+                } catch (IOException e) {
+                    deliverFailure(handler, e);
+                    return;
+                }
+                if (isTokenExpired(result) && token != null && refreshAccessToken(token)) {
+                    try {
+                        result = executeOnce(authorize(request, accessToken));
+                    } catch (IOException e) {
+                        deliverFailure(handler, e);
+                        return;
+                    }
+                }
+                Result delivered = result;
+                mainHandler.post(() -> handler.onResult(delivered));
+            }
+        });
+    }
+
+    private void enqueuePublic(Request request, ResultHandler handler) {
+        client.newCall(request).enqueue(new Callback() {
+            @Override
+            public void onFailure(Call call, IOException e) {
+                mainHandler.post(() -> handler.onFailure(ERROR_NETWORK));
+            }
+
+            @Override
+            public void onResponse(Call call, Response response) {
+                try (Response r = response) {
+                    Result result = new Result(r.code(), r.body().string());
+                    mainHandler.post(() -> handler.onResult(result));
+                } catch (IOException e) {
+                    mainHandler.post(() -> handler.onFailure(ERROR_NETWORK));
+                }
+            }
+        });
+    }
+
+    private void deliverFailure(ResultHandler handler, Exception e) {
+        String message = e.getMessage() != null ? e.getMessage() : ERROR_NETWORK;
+        mainHandler.post(() -> handler.onFailure(message));
+    }
+
+    private boolean isTokenExpired(Result result) {
+        if (result.code == 401) return true;
+        if (result.code != 400 && result.code != 403) return false;
+        return result.body.contains("jwt expired")
+                || result.body.contains("JWT expired")
+                || result.body.contains("\"exp\" claim timestamp check failed")
+                || result.body.contains("\\\"exp\\\" claim timestamp check failed");
+    }
+
+    private boolean refreshAccessToken(String failedToken) {
+        synchronized (refreshLock) {
+            String current = accessToken;
+            if (current == null) return false;
+            if (!current.equals(failedToken)) return true;
+
+            String usedRefreshToken = refreshToken;
+            if (usedRefreshToken == null || usedRefreshToken.isEmpty()) {
+                notifySessionExpired(failedToken);
+                return false;
+            }
+
             try {
                 JSONObject body = new JSONObject();
-                body.put("email", email);
-                body.put("password", password);
-                JSONObject metadata = new JSONObject();
-                metadata.put("display_name", displayName);
-                body.put("data", metadata);
+                body.put("refresh_token", usedRefreshToken);
+                Result result = executeOnce(builder("/auth/v1/token?grant_type=refresh_token")
+                        .post(jsonBody(body))
+                        .build());
 
-                Request request = new Request.Builder()
-                        .url(SUPABASE_URL + "/auth/v1/signup")
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Content-Type", "application/json")
-                        .post(RequestBody.create(body.toString(), JSON))
-                        .build();
+                if (!usedRefreshToken.equals(refreshToken)) return false;
 
-                client.newCall(request).enqueue(new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException e) {
-                        callback.onError(e.getMessage());
-                    }
+                if (result.isSuccessful()) {
+                    JSONObject json = new JSONObject(result.body);
+                    String newAccess = json.getString("access_token");
+                    String newRefresh = json.optString("refresh_token", usedRefreshToken);
+                    accessToken = newAccess;
+                    refreshToken = newRefresh;
+                    SessionListener listener = sessionListener;
+                    if (listener != null) listener.onSessionRefreshed(newAccess, newRefresh);
+                    return true;
+                }
 
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        String responseBody = response.body().string();
-                        try {
-                            JSONObject json = new JSONObject(responseBody);
-                            if (response.isSuccessful()) {
-                                String token = json.getString("access_token");
-                                String refresh = json.optString("refresh_token", "");
-                                String userId = json.getJSONObject("user").getString("id");
-                                accessToken = token;
-                                currentUserId = userId;
-                                callback.onSuccess(userId, token, refresh);
-                            } else {
-                                String msg = json.optString("msg", json.optString("message", "Sign up failed"));
-                                callback.onError(msg);
-                            }
-                        } catch (Exception e) {
-                            callback.onError("Parse error: " + e.getMessage());
-                        }
-                        response.close();
-                    }
-                });
+                if (result.code == 400 || result.code == 401 || result.code == 403) {
+                    notifySessionExpired(failedToken);
+                }
+                return false;
             } catch (Exception e) {
-                callback.onError(e.getMessage());
+                return false;
             }
-        }).start();
+        }
+    }
+
+    private void notifySessionExpired(String failedToken) {
+        mainHandler.post(() -> {
+            SessionListener listener = sessionListener;
+            if (listener != null && failedToken.equals(accessToken)) listener.onSessionExpired();
+        });
+    }
+
+    public void signUp(String email, String password, String displayName, AuthCallback callback) {
+        try {
+            JSONObject metadata = new JSONObject();
+            metadata.put("display_name", displayName);
+            JSONObject body = new JSONObject();
+            body.put("email", email);
+            body.put("password", password);
+            body.put("data", metadata);
+            authenticate("/auth/v1/signup", body, "Sign up failed", callback);
+        } catch (Exception e) {
+            callback.onError(e.getMessage());
+        }
     }
 
     public void signIn(String email, String password, AuthCallback callback) {
-        new Thread(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("email", email);
-                body.put("password", password);
-
-                Request request = new Request.Builder()
-                        .url(SUPABASE_URL + "/auth/v1/token?grant_type=password")
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Content-Type", "application/json")
-                        .post(RequestBody.create(body.toString(), JSON))
-                        .build();
-
-                client.newCall(request).enqueue(new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException e) {
-                        callback.onError(e.getMessage());
-                    }
-
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        String responseBody = response.body().string();
-                        try {
-                            JSONObject json = new JSONObject(responseBody);
-                            if (response.isSuccessful()) {
-                                String token = json.getString("access_token");
-                                String refresh = json.optString("refresh_token", "");
-                                String userId = json.getJSONObject("user").getString("id");
-                                accessToken = token;
-                                currentUserId = userId;
-                                callback.onSuccess(userId, token, refresh);
-                            } else {
-                                String msg = json.optString("error_description", json.optString("msg", "Sign in failed"));
-                                callback.onError(msg);
-                            }
-                        } catch (Exception e) {
-                            callback.onError("Parse error: " + e.getMessage());
-                        }
-                        response.close();
-                    }
-                });
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
-            }
-        }).start();
+        try {
+            JSONObject body = new JSONObject();
+            body.put("email", email);
+            body.put("password", password);
+            authenticate("/auth/v1/token?grant_type=password", body, "Sign in failed", callback);
+        } catch (Exception e) {
+            callback.onError(e.getMessage());
+        }
     }
 
-    public void signOut(SimpleCallback callback) {
-        new Thread(() -> {
-            try {
-                Request request = new Request.Builder()
-                        .url(SUPABASE_URL + "/auth/v1/logout")
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Authorization", authHeader())
-                        .post(RequestBody.create("", JSON))
-                        .build();
-
-                client.newCall(request).enqueue(new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException e) {
-                        callback.onError(e.getMessage());
-                    }
-
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        accessToken = null;
-                        currentUserId = null;
-                        callback.onSuccess();
-                        response.close();
-                    }
-                });
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
+    private void authenticate(String path, JSONObject body, String fallbackError, AuthCallback callback) {
+        enqueuePublic(builder(path).post(jsonBody(body)).build(), new ResultHandler() {
+            @Override
+            public void onResult(Result result) {
+                if (!result.isSuccessful()) {
+                    callback.onError(result.code >= 500 ? ERROR_NETWORK : result.errorMessage(fallbackError));
+                    return;
+                }
+                String userId;
+                String token;
+                String refresh;
+                try {
+                    JSONObject json = new JSONObject(result.body);
+                    token = json.getString("access_token");
+                    refresh = json.optString("refresh_token", "");
+                    userId = json.getJSONObject("user").getString("id");
+                } catch (Exception e) {
+                    callback.onError(fallbackError);
+                    return;
+                }
+                accessToken = token;
+                refreshToken = refresh;
+                currentUserId = userId;
+                callback.onSuccess(userId, token, refresh);
             }
-        }).start();
+
+            @Override
+            public void onFailure(String error) {
+                callback.onError(error);
+            }
+        });
     }
 
-    public void refreshToken(String refreshToken, AuthCallback callback) {
-        new Thread(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("refresh_token", refreshToken);
-
-                Request request = new Request.Builder()
-                        .url(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token")
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Content-Type", "application/json")
-                        .post(RequestBody.create(body.toString(), JSON))
-                        .build();
-
-                client.newCall(request).enqueue(new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException e) {
-                        callback.onError(e.getMessage());
-                    }
-
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        String responseBody = response.body().string();
-                        try {
-                            JSONObject json = new JSONObject(responseBody);
-                            if (response.isSuccessful()) {
-                                String token = json.getString("access_token");
-                                String newRefresh = json.optString("refresh_token", refreshToken);
-                                String userId = json.getJSONObject("user").getString("id");
-                                accessToken = token;
-                                currentUserId = userId;
-                                callback.onSuccess(userId, token, newRefresh);
-                            } else {
-                                callback.onError("Token refresh failed");
-                            }
-                        } catch (Exception e) {
-                            callback.onError("Parse error: " + e.getMessage());
-                        }
-                        response.close();
-                    }
-                });
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
+    public void signOut() {
+        if (accessToken == null) return;
+        Request request = authorize(builder("/auth/v1/logout?scope=local")
+                .post(RequestBody.create("", JSON))
+                .build(), accessToken);
+        enqueuePublic(request, new ResultHandler() {
+            @Override
+            public void onResult(Result result) {
             }
-        }).start();
+
+            @Override
+            public void onFailure(String error) {
+            }
+        });
     }
 
-    // ─────────────────────────────────────────
-    // DATABASE
-    // ─────────────────────────────────────────
+    public void resetPassword(String email, SimpleCallback callback) {
+        try {
+            JSONObject body = new JSONObject();
+            body.put("email", email);
+            enqueuePublic(builder("/auth/v1/recover").post(jsonBody(body)).build(),
+                    simpleHandler("Failed to send reset email", callback));
+        } catch (Exception e) {
+            callback.onError(e.getMessage());
+        }
+    }
+
+    public void updatePassword(String recoveryToken, String newPassword, SimpleCallback callback) {
+        try {
+            JSONObject body = new JSONObject();
+            body.put("password", newPassword);
+            Request request = authorize(builder("/auth/v1/user").put(jsonBody(body)).build(), recoveryToken);
+            enqueuePublic(request, simpleHandler("Failed to update password", callback));
+        } catch (Exception e) {
+            callback.onError(e.getMessage());
+        }
+    }
+
+    public void invokeFunction(String name, JSONObject data, SimpleCallback callback) {
+        enqueueAuthorized(builder("/functions/v1/" + name).post(jsonBody(data)).build(),
+                simpleHandler("Request failed", callback));
+    }
 
     public void insert(String table, JSONObject data, DbCallback callback) {
-        new Thread(() -> {
-            try {
-                Request request = new Request.Builder()
-                        .url(SUPABASE_URL + "/rest/v1/" + table)
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Authorization", authHeader())
-                        .addHeader("Content-Type", "application/json")
-                        .addHeader("Prefer", "return=representation")
-                        .post(RequestBody.create(data.toString(), JSON))
-                        .build();
-
-                executeDbCall(request, callback);
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
-            }
-        }).start();
+        enqueueAuthorized(builder("/rest/v1/" + table)
+                .header("Prefer", "return=representation")
+                .post(jsonBody(data))
+                .build(), dbHandler(false, callback));
     }
 
     public void update(String table, String filter, JSONObject data, DbCallback callback) {
-        new Thread(() -> {
-            try {
-                Request request = new Request.Builder()
-                        .url(SUPABASE_URL + "/rest/v1/" + table + "?" + filter)
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Authorization", authHeader())
-                        .addHeader("Content-Type", "application/json")
-                        .addHeader("Prefer", "return=representation")
-                        .patch(RequestBody.create(data.toString(), JSON))
-                        .build();
-
-                executeDbCall(request, callback);
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
-            }
-        }).start();
+        enqueueAuthorized(builder("/rest/v1/" + table + "?" + filter)
+                .header("Prefer", "return=representation")
+                .patch(jsonBody(data))
+                .build(), dbHandler(true, callback));
     }
 
     public void delete(String table, String filter, SimpleCallback callback) {
-        new Thread(() -> {
-            try {
-                Request request = new Request.Builder()
-                        .url(SUPABASE_URL + "/rest/v1/" + table + "?" + filter)
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Authorization", authHeader())
-                        .delete()
-                        .build();
-
-                client.newCall(request).enqueue(new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException e) {
-                        callback.onError(e.getMessage());
-                    }
-
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        if (response.isSuccessful()) {
-                            callback.onSuccess();
-                        } else {
-                            callback.onError("Delete failed: " + response.code());
-                        }
-                        response.close();
-                    }
-                });
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
-            }
-        }).start();
+        enqueueAuthorized(builder("/rest/v1/" + table + "?" + filter).delete().build(),
+                simpleHandler("Delete failed", callback));
     }
 
     public void select(String table, String query, SelectCallback callback) {
-        select(table, query, callback, true);
+        enqueueAuthorized(builder("/rest/v1/" + table + "?" + query)
+                .header("Accept", "application/json")
+                .get()
+                .build(), new ResultHandler() {
+            @Override
+            public void onResult(Result result) {
+                if (!result.isSuccessful()) {
+                    callback.onError(result.errorMessage("Query failed"));
+                    return;
+                }
+                JSONArray rows;
+                try {
+                    rows = new JSONArray(result.body);
+                } catch (Exception e) {
+                    callback.onError("Query failed");
+                    return;
+                }
+                callback.onSuccess(rows);
+            }
+
+            @Override
+            public void onFailure(String error) {
+                callback.onError(error);
+            }
+        });
+    }
+
+    private ResultHandler simpleHandler(String fallbackError, SimpleCallback callback) {
+        return new ResultHandler() {
+            @Override
+            public void onResult(Result result) {
+                if (result.isSuccessful()) callback.onSuccess();
+                else callback.onError(result.errorMessage(fallbackError));
+            }
+
+            @Override
+            public void onFailure(String error) {
+                callback.onError(error);
+            }
+        };
+    }
+
+    private ResultHandler dbHandler(boolean requireRow, DbCallback callback) {
+        return new ResultHandler() {
+            @Override
+            public void onResult(Result result) {
+                if (!result.isSuccessful()) {
+                    callback.onError(result.errorMessage("Operation failed"));
+                    return;
+                }
+                JSONObject row = new JSONObject();
+                boolean found = false;
+                try {
+                    if (result.body.startsWith("[")) {
+                        JSONArray rows = new JSONArray(result.body);
+                        if (rows.length() > 0) {
+                            row = rows.getJSONObject(0);
+                            found = true;
+                        }
+                    } else if (result.body.startsWith("{")) {
+                        row = new JSONObject(result.body);
+                        found = true;
+                    }
+                } catch (Exception e) {
+                    callback.onError("Operation failed");
+                    return;
+                }
+                if (requireRow && !found) callback.onError("No rows updated");
+                else callback.onSuccess(row);
+            }
+
+            @Override
+            public void onFailure(String error) {
+                callback.onError(error);
+            }
+        };
     }
 
     public void deleteAccount(SimpleCallback callback) {
-        new Thread(() -> {
+        worker.execute(() -> {
             try {
                 String uid = currentUserId;
                 Set<String> files = new HashSet<>();
@@ -362,49 +490,27 @@ public class SupabaseManager {
                 }
 
                 for (String file : files) {
-                    Request deleteRequest = new Request.Builder()
-                            .url(SUPABASE_URL + "/storage/v1/object/" + BUCKET_NAME + "/" + file)
-                            .addHeader("apikey", SUPABASE_ANON_KEY)
-                            .addHeader("Authorization", authHeader())
-                            .delete()
-                            .build();
-                    try (Response r = client.newCall(deleteRequest).execute()) {
-                    }
+                    executeAuthorized(builder("/storage/v1/object/" + BUCKET_NAME + "/" + file).delete().build());
                 }
 
-                Request rpcRequest = new Request.Builder()
-                        .url(SUPABASE_URL + "/rest/v1/rpc/delete_my_account")
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Authorization", authHeader())
-                        .addHeader("Content-Type", "application/json")
+                Result result = executeAuthorized(builder("/rest/v1/rpc/delete_my_account")
                         .post(RequestBody.create("{}", JSON))
-                        .build();
+                        .build());
 
-                try (Response r = client.newCall(rpcRequest).execute()) {
-                    if (r.isSuccessful()) {
-                        callback.onSuccess();
-                    } else {
-                        callback.onError("Delete failed: " + r.code());
-                    }
-                }
+                mainHandler.post(() -> {
+                    if (result.isSuccessful()) callback.onSuccess();
+                    else callback.onError(result.errorMessage("Delete failed"));
+                });
             } catch (Exception e) {
-                callback.onError(e.getMessage());
+                mainHandler.post(() -> callback.onError(e.getMessage()));
             }
-        }).start();
+        });
     }
 
     private JSONArray fetchArray(String path) throws Exception {
-        Request request = new Request.Builder()
-                .url(SUPABASE_URL + "/rest/v1/" + path)
-                .addHeader("apikey", SUPABASE_ANON_KEY)
-                .addHeader("Authorization", authHeader())
-                .get()
-                .build();
-        try (Response r = client.newCall(request).execute()) {
-            String body = r.body().string();
-            if (!r.isSuccessful()) throw new IOException("Fetch failed: " + r.code());
-            return new JSONArray(body);
-        }
+        Result result = executeAuthorized(builder("/rest/v1/" + path).get().build());
+        if (!result.isSuccessful()) throw new IOException("Fetch failed: " + result.code);
+        return new JSONArray(result.body);
     }
 
     private void collectFiles(JSONArray rows, String marker, Set<String> files) {
@@ -423,174 +529,47 @@ public class SupabaseManager {
         }
     }
 
-    private void select(String table, String query, SelectCallback callback, boolean retryOnExpired) {
-        new Thread(() -> {
+    public void uploadImage(Bitmap bitmap, String fileName, UploadCallback callback) {
+        worker.execute(() -> {
             try {
-                String url = SUPABASE_URL + "/rest/v1/" + table + "?" + query;
-                android.util.Log.d("SupabaseSelect", "URL: " + url);
-                Request request = new Request.Builder()
-                        .url(SUPABASE_URL + "/rest/v1/" + table + "?" + query)
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Authorization", authHeader())
-                        .addHeader("Accept", "application/json")
-                        .get()
+                ByteArrayOutputStream output = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 80, output);
+
+                Request request = builder("/storage/v1/object/" + BUCKET_NAME + "/" + fileName)
+                        .header("Content-Type", "image/jpeg")
+                        .post(RequestBody.create(output.toByteArray(), JPEG))
                         .build();
 
-                client.newCall(request).enqueue(new Callback() {
+                enqueueAuthorized(request, new ResultHandler() {
                     @Override
-                    public void onFailure(Call call, IOException e) {
-                        callback.onError(e.getMessage());
+                    public void onResult(Result result) {
+                        if (result.isSuccessful()) {
+                            callback.onSuccess(SUPABASE_URL + "/storage/v1/object/public/" + BUCKET_NAME + "/" + fileName);
+                        } else {
+                            callback.onError(result.errorMessage("Upload failed"));
+                        }
                     }
 
                     @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        String responseBody = response.body().string();
-                        android.util.Log.d("SupabaseSelect", "Code: " + response.code() + " Body: " + responseBody);
-                        try {
-                            if (response.isSuccessful()) {
-                                JSONArray result = new JSONArray(responseBody);
-                                callback.onSuccess(result);
-                            } else if (response.code() == 401 && retryOnExpired && refreshToken != null) {
-                                response.close();
-                                refreshAndRetrySelect(table, query, callback);
-                            } else {
-                                JSONObject err = new JSONObject(responseBody);
-                                callback.onError(err.optString("message", "Query failed"));
-                            }
-                        } catch (Exception e) {
-                            callback.onError("Parse error: " + e.getMessage());
-                        }
-                        response.close();
+                    public void onFailure(String error) {
+                        callback.onError(error);
                     }
                 });
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
-            }
-        }).start();
-    }
-
-    private void refreshAndRetrySelect(String table, String query, SelectCallback callback) {
-        refreshToken(refreshToken, new AuthCallback() {
-            @Override
-            public void onSuccess(String userId, String newAccessToken, String newRefreshToken) {
-                select(table, query, callback, false);
-            }
-
-            @Override
-            public void onError(String error) {
-                callback.onError("Session expired. Please login again.");
+            } catch (Exception | OutOfMemoryError e) {
+                mainHandler.post(() -> callback.onError(String.valueOf(e.getMessage())));
             }
         });
     }
 
-    private void executeDbCall(Request request, DbCallback callback) {
-        new Thread(() -> {
-            try {
-                Response response = client.newCall(request).execute();
-                String responseBody = response.body().string();
-                if (response.isSuccessful()) {
-                    android.util.Log.d("Supabase", "Response: " + responseBody);
-                    if (responseBody.startsWith("[")) {
-                        JSONArray arr = new JSONArray(responseBody);
-                        callback.onSuccess(arr.length() > 0 ? arr.getJSONObject(0) : new JSONObject());
-                    } else if (responseBody.startsWith("{")) {
-                        callback.onSuccess(new JSONObject(responseBody));
-                    } else {
-                        callback.onSuccess(new JSONObject());
-                    }
-                } else {
-                    JSONObject err = new JSONObject(responseBody);
-                    callback.onError(err.optString("message", "Operation failed: " + response.code()));
-                }
-                response.close();
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
-            }
-        }).start();
-    }
-
-    // ─────────────────────────────────────────
-    // STORAGE
-    // ─────────────────────────────────────────
-
-    public void uploadImage(Bitmap bitmap, String fileName, UploadCallback callback) {
-        new Thread(() -> {
-            try {
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 80, baos);
-                byte[] imageBytes = baos.toByteArray();
-
-                String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET_NAME + "/" + fileName;
-
-                Request request = new Request.Builder()
-                        .url(uploadUrl)
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Authorization", authHeader())
-                        .addHeader("Content-Type", "image/jpeg")
-                        .post(RequestBody.create(imageBytes, JPEG))
-                        .build();
-
-                client.newCall(request).enqueue(new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException e) {
-                        callback.onError(e.getMessage());
-                    }
-
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        if (response.isSuccessful()) {
-                            String publicUrl = SUPABASE_URL + "/storage/v1/object/public/" +
-                                    BUCKET_NAME + "/" + fileName;
-                            callback.onSuccess(publicUrl);
-                        } else {
-                            callback.onError("Upload failed: " + response.code() + " - " + response.message());
-                        }
-                        response.close();
-                    }
-                });
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
-            }
-        }).start();
-    }
-
     public void deleteImage(String fileName, SimpleCallback callback) {
-        new Thread(() -> {
-            try {
-                String deleteUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET_NAME + "/" + fileName;
-
-                Request request = new Request.Builder()
-                        .url(deleteUrl)
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Authorization", authHeader())
-                        .delete()
-                        .build();
-
-                client.newCall(request).enqueue(new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException e) {
-                        callback.onError(e.getMessage());
-                    }
-
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        if (response.isSuccessful()) {
-                            callback.onSuccess();
-                        } else {
-                            callback.onError("Delete failed: " + response.code());
-                        }
-                        response.close();
-                    }
-                });
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
-            }
-        }).start();
+        enqueueAuthorized(builder("/storage/v1/object/" + BUCKET_NAME + "/" + fileName).delete().build(),
+                simpleHandler("Delete failed", callback));
     }
 
-    // ─────────────────────────────────────────
-    // CALLBACKS
-    // ─────────────────────────────────────────
+    public interface SessionListener {
+        void onSessionRefreshed(String accessToken, String refreshToken);
+        void onSessionExpired();
+    }
 
     public interface AuthCallback {
         void onSuccess(String userId, String accessToken, String refreshToken);
@@ -615,44 +594,5 @@ public class SupabaseManager {
     public interface UploadCallback {
         void onSuccess(String publicUrl);
         void onError(String error);
-    }
-
-
-    public interface DeleteCallback extends SimpleCallback {
-        void onSuccess();
-        void onError(String error);
-    }
-
-    public void resetPassword(String email, SimpleCallback callback) {
-        new Thread(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("email", email);
-
-                Request request = new Request.Builder()
-                        .url(SUPABASE_URL + "/auth/v1/recover")
-                        .addHeader("apikey", SUPABASE_ANON_KEY)
-                        .addHeader("Content-Type", "application/json")
-                        .post(RequestBody.create(body.toString(), JSON))
-                        .build();
-
-                client.newCall(request).enqueue(new Callback() {
-                    @Override
-                    public void onFailure(Call call, IOException e) {
-                        callback.onError(e.getMessage());
-                    }
-
-                    @Override
-                    public void onResponse(Call call, Response response) throws IOException {
-                        String body = response.body().string();
-                        if (response.isSuccessful()) callback.onSuccess();
-                        else callback.onError("Failed to send reset email");
-                        response.close();
-                    }
-                });
-            } catch (Exception e) {
-                callback.onError(e.getMessage());
-            }
-        }).start();
     }
 }

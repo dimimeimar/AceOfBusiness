@@ -1,11 +1,21 @@
 package com.project.aceofbusiness.managers;
 
 import com.project.aceofbusiness.models.User;
+import com.project.aceofbusiness.utils.JsonUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+
 public class UserManager {
+    private static final int NAMES_CHUNK = 100;
+
     private static UserManager instance;
     private User currentUser;
 
@@ -38,8 +48,8 @@ public class UserManager {
                         try {
                             JSONObject json = results.getJSONObject(0);
                             User user = new User();
-                            user.setEmail(json.optString("email"));
-                            user.setDisplayName(json.optString("display_name"));
+                            user.setEmail(JsonUtils.string(json, "email"));
+                            user.setDisplayName(JsonUtils.string(json, "display_name"));
                             user.setBusinessAccount(json.optBoolean("is_business_account", false));
                             currentUser = user;
                             listener.onUserLoaded(currentUser);
@@ -89,6 +99,45 @@ public class UserManager {
         }
     }
 
+    public void loadDisplayNames(Collection<String> userIds, OnNamesLoadedListener listener) {
+        List<String> ids = new ArrayList<>(new LinkedHashSet<>(userIds));
+        Map<String, String> names = new HashMap<>();
+        if (ids.isEmpty()) {
+            listener.onNamesLoaded(names);
+            return;
+        }
+        loadNamesChunk(ids, 0, names, listener);
+    }
+
+    private void loadNamesChunk(List<String> ids, int start, Map<String, String> names, OnNamesLoadedListener listener) {
+        if (start >= ids.size()) {
+            listener.onNamesLoaded(names);
+            return;
+        }
+        int end = Math.min(start + NAMES_CHUNK, ids.size());
+        SupabaseManager.getInstance().select(
+                "users",
+                "id=in.(" + String.join(",", ids.subList(start, end)) + ")&select=id,display_name",
+                new SupabaseManager.SelectCallback() {
+                    @Override
+                    public void onSuccess(JSONArray results) {
+                        for (int i = 0; i < results.length(); i++) {
+                            JSONObject row = results.optJSONObject(i);
+                            if (row == null) continue;
+                            String name = JsonUtils.string(row, "display_name");
+                            if (!name.isEmpty()) names.put(JsonUtils.string(row, "id"), name);
+                        }
+                        loadNamesChunk(ids, end, names, listener);
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        loadNamesChunk(ids, end, names, listener);
+                    }
+                }
+        );
+    }
+
     public User getCurrentUser() {
         return currentUser;
     }
@@ -107,6 +156,10 @@ public class UserManager {
 
     public void clearCurrentUser() {
         currentUser = null;
+    }
+
+    public interface OnNamesLoadedListener {
+        void onNamesLoaded(Map<String, String> namesById);
     }
 
     public interface OnUserLoadedListener {

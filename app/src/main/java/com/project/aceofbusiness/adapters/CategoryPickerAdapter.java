@@ -35,7 +35,9 @@ public class CategoryPickerAdapter extends RecyclerView.Adapter<CategoryPickerAd
         String category = categories.get(position);
         holder.textView.setText(category);
         holder.textView.setTextColor(0xFFFFFFFF);
-        holder.textView.setPadding(16, 24, 16, 24);
+        int horizontal = com.project.aceofbusiness.utils.UiUtils.dp(holder.textView.getContext(), 8);
+        int vertical = com.project.aceofbusiness.utils.UiUtils.dp(holder.textView.getContext(), 12);
+        holder.textView.setPadding(horizontal, vertical, horizontal, vertical);
         holder.textView.setTextSize(15f);
         holder.itemView.setOnClickListener(v -> listener.onCategorySelected(category, position));
     }

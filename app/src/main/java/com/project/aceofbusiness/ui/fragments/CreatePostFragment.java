@@ -1,10 +1,8 @@
 package com.project.aceofbusiness.ui.fragments;
 
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,8 +15,10 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -28,16 +28,16 @@ import com.project.aceofbusiness.adapters.SelectedImagesAdapter;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.Business;
+import com.project.aceofbusiness.utils.ImageUtils;
+import com.project.aceofbusiness.utils.JsonUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CreatePostFragment extends Fragment {
-    private static final int PICK_IMAGES_REQUEST = 1;
+public class CreatePostFragment extends BaseFragment {
     private static final int MAX_IMAGES = 10;
 
     private Spinner businessSpinner;
@@ -53,7 +53,7 @@ public class CreatePostFragment extends Fragment {
     private final List<Uri> selectedImageUris = new ArrayList<>();
     private SelectedImagesAdapter selectedImagesAdapter;
 
-    private final List<String[]> uploadedImageUrls = new ArrayList<>();
+    private ActivityResultLauncher<PickVisualMediaRequest> imagePickerLauncher;
 
     public CreatePostFragment() {
     }
@@ -67,6 +67,8 @@ public class CreatePostFragment extends Fragment {
         super.onCreate(savedInstanceState);
         userManager = UserManager.getInstance();
         userBusinesses = new ArrayList<>();
+        imagePickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.PickMultipleVisualMedia(MAX_IMAGES), this::onImagesPicked);
     }
 
     @Override
@@ -92,6 +94,7 @@ public class CreatePostFragment extends Fragment {
         selectedImagesAdapter = new SelectedImagesAdapter(getContext(), selectedImageUris, this::removeImageAt);
         selectedImagesRecyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
         selectedImagesRecyclerView.setAdapter(selectedImagesAdapter);
+        updateImagePreview();
     }
 
     private void setupBusinessSpinner() {
@@ -118,7 +121,7 @@ public class CreatePostFragment extends Fragment {
         String currentUserId = userManager.getCurrentUserId();
         if (currentUserId == null) {
             Toast.makeText(getContext(), getString(R.string.user_not_authenticated), Toast.LENGTH_SHORT).show();
-            getParentFragmentManager().popBackStack();
+            closeScreen();
             return;
         }
 
@@ -128,14 +131,14 @@ public class CreatePostFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             userBusinesses.clear();
                             for (int i = 0; i < results.length(); i++) {
                                 try {
                                     JSONObject obj = results.getJSONObject(i);
                                     Business business = new Business();
-                                    business.setId(obj.optString("id"));
-                                    business.setName(obj.optString("name"));
+                                    business.setId(JsonUtils.string(obj, "id"));
+                                    business.setName(JsonUtils.string(obj, "name"));
                                     userBusinesses.add(business);
                                 } catch (Exception e) {
                                     Log.e("CreatePost", "Parse error: " + e.getMessage());
@@ -147,7 +150,7 @@ public class CreatePostFragment extends Fragment {
 
                     @Override
                     public void onError(String error) {
-                        getActivity().runOnUiThread(() ->
+                        runOnUI(() ->
                                 Toast.makeText(getContext(), getString(R.string.failed_to_load_businesses), Toast.LENGTH_SHORT).show());
                     }
                 }
@@ -166,7 +169,7 @@ public class CreatePostFragment extends Fragment {
 
         if (userBusinesses.isEmpty()) {
             Toast.makeText(getContext(), getString(R.string.need_to_create_business_first), Toast.LENGTH_LONG).show();
-            getParentFragmentManager().popBackStack();
+            closeScreen();
         }
     }
 
@@ -175,35 +178,20 @@ public class CreatePostFragment extends Fragment {
             Toast.makeText(getContext(), getString(R.string.max_photos_reached), Toast.LENGTH_SHORT).show();
             return;
         }
-        Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-        intent.setType("image/*");
-        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-        startActivityForResult(intent, PICK_IMAGES_REQUEST);
+        imagePickerLauncher.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != PICK_IMAGES_REQUEST || resultCode != getActivity().RESULT_OK || data == null) return;
+    private void onImagesPicked(List<Uri> uris) {
+        if (uris == null || uris.isEmpty()) return;
 
-        List<Uri> newUris = new ArrayList<>();
-        if (data.getClipData() != null) {
-            int count = data.getClipData().getItemCount();
-            for (int i = 0; i < count; i++) {
-                newUris.add(data.getClipData().getItemAt(i).getUri());
-            }
-        } else if (data.getData() != null) {
-            newUris.add(data.getData());
-        }
-
-        int availableSlots = MAX_IMAGES - selectedImageUris.size();
-        if (newUris.size() > availableSlots) {
+        int availableSlots = Math.max(0, MAX_IMAGES - selectedImageUris.size());
+        if (uris.size() > availableSlots) {
             Toast.makeText(getContext(), getString(R.string.max_photos_reached), Toast.LENGTH_SHORT).show();
-            newUris = newUris.subList(0, Math.max(0, availableSlots));
         }
-
-        selectedImageUris.addAll(newUris);
-        updateImagePreview();
+        selectedImageUris.addAll(uris.subList(0, Math.min(uris.size(), availableSlots)));
+        if (getView() != null) updateImagePreview();
     }
 
     private void removeImageAt(int position) {
@@ -243,196 +231,119 @@ public class CreatePostFragment extends Fragment {
 
         postButton.setEnabled(false);
         postButton.setText(getString(R.string.uploading));
-        uploadedImageUrls.clear();
-
-        uploadImageAt(0, caption);
+        uploadImageAt(requireContext().getApplicationContext(), new ArrayList<>(selectedImageUris),
+                new ArrayList<>(), selectedBusiness.getId(), caption);
     }
 
-    private void uploadImageAt(int index, String caption) {
-        if (index >= selectedImageUris.size()) {
-            savePostToSupabase(caption);
+    private void uploadImageAt(android.content.Context context, List<Uri> uris, List<String[]> uploaded,
+                               String businessId, String caption) {
+        if (uploaded.size() >= uris.size()) {
+            savePost(uploaded, businessId, caption);
             return;
         }
 
-        try {
-            Bitmap original = getCorrectlyOrientedBitmap(selectedImageUris.get(index));
-            Bitmap thumbnail = createThumbnail(original, 400);
-            Bitmap fullSize = scaleBitmapIfNeeded(original, 1920);
+        ImageUtils.prepare(context, uris.get(uploaded.size()), ImageUtils.FULL_SIZE, new ImageUtils.ImageCallback() {
+            @Override
+            public void onReady(Bitmap image, Bitmap thumbnail) {
+                String baseName = ImageUtils.newFileName("post");
+                SupabaseManager.getInstance().uploadImage(image, baseName + ".jpg", new SupabaseManager.UploadCallback() {
+                    @Override
+                    public void onSuccess(String fullUrl) {
+                        SupabaseManager.getInstance().uploadImage(thumbnail, baseName + "_thumb.jpg", new SupabaseManager.UploadCallback() {
+                            @Override
+                            public void onSuccess(String thumbUrl) {
+                                uploaded.add(new String[]{fullUrl, thumbUrl});
+                                uploadImageAt(context, uris, uploaded, businessId, caption);
+                            }
 
-            long timestamp = System.currentTimeMillis();
-            String fullFileName = "post_" + timestamp + "_" + index + ".jpg";
-            String thumbFileName = "post_" + timestamp + "_" + index + "_thumb.jpg";
-
-            SupabaseManager.getInstance().uploadImage(fullSize, fullFileName, new SupabaseManager.UploadCallback() {
-                @Override
-                public void onSuccess(String fullUrl) {
-                    SupabaseManager.getInstance().uploadImage(thumbnail, thumbFileName, new SupabaseManager.UploadCallback() {
-                        @Override
-                        public void onSuccess(String thumbUrl) {
-                            uploadedImageUrls.add(new String[]{fullUrl, thumbUrl});
-                            uploadImageAt(index + 1, caption);
-                        }
-
-                        @Override
-                        public void onError(String error) {
-                            uploadedImageUrls.add(new String[]{fullUrl, fullUrl});
-                            uploadImageAt(index + 1, caption);
-                        }
-                    });
-                }
-
-                @Override
-                public void onError(String error) {
-                    if (getActivity() != null) {
-                        getActivity().runOnUiThread(() -> {
-                            postButton.setEnabled(true);
-                            postButton.setText(getString(R.string.post_button_label));
-                            Toast.makeText(getContext(), getString(R.string.upload_failed, error), Toast.LENGTH_LONG).show();
+                            @Override
+                            public void onError(String error) {
+                                uploaded.add(new String[]{fullUrl, fullUrl});
+                                uploadImageAt(context, uris, uploaded, businessId, caption);
+                            }
                         });
                     }
-                }
-            });
-        } catch (IOException e) {
-            postButton.setEnabled(true);
-            postButton.setText(getString(R.string.post_button_label));
-            Toast.makeText(getContext(), getString(R.string.failed_to_process_image), Toast.LENGTH_SHORT).show();
-        }
-    }
 
-    private void savePostToSupabase(String caption) {
-        try {
-            String firstFullUrl = uploadedImageUrls.get(0)[0];
-            String firstThumbUrl = uploadedImageUrls.get(0)[1];
-
-            JSONObject data = new JSONObject();
-            data.put("business_id", selectedBusiness.getId());
-            data.put("owner_id", userManager.getCurrentUserId());
-            data.put("caption", caption);
-            data.put("image_url", firstFullUrl);
-            data.put("thumbnail_url", firstThumbUrl);
-            data.put("image_count", uploadedImageUrls.size());
-            data.put("likes_count", 0);
-
-            SupabaseManager.getInstance().insert("posts", data, new SupabaseManager.DbCallback() {
-                @Override
-                public void onSuccess(JSONObject result) {
-                    String postId = result.optString("id");
-                    saveAllPostImages(postId);
-                }
-
-                @Override
-                public void onError(String error) {
-                    getActivity().runOnUiThread(() -> {
-                        postButton.setEnabled(true);
-                        postButton.setText(getString(R.string.post_button_label));
-                        Toast.makeText(getContext(), getString(R.string.failed_to_create_post, error), Toast.LENGTH_SHORT).show();
-                    });
-                }
-            });
-        } catch (Exception e) {
-            getActivity().runOnUiThread(() -> {
-                postButton.setEnabled(true);
-                postButton.setText(getString(R.string.post_button_label));
-                Toast.makeText(getContext(), getString(R.string.error_with_message, e.getMessage()), Toast.LENGTH_SHORT).show();
-            });
-        }
-    }
-
-    private void saveAllPostImages(String postId) {
-        saveImageRowAt(postId, 0);
-    }
-
-    private void saveImageRowAt(String postId, int index) {
-        if (index >= uploadedImageUrls.size()) {
-            if (getActivity() != null) {
-                getActivity().runOnUiThread(() -> {
-                    postButton.setEnabled(true);
-                    postButton.setText(getString(R.string.post_button_label));
-                    Toast.makeText(getContext(), getString(R.string.post_created_successfully), Toast.LENGTH_SHORT).show();
-                    getParentFragmentManager().popBackStack();
+                    @Override
+                    public void onError(String error) {
+                        runOnUI(() -> showPostError(getString(R.string.upload_failed, error)));
+                    }
                 });
             }
+
+            @Override
+            public void onError() {
+                runOnUI(() -> showPostError(getString(R.string.failed_to_process_image)));
+            }
+        });
+    }
+
+    private void showPostError(String message) {
+        postButton.setEnabled(true);
+        postButton.setText(getString(R.string.post_button_label));
+        Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();
+    }
+
+    private void savePost(List<String[]> uploaded, String businessId, String caption) {
+        JSONObject data = new JSONObject();
+        try {
+            data.put("business_id", businessId);
+            data.put("owner_id", userManager.getCurrentUserId());
+            data.put("caption", caption);
+            data.put("image_url", uploaded.get(0)[0]);
+            data.put("thumbnail_url", uploaded.get(0)[1]);
+            data.put("image_count", uploaded.size());
+            data.put("likes_count", 0);
+        } catch (Exception e) {
+            runOnUI(() -> showPostError(getString(R.string.error_with_message, e.getMessage())));
             return;
         }
 
-        try {
-            String[] urls = uploadedImageUrls.get(index);
-            JSONObject data = new JSONObject();
-            data.put("post_id", postId);
-            data.put("image_url", urls[0]);
-            data.put("thumbnail_url", urls[1]);
-            data.put("sort_order", index);
-
-            SupabaseManager.getInstance().insert("post_images", data, new SupabaseManager.DbCallback() {
-                @Override
-                public void onSuccess(JSONObject result) {
-                    saveImageRowAt(postId, index + 1);
-                }
-
-                @Override
-                public void onError(String error) {
-                    saveImageRowAt(postId, index + 1);
-                }
-            });
-        } catch (Exception e) {
-            saveImageRowAt(postId, index + 1);
-        }
-    }
-
-    private Bitmap getCorrectlyOrientedBitmap(Uri imageUri) throws IOException {
-        Bitmap originalBitmap = MediaStore.Images.Media.getBitmap(
-                getActivity().getContentResolver(), imageUri);
-
-        int orientation = android.media.ExifInterface.ORIENTATION_NORMAL;
-        try (java.io.InputStream inputStream = getActivity().getContentResolver().openInputStream(imageUri)) {
-            if (inputStream != null) {
-                android.media.ExifInterface exif = new android.media.ExifInterface(inputStream);
-                orientation = exif.getAttributeInt(
-                        android.media.ExifInterface.TAG_ORIENTATION,
-                        android.media.ExifInterface.ORIENTATION_NORMAL);
+        SupabaseManager.getInstance().insert("posts", data, new SupabaseManager.DbCallback() {
+            @Override
+            public void onSuccess(JSONObject result) {
+                savePostImageAt(uploaded, JsonUtils.string(result, "id"), 0);
             }
-        } catch (Exception e) {
-            return originalBitmap;
+
+            @Override
+            public void onError(String error) {
+                runOnUI(() -> showPostError(getString(R.string.failed_to_create_post, error)));
+            }
+        });
+    }
+
+    private void savePostImageAt(List<String[]> uploaded, String postId, int index) {
+        if (index >= uploaded.size()) {
+            runOnUI(() -> {
+                postButton.setEnabled(true);
+                postButton.setText(getString(R.string.post_button_label));
+                Toast.makeText(getContext(), getString(R.string.post_created_successfully), Toast.LENGTH_SHORT).show();
+                closeScreen();
+            });
+            return;
         }
 
-        int rotationDegrees = 0;
-        switch (orientation) {
-            case android.media.ExifInterface.ORIENTATION_ROTATE_90: rotationDegrees = 90; break;
-            case android.media.ExifInterface.ORIENTATION_ROTATE_180: rotationDegrees = 180; break;
-            case android.media.ExifInterface.ORIENTATION_ROTATE_270: rotationDegrees = 270; break;
-        }
-
-        if (rotationDegrees == 0) return originalBitmap;
-
-        android.graphics.Matrix matrix = new android.graphics.Matrix();
-        matrix.postRotate(rotationDegrees);
+        JSONObject data = new JSONObject();
         try {
-            Bitmap rotated = Bitmap.createBitmap(originalBitmap, 0, 0,
-                    originalBitmap.getWidth(), originalBitmap.getHeight(), matrix, true);
-            if (rotated != originalBitmap) originalBitmap.recycle();
-            return rotated;
+            data.put("post_id", postId);
+            data.put("image_url", uploaded.get(index)[0]);
+            data.put("thumbnail_url", uploaded.get(index)[1]);
+            data.put("sort_order", index);
         } catch (Exception e) {
-            return originalBitmap;
+            savePostImageAt(uploaded, postId, index + 1);
+            return;
         }
-    }
 
-    private Bitmap scaleBitmapIfNeeded(Bitmap bitmap, int maxSize) {
-        int width = bitmap.getWidth();
-        int height = bitmap.getHeight();
-        if (width <= maxSize && height <= maxSize) return bitmap;
-        float scale = Math.min((float) maxSize / width, (float) maxSize / height);
-        Bitmap scaled = Bitmap.createScaledBitmap(bitmap, Math.round(width * scale), Math.round(height * scale), true);
-        if (scaled != bitmap) bitmap.recycle();
-        return scaled;
-    }
+        SupabaseManager.getInstance().insert("post_images", data, new SupabaseManager.DbCallback() {
+            @Override
+            public void onSuccess(JSONObject result) {
+                savePostImageAt(uploaded, postId, index + 1);
+            }
 
-    private Bitmap createThumbnail(Bitmap original, int maxSize) {
-        int width = original.getWidth();
-        int height = original.getHeight();
-        float scale = Math.min((float) maxSize / width, (float) maxSize / height);
-        if (scale >= 1f) return original;
-        int newWidth = Math.round(width * scale);
-        int newHeight = Math.round(height * scale);
-        return Bitmap.createScaledBitmap(original, newWidth, newHeight, true);
+            @Override
+            public void onError(String error) {
+                savePostImageAt(uploaded, postId, index + 1);
+            }
+        });
     }
 }

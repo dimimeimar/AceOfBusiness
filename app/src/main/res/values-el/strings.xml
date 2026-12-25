@@ -435,7 +435,7 @@
     <string name="brief_description_of_your_issue">Σύντομη περιγραφή του προβλήματός σας</string>
     <string name="message">Μήνυμα *</string>
     <string name="please_provide_details_about_your_inquiry">Παρακαλώ δώστε λεπτομέρειες σχετικά με το ερώτημά σας…</string>
-    <string name="email_support">Συνήθως απαντάμε εντός 24–48 ωρών.\nΓια επείγοντα θέματα, στείλτε email στο: support@aceofbusiness.com</string>
+    <string name="email_support">Συνήθως απαντάμε εντός 24–48 ωρών.\nΓια επείγοντα θέματα, στείλτε email στο: aobsupport@gmail.com</string>
     <string name="sending">Αποστολή...</string>
     <string name="please_enter_name">Παρακαλώ εισάγετε το όνομά σας</string>
     <string name="please_enter_subject">Παρακαλώ εισάγετε ένα θέμα</string>
@@ -487,4 +487,24 @@
     <string name="delete_account_message">Ο λογαριασμός σας και όλα τα δεδομένα σας θα διαγραφούν οριστικά: επιχειρήσεις, αναρτήσεις, σχόλια, likes, ακόλουθοι, αξιολογήσεις και ραντεβού. Η ενέργεια δεν αναιρείται.</string>
     <string name="account_deleted">Ο λογαριασμός σας διαγράφηκε</string>
     <string name="delete_account_failed">Η διαγραφή του λογαριασμού απέτυχε. Δοκιμάστε ξανά.</string>
+
+    <string name="session_expired">Η σύνδεσή σας έληξε. Συνδεθείτε ξανά.</string>
+    <string name="no_app_available">Δεν υπάρχει εφαρμογή για αυτή την ενέργεια</string>
+    <string name="email_inquiry_subject">Ερώτηση για %1$s</string>
+    <string name="failed_to_submit_appointment">Η υποβολή του ραντεβού απέτυχε. Δοκιμάστε ξανά.</string>
+    <string name="please_enter_rejection_reason">Γράψτε τον λόγο απόρριψης</string>
+    <string name="rejection_reason_prefix">Λόγος: %1$s</string>
+    <string name="add_photos">Προσθήκη φωτογραφιών</string>
+    <string name="no_photos_selected">Δεν έχουν επιλεγεί φωτογραφίες</string>
+    <string name="photos_selected_count">%1$d/10 φωτογραφίες επιλέχθηκαν</string>
+    <string name="max_photos_reached">Μπορείτε να επιλέξετε έως 10 φωτογραφίες</string>
+    <string name="cancel_accepted_appointment">Ακύρωση αποδεκτού ραντεβού</string>
+    <string name="status_cancelled_label">ΑΚΥΡΩΘΗΚΕ</string>
+    <string name="filter_status_cancelled">Ακυρωμένα</string>
+    <string name="appointment_cancelled_notification_title">Ακύρωση ραντεβού</string>
+    <string name="appointment_cancelled_notification_body">Ένας πελάτης ακύρωσε το ραντεβού του στην επιχείρηση %1$s</string>
+    <string name="no_connection_title">Δεν υπάρχει σύνδεση στο internet</string>
+    <string name="no_connection_message">Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="retry">Δοκιμή ξανά</string>
+
 </resources>

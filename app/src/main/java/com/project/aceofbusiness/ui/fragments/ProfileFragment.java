@@ -17,10 +17,11 @@ import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.User;
 import com.project.aceofbusiness.ui.activities.MainActivity;
+import com.project.aceofbusiness.utils.JsonUtils;
 
 import org.json.JSONArray;
 
-public class ProfileFragment extends Fragment {
+public class ProfileFragment extends BaseFragment {
     private Button manageBusinessesBtn, viewStatisticsBtn, myAppointmentsBtn, deleteAccountBtn;
     private UserManager userManager;
     private TextView appointmentNotificationBadge;
@@ -130,7 +131,7 @@ public class ProfileFragment extends Fragment {
                         for (int i = 0; i < results.length(); i++) {
                             try {
                                 if (i > 0) ids.append(",");
-                                ids.append(results.getJSONObject(i).optString("id"));
+                                ids.append(JsonUtils.string(results.getJSONObject(i), "id"));
                             } catch (Exception e) {}
                         }
 
@@ -141,7 +142,6 @@ public class ProfileFragment extends Fragment {
                                     @Override
                                     public void onSuccess(JSONArray results) {
                                         int count = results.length();
-                                        if (getActivity() == null) return;
                                         runOnUI(() -> {
                                             if (count > 0) {
                                                 appointmentNotificationBadge.setText(String.valueOf(count));
@@ -206,11 +206,5 @@ public class ProfileFragment extends Fragment {
                 });
             }
         });
-    }
-
-    private void runOnUI(Runnable action) {
-        if (isAdded() && getActivity() != null) {
-            getActivity().runOnUiThread(action);
-        }
     }
 }

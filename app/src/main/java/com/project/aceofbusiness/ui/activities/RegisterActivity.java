@@ -1,21 +1,16 @@
 package com.project.aceofbusiness.ui.activities;
 
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Toast;
-import androidx.activity.EdgeToEdge;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SessionManager;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
+import com.project.aceofbusiness.utils.UiUtils;
 
 public class RegisterActivity extends BaseActivity {
     private EditText editTextRegisterUsername, editTextRegisterPassword;
@@ -25,13 +20,9 @@ public class RegisterActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        enableDarkEdgeToEdge();
         setContentView(R.layout.activity_register);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        applyWindowInsets(findViewById(R.id.main));
 
         isBusinessAccount = findViewById(R.id.isBusinessAccount);
         editTextRegisterUsername = findViewById(R.id.editTextRegisterUsername);
@@ -53,7 +44,7 @@ public class RegisterActivity extends BaseActivity {
                 return;
             }
 
-            if (!isValidEmail(email)) {
+            if (!UiUtils.isValidEmail(email)) {
                 Toast.makeText(this, getString(R.string.invalid_email_address), Toast.LENGTH_LONG).show();
                 return;
             }
@@ -95,16 +86,18 @@ public class RegisterActivity extends BaseActivity {
                     runOnUiThread(() -> {
                         buttonRegister.setEnabled(true);
                         buttonRegister.setText(getString(R.string.register));
-                        Toast.makeText(RegisterActivity.this, getString(R.string.registration_failed, error), Toast.LENGTH_LONG).show();
+                        Toast.makeText(RegisterActivity.this, SupabaseManager.ERROR_NETWORK.equals(error)
+                                ? getString(R.string.no_connection_message)
+                                : getString(R.string.registration_failed, error), Toast.LENGTH_LONG).show();
                     });
                 }
             });
         });
     }
 
-    public static boolean isValidEmail(String email) {
-        String regex = "^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$";
-        return email.matches(regex);
+    @Override
+    protected boolean requiresSession() {
+        return false;
     }
 
     private void navigateToHome() {

@@ -8,7 +8,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="350dp"
+        android:paddingBottom="24dp"
         android:layout_marginTop="16dp"
         android:layout_marginLeft="16dp"
         android:layout_marginRight="16dp"
@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:text="@string/select_date"
-            android:textColor="#000000"
+            android:textColor="#C3BEBE"
             android:textSize="16sp" />
 
         <com.google.android.material.button.MaterialButton
@@ -67,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:text="@string/select_time"
-            android:textColor="#000000"
+            android:textColor="#C3BEBE"
             android:textSize="16sp" />
 
         <com.google.android.material.button.MaterialButton
@@ -93,7 +93,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:text="@string/description"
-            android:textColor="#000000"
+            android:textColor="#C3BEBE"
             android:textSize="16sp" />
 
         <EditText
@@ -101,12 +101,12 @@
             android:layout_width="match_parent"
             android:layout_height="120dp"
             android:layout_marginBottom="24dp"
-            android:background="@android:drawable/edit_text"
+            android:background="@drawable/edittext_selector"
             android:gravity="top|start"
             android:hint="@string/appointment_reason_hint"
             android:padding="12dp"
-            android:textColorHint="#6F6C6C"
-            android:textColor="#000000" />
+            android:textColorHint="#999999"
+            android:textColor="#FFFFFF" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/submitAppointmentBtn"

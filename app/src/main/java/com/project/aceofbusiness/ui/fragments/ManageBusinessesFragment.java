@@ -6,11 +6,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 
-import androidx.fragment.app.Fragment;
-
 import com.project.aceofbusiness.R;
 
-public class ManageBusinessesFragment extends Fragment {
+public class ManageBusinessesFragment extends BaseFragment {
     Button createNewBusinessBtn, createPostBtn, editBusinessBtn, previewBusinessBtn;
     Button manageAppointmentsBtn;
 

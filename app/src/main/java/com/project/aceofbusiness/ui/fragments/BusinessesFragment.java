@@ -5,29 +5,29 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
-
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.adapters.BusinessAdapter;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.models.Business;
+import com.project.aceofbusiness.utils.BusinessMapper;
+import com.project.aceofbusiness.utils.CategoryUtils;
 
 import org.json.JSONArray;
-import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class BusinessesFragment extends Fragment {
+public class BusinessesFragment extends BaseFragment {
     private static final String ARG_CATEGORY = "category";
+    private static final String ARG_CATEGORY_INDEX = "category_index";
 
     private String selectedCategory;
+    private int selectedCategoryIndex = -1;
     private ListView businessListView;
     private ProgressBar progressBar;
     private TextView emptyStateTxtView;
@@ -42,10 +42,11 @@ public class BusinessesFragment extends Fragment {
     public BusinessesFragment() {
     }
 
-    public static BusinessesFragment newInstance(String category) {
+    public static BusinessesFragment newInstance(String category, int categoryIndex) {
         BusinessesFragment fragment = new BusinessesFragment();
         Bundle args = new Bundle();
         args.putString(ARG_CATEGORY, category);
+        args.putInt(ARG_CATEGORY_INDEX, categoryIndex);
         fragment.setArguments(args);
         return fragment;
     }
@@ -63,7 +64,10 @@ public class BusinessesFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) selectedCategory = getArguments().getString(ARG_CATEGORY);
+        if (getArguments() != null) {
+            selectedCategory = getArguments().getString(ARG_CATEGORY);
+            selectedCategoryIndex = getArguments().getInt(ARG_CATEGORY_INDEX, -1);
+        }
         businessList = new ArrayList<>();
     }
 
@@ -101,7 +105,7 @@ public class BusinessesFragment extends Fragment {
 
         SupabaseManager.getInstance().select(
                 "businesses",
-                "category=eq." + category,
+                CategoryUtils.filterFor(requireContext(), selectedCategoryIndex) + "&order=followers.desc",
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
@@ -109,25 +113,8 @@ public class BusinessesFragment extends Fragment {
                             showLoading(false);
                             businessList.clear();
 
-                            for (int i = 0; i < results.length(); i++) {
-                                try {
-                                    JSONObject obj = results.getJSONObject(i);
-                                    Business business = new Business();
-                                    business.setId(obj.optString("id"));
-                                    business.setName(obj.optString("name"));
-                                    business.setDescription(obj.optString("description"));
-                                    business.setAddress(obj.optString("address"));
-                                    business.setPhone(obj.optString("phone"));
-                                    business.setEmail(obj.optString("email"));
-                                    business.setCategory(obj.optString("category"));
-                                    business.setFollowers(obj.optInt("followers", 0));
-                                    business.setRating(obj.optInt("rating_sum", 0));
-                                    business.setRatingCount(obj.optInt("rating_count", 0));
-                                    business.setProfileImageUrl(obj.optString("profile_image_url"));
-                                    businessList.add(business);
-                                } catch (Exception e) {
-                                    android.util.Log.e("BusinessesFragment", "Parse error: " + e.getMessage());
-                                }
+                            for (Business business : BusinessMapper.fromJson(requireContext(), results)) {
+                                if (business.getCategoryIndex() == selectedCategoryIndex) businessList.add(business);
                             }
 
                             businessAdapter.updateList(businessList);
@@ -169,11 +156,5 @@ public class BusinessesFragment extends Fragment {
     private void hideEmptyState() {
         emptyStateTxtView.setVisibility(View.GONE);
         businessListView.setVisibility(View.VISIBLE);
-    }
-
-    private void runOnUI(Runnable action) {
-        if (isAdded() && getActivity() != null) {
-            getActivity().runOnUiThread(action);
-        }
     }
 }

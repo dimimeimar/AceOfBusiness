@@ -435,7 +435,7 @@
     <string name="brief_description_of_your_issue">Kurze Beschreibung Ihres Problems</string>
     <string name="message">Nachricht *</string>
     <string name="please_provide_details_about_your_inquiry">Bitte geben Sie Details zu Ihrer Anfrage an…</string>
-    <string name="email_support">Wir antworten in der Regel innerhalb von 24–48 Stunden.\nBei dringenden Anliegen erreichen Sie uns unter: support@aceofbusiness.com</string>
+    <string name="email_support">Wir antworten in der Regel innerhalb von 24–48 Stunden.\nBei dringenden Anliegen erreichen Sie uns unter: aobsupport@gmail.com</string>
     <string name="sending">Wird gesendet...</string>
     <string name="please_enter_name">Bitte geben Sie Ihren Namen ein</string>
     <string name="please_enter_subject">Bitte geben Sie einen Betreff ein</string>
@@ -487,4 +487,24 @@
     <string name="delete_account_message">Dein Konto und alle deine Daten werden endgültig gelöscht: Unternehmen, Beiträge, Kommentare, Likes, Follower, Bewertungen und Termine. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="account_deleted">Dein Konto wurde gelöscht</string>
     <string name="delete_account_failed">Konto konnte nicht gelöscht werden. Bitte versuche es erneut.</string>
+
+    <string name="session_expired">Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.</string>
+    <string name="no_app_available">Keine App für diese Aktion verfügbar</string>
+    <string name="email_inquiry_subject">Anfrage zu %1$s</string>
+    <string name="failed_to_submit_appointment">Termin konnte nicht gesendet werden. Bitte versuchen Sie es erneut.</string>
+    <string name="please_enter_rejection_reason">Bitte geben Sie einen Ablehnungsgrund ein</string>
+    <string name="rejection_reason_prefix">Grund: %1$s</string>
+    <string name="add_photos">Fotos hinzufügen</string>
+    <string name="no_photos_selected">Keine Fotos ausgewählt</string>
+    <string name="photos_selected_count">%1$d/10 Fotos ausgewählt</string>
+    <string name="max_photos_reached">Sie können bis zu 10 Fotos auswählen</string>
+    <string name="cancel_accepted_appointment">Bestätigten Termin absagen</string>
+    <string name="status_cancelled_label">ABGESAGT</string>
+    <string name="filter_status_cancelled">Abgesagt</string>
+    <string name="appointment_cancelled_notification_title">Termin abgesagt</string>
+    <string name="appointment_cancelled_notification_body">Ein Kunde hat seinen Termin bei %1$s abgesagt</string>
+    <string name="no_connection_title">Keine Internetverbindung</string>
+    <string name="no_connection_message">Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="retry">Erneut versuchen</string>
+
 </resources>

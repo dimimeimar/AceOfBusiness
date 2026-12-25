@@ -8,14 +8,10 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
+import com.project.aceofbusiness.managers.UserManager;
+import com.project.aceofbusiness.utils.JsonUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -30,21 +26,17 @@ public class FollowersListActivity extends BaseActivity  {
 
     private String businessId;
     private String businessName;
-    private List<String> followerEmails;
+    private List<String> userNames;
     private ArrayAdapter<String> adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        enableDarkEdgeToEdge();
         setContentView(R.layout.activity_followers_list);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        applyWindowInsets(findViewById(R.id.main));
 
-        followerEmails = new ArrayList<>();
+        userNames = new ArrayList<>();
         businessId = getIntent().getStringExtra("businessId");
         businessName = getIntent().getStringExtra("businessName");
 
@@ -62,7 +54,7 @@ public class FollowersListActivity extends BaseActivity  {
     }
 
     private void setupListView() {
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, followerEmails);
+        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, userNames);
         followersListView.setAdapter(adapter);
     }
 
@@ -83,25 +75,19 @@ public class FollowersListActivity extends BaseActivity  {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        runOnUiThread(() -> progressBar.setVisibility(View.GONE));
-
                         if (results.length() == 0) {
-                            runOnUiThread(() -> {
-                                emptyTextView.setText(getString(R.string.no_followers_yet));
-                                emptyTextView.setVisibility(View.VISIBLE);
-                            });
+                            progressBar.setVisibility(View.GONE);
+                            emptyTextView.setText(getString(R.string.no_followers_yet));
+                            emptyTextView.setVisibility(View.VISIBLE);
                             return;
                         }
 
-                        followerEmails.clear();
+                        List<String> userIds = new ArrayList<>();
                         for (int i = 0; i < results.length(); i++) {
-                            try {
-                                String userId = results.getJSONObject(i).optString("follower_id");
-                                loadUserEmail(userId);
-                            } catch (Exception e) {}
+                            JSONObject row = results.optJSONObject(i);
+                            if (row != null) userIds.add(JsonUtils.string(row, "follower_id"));
                         }
-
-                        runOnUiThread(() -> followersListView.setVisibility(View.VISIBLE));
+                        showNames(userIds);
                     }
 
                     @Override
@@ -117,27 +103,16 @@ public class FollowersListActivity extends BaseActivity  {
         );
     }
 
-    private void loadUserEmail(String userId) {
-        SupabaseManager.getInstance().select(
-                "users",
-                "id=eq." + userId + "&select=email",
-                new SupabaseManager.SelectCallback() {
-                    @Override
-                    public void onSuccess(JSONArray results) {
-                        if (results.length() > 0) {
-                            try {
-                                String email = results.getJSONObject(0).optString("email");
-                                if (!email.isEmpty()) {
-                                    runOnUiThread(() -> {
-                                        followerEmails.add(email);
-                                        adapter.notifyDataSetChanged();
-                                    });
-                                }
-                            } catch (Exception e) {}
-                        }
-                    }
-                    @Override public void onError(String error) {}
-                }
-        );
+    private void showNames(List<String> userIds) {
+        UserManager.getInstance().loadDisplayNames(userIds, names -> {
+            progressBar.setVisibility(View.GONE);
+            userNames.clear();
+            for (String userId : userIds) {
+                String name = names.get(userId);
+                userNames.add(name != null ? name : getString(R.string.default_user_label));
+            }
+            adapter.notifyDataSetChanged();
+            followersListView.setVisibility(View.VISIBLE);
+        });
     }
 }

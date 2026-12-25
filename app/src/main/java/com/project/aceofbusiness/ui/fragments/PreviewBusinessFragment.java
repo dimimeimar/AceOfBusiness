@@ -11,7 +11,6 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
@@ -19,14 +18,14 @@ import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.Business;
+import com.project.aceofbusiness.utils.BusinessMapper;
 
 import org.json.JSONArray;
-import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class PreviewBusinessFragment extends Fragment {
+public class PreviewBusinessFragment extends BaseFragment {
     private Spinner previewBusinessSpinner;
     private FrameLayout previewContainer;
     private LinearLayout emptyPreviewState;
@@ -99,37 +98,16 @@ public class PreviewBusinessFragment extends Fragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        if (getActivity() == null) return;
-                        getActivity().runOnUiThread(() -> {
+                        runOnUI(() -> {
                             userBusinesses.clear();
-                            for (int i = 0; i < results.length(); i++) {
-                                try {
-                                    JSONObject obj = results.getJSONObject(i);
-                                    Business business = new Business();
-                                    business.setId(obj.optString("id"));
-                                    business.setName(obj.optString("name"));
-                                    business.setDescription(obj.optString("description"));
-                                    business.setAddress(obj.optString("address"));
-                                    business.setPhone(obj.optString("phone"));
-                                    business.setEmail(obj.optString("email"));
-                                    business.setCategory(obj.optString("category"));
-                                    business.setFollowers(obj.optInt("followers", 0));
-                                    business.setRating(obj.optInt("rating_sum", 0));
-                                    business.setRatingCount(obj.optInt("rating_count", 0));
-                                    business.setProfileImageUrl(obj.optString("profile_image_url"));
-                                    userBusinesses.add(business);
-                                } catch (Exception e) {
-                                    android.util.Log.e("PreviewFragment", "Parse error: " + e.getMessage());
-                                }
-                            }
+                            userBusinesses.addAll(BusinessMapper.fromJson(requireContext(), results));
                             updateBusinessSpinner();
                         });
                     }
 
                     @Override
                     public void onError(String error) {
-                        if (getActivity() == null) return;
-                        getActivity().runOnUiThread(() ->
+                        runOnUI(() ->
                                 Toast.makeText(getContext(), getString(R.string.failed_to_load_businesses), Toast.LENGTH_SHORT).show());
                     }
                 }

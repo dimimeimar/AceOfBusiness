@@ -13,11 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.models.Comment;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 
 public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentViewHolder> {
 
@@ -53,9 +49,9 @@ public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentV
     }
 
     private void bindComment(CommentViewHolder holder, Comment comment, int depth) {
-        holder.userNameTV.setText(comment.getDisplayName() != null ? comment.getDisplayName() : "User");
+        holder.userNameTV.setText(comment.getDisplayName() != null ? comment.getDisplayName() : context.getString(R.string.default_user_label));
         holder.contentTV.setText(comment.getContent());
-        holder.timeTV.setText(getTimeAgo(comment.getCreatedAt()));
+        holder.timeTV.setText(com.project.aceofbusiness.utils.DateUtils.timeAgo(context, comment.getCreatedAt()));
 
         if (listener.canDelete(comment)) {
             holder.deleteBtn.setVisibility(View.VISIBLE);
@@ -73,10 +69,10 @@ public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentV
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
-            params.setMarginStart(depth < 3 ? 24 : 0);
             replyView.setLayoutParams(params);
 
             CommentViewHolder replyHolder = new CommentViewHolder(replyView);
+            if (depth >= 3) replyHolder.repliesContainer.setPaddingRelative(0, 0, 0, 0);
             bindComment(replyHolder, reply, depth + 1);
             holder.repliesContainer.addView(replyView);
         }
@@ -91,17 +87,6 @@ public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentV
         comments.clear();
         comments.addAll(newComments);
         notifyDataSetChanged();
-    }
-
-
-    private String getTimeAgo(Date date) {
-        if (date == null) return "";
-        long diff = System.currentTimeMillis() - date.getTime();
-        if (diff < TimeUnit.MINUTES.toMillis(1)) return context.getString(R.string.just_now);
-        else if (diff < TimeUnit.HOURS.toMillis(1)) return TimeUnit.MILLISECONDS.toMinutes(diff) + context.getString(R.string.time_minutes);
-        else if (diff < TimeUnit.DAYS.toMillis(1)) return TimeUnit.MILLISECONDS.toHours(diff) + context.getString(R.string.time_hours);
-        else if (diff < TimeUnit.DAYS.toMillis(7)) return TimeUnit.MILLISECONDS.toDays(diff) + context.getString(R.string.time_days);
-        else return new SimpleDateFormat("MMM dd", Locale.getDefault()).format(date);
     }
 
     static class CommentViewHolder extends RecyclerView.ViewHolder {
