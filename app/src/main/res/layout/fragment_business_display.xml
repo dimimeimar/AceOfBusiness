@@ -18,7 +18,7 @@
                 android:layout_height="156dp"
                 android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
-                android:src="@drawable/city_banner" />
+                android:src="@drawable/art_banner" />
 
             <FrameLayout android:layout_width="104dp"
                 android:layout_height="104dp"

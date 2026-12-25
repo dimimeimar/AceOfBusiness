@@ -39,7 +39,7 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 - Dialogs use `MaterialAlertDialogBuilder`, dates and times use `Pickers`, language uses `LanguageSheet`, menu rows use `item_menu_row` with `UiUtils.bindRow`.
 - Category names are stored raw. Use `CategoryUtils.display` only when showing them.
 - Labels are in sentence case, never all caps.
-- Background art is `drawable-nodpi/city_banner.webp` (profile, business, about) and `city_full.webp` (login, register), shown with an `ImageView` and `centerCrop`.
+- Background art (a fan of cards, for the ace) is `drawable-nodpi/art_banner.webp` (profile, business, about) and `art_full.webp` (login, register), shown with an `ImageView` and `centerCrop`.
 - Business pictures use `UiUtils.loadLogo`, which draws the initial of the name when there is no photo.
 - Every screen must hold at 320dp width with 140% font size. Text next to other text in a row uses `autoSizeTextType` with a fixed or weighted width, and the category grid gets its columns from `UiUtils.categoryColumns`.
 - A `Spinner` that is `GONE` never calls `onItemSelected`. Set the selected object directly when a screen opens for a known item.
@@ -71,8 +71,8 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 ## Supabase scripts
 
 - `supabase/2026-12-25_appointments_and_notifications.sql`: already run.
-- `supabase/2026-12-25_security_and_counters.sql`: run once, safe to repeat. RLS on `comments`, triggers for `followers`, `rating_sum`, `rating_count`, `likes_count`, guards so clients cannot fake them, update policies for posts and post images, appointment status rules, file deletion only by the uploader, view `profiles` (id, display_name).
-- `supabase/after_release_hide_emails.sql`: run only after every tester has a build that reads names from `profiles`. Older builds would lose user names.
+- `supabase/2026-12-25_security_and_counters.sql`: safe to repeat. RLS on `comments`, triggers for `followers`, `rating_sum`, `rating_count`, `likes_count`, guards so clients cannot fake them, update policies for posts and post images, appointment status rules, file deletion only by the uploader, view `profiles` (id, display_name).
+- `supabase/after_release_hide_emails.sql`: already run on 25 Dec 2026. Builds with versionCode 3 or lower show no names for other users.
 - The app never writes counters. Read other people's names from `profiles`, never from `users`.
 - There is no INSERT policy on `notifications`. Clients cannot create them, only database functions can.
 

@@ -9,7 +9,7 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        android:src="@drawable/city_full" />
+        android:src="@drawable/art_full" />
 
     <ScrollView android:id="@+id/main"
         android:layout_width="match_parent"
