@@ -63,7 +63,6 @@
     <!-- LANGUAGE -->
     <!-- ============================================ -->
     <string name="select_language">Επιλογή Γλώσσας</string>
-    <string name="language_changed">Η γλώσσα άλλαξε επιτυχώς</string>
 
     <!-- ============================================ -->
     <!-- CATEGORIES -->
@@ -461,7 +460,6 @@
     <string name="invalid_post">Μη έγκυρη δημοσίευση</string>
     <string name="failed_to_load_likes">Αποτυχία φόρτωσης "μου αρέσει"</string>
     <string name="error_loading_likes">Σφάλμα φόρτωσης "μου αρέσει"</string>
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- ============================================ -->
     <!-- COMMON ACTIONS -->
@@ -506,5 +504,6 @@
     <string name="no_connection_title">Δεν υπάρχει σύνδεση στο internet</string>
     <string name="no_connection_message">Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="retry">Δοκιμή ξανά</string>
+    <string name="device_language">Γλώσσα συσκευής</string>
 
 </resources>

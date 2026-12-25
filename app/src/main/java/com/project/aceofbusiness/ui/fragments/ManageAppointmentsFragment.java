@@ -20,6 +20,7 @@ import com.project.aceofbusiness.models.Appointment;
 import com.project.aceofbusiness.models.Business;
 import com.project.aceofbusiness.utils.DateUtils;
 import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.Screens;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -150,7 +151,7 @@ public class ManageAppointmentsFragment extends BaseFragment {
             return;
         }
 
-        showLoading(true);
+        if (allAppointments.isEmpty()) showLoading(true);
 
         SupabaseManager.getInstance().select(
                 "businesses",
@@ -277,6 +278,7 @@ public class ManageAppointmentsFragment extends BaseFragment {
     }
 
     private void applyFilters() {
+        if (allAppointments.isEmpty()) return;
         filteredAppointments.clear();
         for (Appointment a : allAppointments) {
             boolean businessMatch = selectedBusinessFilter.equals("all") ||
@@ -298,13 +300,7 @@ public class ManageAppointmentsFragment extends BaseFragment {
 
     private void showAppointmentDetails(Appointment appointment) {
         AppointmentDetailsFragment fragment = AppointmentDetailsFragment.newInstance(appointment.getId());
-        getParentFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right,
-                        android.R.anim.slide_in_left, android.R.anim.slide_out_right)
-                .replace(R.id.fragment_container, fragment, "appointment_details_fragment")
-                .addToBackStack("appointment_details_fragment")
-                .commit();
+        Screens.open(getParentFragmentManager(), fragment, "appointment_details_fragment");
     }
 
     private void showLoading(boolean show) {

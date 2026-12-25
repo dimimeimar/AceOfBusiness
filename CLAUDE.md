@@ -25,7 +25,7 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 
 - `managers/SupabaseManager`: all REST calls (auth, select, insert, update, delete, storage upload and delete, `deleteAccount`). Callbacks: `AuthCallback`, `DbCallback`, `SelectCallback`, `SimpleCallback`, `UploadCallback`.
 - `managers/SessionManager` (SharedPreferences tokens), `UserManager`, `LanguageManager`, `GeocodingManager`.
-- `ui/activities`: `MainActivity` (login, splash), `RegisterActivity`, `HomeActivity` (bottom navigation, hosts fragments), `PostDetailsActivity`, list activities. All extend `BaseActivity`, which applies the chosen locale in `attachBaseContext`.
+- `ui/activities`: `MainActivity` (login, splash), `RegisterActivity`, `HomeActivity` (bottom navigation, hosts fragments), `PostDetailsActivity`, list activities. All extend `BaseActivity`.
 - `ui/fragments`: feed, search, categories, businesses, business display, profile, statistics, appointments, create and edit business and post, help center.
 - Navigation is fragment based inside `HomeActivity`. Fragments extend `BaseFragment`.
 - Buttons use the `AppButton` style. Palette: `#0A0A0A`, `#1A1A1A`, `#333333`, `#666666`, `#C3BEBE`, `#FFFFFF`.
@@ -68,6 +68,10 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 - Activities extend `BaseActivity`: `enableDarkEdgeToEdge()`, `applyWindowInsets(root)`, and `requiresSession()` returning false for screens before login.
 - Read JSON text with `JsonUtils.string` (never `optString`, which turns null into "null"). Build businesses with `BusinessMapper`.
 - Appointment days are sent with `DateUtils.toWireDay` (noon UTC) and read with `DateUtils.parseDay`. Timestamps use `DateUtils.parseTimestamp`.
+- Open screens with `Screens.open` and tabs with `Screens.showRoot` (shared animations, double tap guard). Do not write fragment transactions by hand.
+- Feed images reserve their height before loading: `RatioImageView` plus `ImageRatios`. New uploads carry the size in the file name (`_1440x1920.jpg`).
+- `AppCache` keeps the feed and businesses in memory so returning to a screen draws immediately and then refreshes silently. It is cleared on logout and language change.
+- Language uses the official per-app API through `LanguageManager` (AppCompat `setApplicationLocales`, `autoStoreLocales`, `locales_config.xml`). No selection means device language. Never wrap contexts or override `attachBaseContext`. A new language needs strings, `locales_config.xml`, a dialog row and `CategoryUtils.LANGUAGES`.
 - Pick images with the Photo Picker and prepare them with `ImageUtils.prepare`. Show remote images with `UiUtils.loadImage`.
 
 ## History of the project

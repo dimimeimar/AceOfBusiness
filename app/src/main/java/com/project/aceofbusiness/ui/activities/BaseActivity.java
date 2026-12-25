@@ -1,9 +1,8 @@
 package com.project.aceofbusiness.ui.activities;
 
-import android.content.Context;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.graphics.Color;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
@@ -18,19 +17,12 @@ import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.LanguageManager;
 import com.project.aceofbusiness.managers.SessionManager;
 
-import java.util.Locale;
-
 public class BaseActivity extends AppCompatActivity {
 
     @Override
-    protected void attachBaseContext(Context newBase) {
-        String lang = LanguageManager.getLanguage(newBase);
-        Locale locale = new Locale(lang);
-        Locale.setDefault(locale);
-        Configuration config = new Configuration();
-        config.setLocale(locale);
-        Context context = newBase.createConfigurationContext(config);
-        super.attachBaseContext(context);
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        LanguageManager.onActivityCreated(this);
     }
 
     @Override

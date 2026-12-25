@@ -47,8 +47,7 @@ public class NotificationsFragment extends BaseFragment {
         String currentUserId = SupabaseManager.getInstance().getCurrentUserId();
         if (currentUserId == null) return;
 
-        progressBar.setVisibility(View.VISIBLE);
-        notificationsContainer.removeAllViews();
+        if (notificationsContainer.getChildCount() == 0) progressBar.setVisibility(View.VISIBLE);
 
         SupabaseManager.getInstance().select(
                 "notifications",

@@ -6,9 +6,12 @@ import android.widget.ImageView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.project.aceofbusiness.R;
 
 public final class UiUtils {
+
+    public static final int FADE_MS = 150;
 
     private UiUtils() {
     }
@@ -30,8 +33,9 @@ public final class UiUtils {
         Glide.with(imageView)
                 .load(url)
                 .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .placeholder(R.drawable.no_image_placeholder)
+                .placeholder(R.drawable.image_loading)
                 .error(R.drawable.no_image_placeholder)
+                .transition(DrawableTransitionOptions.withCrossFade(FADE_MS))
                 .into(imageView);
     }
 }

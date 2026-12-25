@@ -18,21 +18,26 @@ import com.project.aceofbusiness.models.Business;
 import com.project.aceofbusiness.models.Post;
 import com.project.aceofbusiness.utils.BusinessMapper;
 import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.AppCache;
+import com.project.aceofbusiness.utils.ImageRatios;
+import com.project.aceofbusiness.utils.Screens;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 public class FeedFragment extends BaseFragment {
-    private static final int NAMES_CHUNK = 100;
+    private static final int BUSINESS_CHUNK = 100;
+    private static final int FIRST_SCREEN_POSTS = 8;
+    private static final int PRELOADED_POSTS = 40;
+    private static final long IMAGE_WAIT_MS = 2500;
 
     private RecyclerView postsRecyclerView;
     private PostAdapter postAdapter;
-    private List<Post> postsList;
     private ProgressBar progressBar;
     private TextView emptyStateTextView;
 
@@ -53,20 +58,25 @@ public class FeedFragment extends BaseFragment {
         postsRecyclerView = view.findViewById(R.id.postsRecyclerView);
         progressBar = view.findViewById(R.id.progressBar);
         emptyStateTextView = view.findViewById(R.id.emptyStateTextView);
-        postsList = new ArrayList<>();
     }
 
     private void setupRecyclerView() {
-        StaggeredGridLayoutManager layoutManager =
-                new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL);
-        postsRecyclerView.setLayoutManager(layoutManager);
-
-        postAdapter = new PostAdapter(getContext(), postsList, post -> openBusinessDisplay(post.getBusinessId()));
+        postsRecyclerView.setLayoutManager(
+                new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL));
+        postsRecyclerView.setItemAnimator(null);
+        postsRecyclerView.setHasFixedSize(true);
+        postAdapter = new PostAdapter(getContext(), AppCache.getFeed(), post -> openBusinessDisplay(post.getBusinessId()));
         postsRecyclerView.setAdapter(postAdapter);
     }
 
+    public void refresh() {
+        if (getView() == null) return;
+        postsRecyclerView.smoothScrollToPosition(0);
+        loadPosts();
+    }
+
     private void loadPosts() {
-        progressBar.setVisibility(View.VISIBLE);
+        progressBar.setVisibility(postAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
         emptyStateTextView.setVisibility(View.GONE);
 
         SupabaseManager.getInstance().select(
@@ -75,46 +85,19 @@ public class FeedFragment extends BaseFragment {
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        if (results.length() == 0) {
-                            runOnUI(() -> {
-                                progressBar.setVisibility(View.GONE);
-                                emptyStateTextView.setVisibility(View.VISIBLE);
-                            });
-                            return;
-                        }
-
-                        postsList.clear();
+                        List<Post> posts = new ArrayList<>();
                         for (int i = 0; i < results.length(); i++) {
-                            try {
-                                JSONObject obj = results.getJSONObject(i);
-                                Post post = new Post();
-                                post.setId(JsonUtils.string(obj, "id"));
-                                post.setBusinessId(JsonUtils.string(obj, "business_id"));
-                                post.setCaption(JsonUtils.string(obj, "caption"));
-                                post.setImageUrl(JsonUtils.string(obj, "image_url"));
-                                post.setThumbnailUrl(JsonUtils.string(obj, "thumbnail_url"));
-                                post.setImageCount(obj.optInt("image_count", 1));
-                                post.setLikes(obj.optInt("likes_count", 0));
-                                post.setBusinessName("");
-                                postsList.add(post);
-                            } catch (Exception e) {
-                                android.util.Log.e("FeedFragment", "Parse error: " + e.getMessage());
-                            }
+                            JSONObject row = results.optJSONObject(i);
+                            if (row != null) posts.add(parsePost(row));
                         }
-
-                        runOnUI(() -> {
-                            progressBar.setVisibility(View.GONE);
-                            postAdapter.notifyDataSetChanged();
-                        });
-
-                        enrichPostsWithBusinessNames();
+                        runOnUI(() -> loadBusinesses(posts));
                     }
 
                     @Override
                     public void onError(String error) {
                         runOnUI(() -> {
                             progressBar.setVisibility(View.GONE);
-                            emptyStateTextView.setVisibility(View.VISIBLE);
+                            if (postAdapter.getItemCount() == 0) emptyStateTextView.setVisibility(View.VISIBLE);
                             Toast.makeText(getContext(), getString(R.string.failed_to_load_posts_simple), Toast.LENGTH_SHORT).show();
                         });
                     }
@@ -122,44 +105,86 @@ public class FeedFragment extends BaseFragment {
         );
     }
 
-    private void enrichPostsWithBusinessNames() {
-        List<Post> posts = postsList;
-        List<String> ids = new ArrayList<>();
-        for (Post post : posts) {
-            String id = post.getBusinessId();
-            if (id != null && !id.isEmpty() && !ids.contains(id)) ids.add(id);
-        }
-        for (int start = 0; start < ids.size(); start += NAMES_CHUNK) {
-            loadBusinessNames(posts, ids.subList(start, Math.min(start + NAMES_CHUNK, ids.size())));
-        }
+    private Post parsePost(JSONObject row) {
+        Post post = new Post();
+        post.setId(JsonUtils.string(row, "id"));
+        post.setBusinessId(JsonUtils.string(row, "business_id"));
+        post.setCaption(JsonUtils.string(row, "caption"));
+        post.setImageUrl(JsonUtils.string(row, "image_url"));
+        post.setThumbnailUrl(JsonUtils.string(row, "thumbnail_url"));
+        post.setImageCount(row.optInt("image_count", 1));
+        post.setLikes(row.optInt("likes_count", 0));
+        return post;
     }
 
-    private void loadBusinessNames(List<Post> posts, List<String> ids) {
+    private void loadBusinesses(List<Post> posts) {
+        Set<String> ids = new LinkedHashSet<>();
+        for (Post post : posts) {
+            if (!post.getBusinessId().isEmpty()) ids.add(post.getBusinessId());
+        }
+        loadBusinessChunk(posts, new ArrayList<>(ids), 0);
+    }
+
+    private void loadBusinessChunk(List<Post> posts, List<String> ids, int start) {
+        if (start >= ids.size()) {
+            prepareImages(posts);
+            return;
+        }
+        int end = Math.min(start + BUSINESS_CHUNK, ids.size());
+
         SupabaseManager.getInstance().select(
                 "businesses",
-                "id=in.(" + String.join(",", ids) + ")&select=id,name",
+                "id=in.(" + String.join(",", ids.subList(start, end)) + ")",
                 new SupabaseManager.SelectCallback() {
                     @Override
                     public void onSuccess(JSONArray results) {
-                        Map<String, String> names = new HashMap<>();
-                        for (int i = 0; i < results.length(); i++) {
-                            JSONObject row = results.optJSONObject(i);
-                            if (row != null) names.put(JsonUtils.string(row, "id"), JsonUtils.string(row, "name"));
-                        }
-                        for (Post post : posts) {
-                            String name = names.get(post.getBusinessId());
-                            if (name != null) post.setBusinessName(name);
-                        }
-                        runOnUI(() -> postAdapter.notifyDataSetChanged());
+                        runOnUI(() -> {
+                            AppCache.putBusinesses(BusinessMapper.fromJson(requireContext(), results));
+                            loadBusinessChunk(posts, ids, end);
+                        });
                     }
 
-                    @Override public void onError(String error) {}
+                    @Override
+                    public void onError(String error) {
+                        runOnUI(() -> loadBusinessChunk(posts, ids, end));
+                    }
                 }
         );
     }
 
+    private void prepareImages(List<Post> posts) {
+        List<String> urls = new ArrayList<>();
+        for (Post post : posts) {
+            Business business = AppCache.getBusiness(post.getBusinessId());
+            post.setBusinessName(business != null ? business.getName() : "");
+            urls.add(post.getThumbnailUrl());
+        }
+
+        int visible = Math.min(FIRST_SCREEN_POSTS, urls.size());
+        ImageRatios.resolve(requireContext(), urls.subList(0, visible), IMAGE_WAIT_MS, () -> runOnUI(() -> {
+            showPosts(posts);
+            int next = Math.min(PRELOADED_POSTS, urls.size());
+            ImageRatios.resolve(requireContext(), urls.subList(visible, next), IMAGE_WAIT_MS, () -> { });
+        }));
+    }
+
+    private void showPosts(List<Post> posts) {
+        boolean atTop = !postsRecyclerView.canScrollVertically(-1);
+        AppCache.setFeed(posts);
+        progressBar.setVisibility(View.GONE);
+        emptyStateTextView.setVisibility(posts.isEmpty() ? View.VISIBLE : View.GONE);
+        postAdapter.submit(posts);
+        if (atTop) postsRecyclerView.scrollToPosition(0);
+    }
+
     private void openBusinessDisplay(String businessId) {
         if (businessId == null || businessId.isEmpty()) return;
+
+        Business cached = AppCache.getBusiness(businessId);
+        if (cached != null) {
+            showBusiness(cached);
+            return;
+        }
 
         SupabaseManager.getInstance().select(
                 "businesses",
@@ -169,12 +194,7 @@ public class FeedFragment extends BaseFragment {
                     public void onSuccess(JSONArray results) {
                         runOnUI(() -> {
                             JSONObject row = results.optJSONObject(0);
-                            if (row == null || getParentFragmentManager().isStateSaved()) return;
-                            Business business = BusinessMapper.fromJson(requireContext(), row);
-                            getParentFragmentManager().beginTransaction()
-                                    .replace(R.id.fragment_container, BusinessDisplayFragment.newInstance(business))
-                                    .addToBackStack(null)
-                                    .commit();
+                            if (row != null) showBusiness(BusinessMapper.fromJson(requireContext(), row));
                         });
                     }
 
@@ -185,5 +205,9 @@ public class FeedFragment extends BaseFragment {
                     }
                 }
         );
+    }
+
+    private void showBusiness(Business business) {
+        Screens.open(getParentFragmentManager(), BusinessDisplayFragment.newInstance(business), "business_display_fragment");
     }
 }

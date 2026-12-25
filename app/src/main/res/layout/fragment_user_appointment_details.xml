@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -25,7 +26,7 @@
             android:id="@+id/businessNameTV"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Business Name"
+            tools:text="Business Name"
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
@@ -42,7 +43,7 @@
             android:id="@+id/requestedDateTV"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Requested Date: 01/01/2024"
+            tools:text="Requested Date: 01/01/2024"
             android:textSize="16sp"
             android:textColor="#CCCCCC"
             android:layout_marginBottom="8dp"/>
@@ -51,7 +52,7 @@
             android:id="@+id/requestedTimeTV"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Requested Time: 10:00"
+            tools:text="Requested Time: 10:00"
             android:textSize="16sp"
             android:textColor="#CCCCCC"
             android:layout_marginBottom="8dp"/>
@@ -69,7 +70,7 @@
             android:id="@+id/descriptionTV"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Description text"
+            tools:text="Description text"
             android:textSize="16sp"
             android:textColor="#CCCCCC"
             android:layout_marginBottom="16dp"/>
@@ -118,7 +119,7 @@
                 android:id="@+id/suggestedDateInfoTV"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Suggested Date: 02/01/2024"
+                tools:text="Suggested Date: 02/01/2024"
                 android:textSize="14sp"
                 android:textColor="#CCCCCC"
                 android:layout_marginBottom="4dp"/>
@@ -127,7 +128,7 @@
                 android:id="@+id/suggestedTimeInfoTV"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Suggested Time: 11:00"
+                tools:text="Suggested Time: 11:00"
                 android:textSize="14sp"
                 android:textColor="#CCCCCC"
                 android:layout_marginBottom="12dp"/>

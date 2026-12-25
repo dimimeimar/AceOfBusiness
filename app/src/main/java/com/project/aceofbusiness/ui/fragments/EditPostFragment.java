@@ -133,7 +133,7 @@ public class EditPostFragment extends BaseFragment {
         ImageUtils.prepare(requireContext(), newImageUri, ImageUtils.FULL_SIZE, new ImageUtils.ImageCallback() {
             @Override
             public void onReady(Bitmap image, Bitmap thumbnail) {
-                String baseName = ImageUtils.newFileName("post");
+                String baseName = ImageUtils.newFileName("post", image);
                 SupabaseManager.getInstance().uploadImage(image, baseName + ".jpg", new SupabaseManager.UploadCallback() {
                     @Override
                     public void onSuccess(String fullUrl) {

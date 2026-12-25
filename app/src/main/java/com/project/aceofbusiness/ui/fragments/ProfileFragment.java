@@ -18,6 +18,7 @@ import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.User;
 import com.project.aceofbusiness.ui.activities.MainActivity;
 import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.Screens;
 
 import org.json.JSONArray;
 
@@ -50,10 +51,10 @@ public class ProfileFragment extends BaseFragment {
         myAppointmentsBtn = view.findViewById(R.id.myAppointmentsBtn);
         deleteAccountBtn = view.findViewById(R.id.deleteAccountBtn);
 
-        hideBusinessOwnerFeatures();
+        if (userManager.isBusinessAccount()) showBusinessOwnerFeatures();
+        else hideBusinessOwnerFeatures();
 
         setupButtonListeners();
-        loadUserAndUpdateUI();
 
         return view;
     }
@@ -79,14 +80,7 @@ public class ProfileFragment extends BaseFragment {
     }
 
     private void navigateTo(Fragment fragment, String tag) {
-        getParentFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(
-                        android.R.anim.slide_in_left, android.R.anim.slide_out_right,
-                        android.R.anim.slide_in_left, android.R.anim.slide_out_right)
-                .replace(R.id.fragment_container, fragment, tag)
-                .addToBackStack(tag)
-                .commit();
+        Screens.open(getParentFragmentManager(), fragment, tag);
     }
 
     private void loadUserAndUpdateUI() {
@@ -96,7 +90,6 @@ public class ProfileFragment extends BaseFragment {
                 runOnUI(() -> {
                     if (user.isBusinessAccount()) {
                         showBusinessOwnerFeatures();
-                        checkPendingAppointments();
                     } else {
                         hideBusinessOwnerFeatures();
                     }
@@ -109,7 +102,6 @@ public class ProfileFragment extends BaseFragment {
                     if (getContext() != null) {
                         Toast.makeText(getContext(), getString(R.string.failed_to_load_user_data, error), Toast.LENGTH_SHORT).show();
                     }
-                    hideBusinessOwnerFeatures();
                 });
             }
         });

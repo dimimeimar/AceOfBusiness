@@ -11,8 +11,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.models.PostImage;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import java.util.List;
 
@@ -37,9 +39,12 @@ public class PostImageCarouselAdapter extends RecyclerView.Adapter<PostImageCaro
         PostImage image = images.get(position);
         Glide.with(context)
                 .load(image.getImageUrl())
+                .thumbnail(Glide.with(context)
+                        .load(image.getThumbnailUrl())
+                        .diskCacheStrategy(DiskCacheStrategy.ALL))
                 .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .placeholder(R.drawable.no_image_placeholder)
                 .error(R.drawable.no_image_placeholder)
+                .transition(DrawableTransitionOptions.withCrossFade(UiUtils.FADE_MS))
                 .into(holder.imageView);
     }
 

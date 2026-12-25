@@ -88,6 +88,8 @@ public class PostDetailsActivity extends BaseActivity  {
         post.setId(getIntent().getStringExtra("postId"));
         post.setCaption(getIntent().getStringExtra("caption"));
         post.setImageUrl(getIntent().getStringExtra("imageUrl"));
+        post.setThumbnailUrl(getIntent().getStringExtra("thumbnailUrl"));
+        post.setImageCount(getIntent().getIntExtra("imageCount", 1));
         post.setLikes(getIntent().getIntExtra("likes", 0));
         post.setCreatedAt(getIntent().hasExtra("createdAt")
                 ? new Date(getIntent().getLongExtra("createdAt", 0)) : null);
@@ -107,7 +109,9 @@ public class PostDetailsActivity extends BaseActivity  {
             detailCaptionTextView.setText(businessName);
         }
 
-        loadBusinessProfileImage();
+        String businessImageUrl = getIntent().getStringExtra("businessImageUrl");
+        if (businessImageUrl != null) UiUtils.loadImage(businessProfileImageView, businessImageUrl);
+        else loadBusinessProfileImage();
         loadLikesCount();
         setupImageCarousel();
         loadPostImages();
@@ -135,9 +139,33 @@ public class PostDetailsActivity extends BaseActivity  {
     private void setupImageCarousel() {
         com.project.aceofbusiness.models.PostImage preview = new com.project.aceofbusiness.models.PostImage();
         preview.setImageUrl(post.getImageUrl());
+        preview.setThumbnailUrl(post.getThumbnailUrl());
         postImages.add(preview);
         carouselAdapter = new com.project.aceofbusiness.adapters.PostImageCarouselAdapter(this, postImages);
         postImagesViewPager.setAdapter(carouselAdapter);
+        imageDotsIndicator.setVisibility(post.getImageCount() > 1 ? View.VISIBLE : View.GONE);
+    }
+
+    private void showLoadedImages(List<com.project.aceofbusiness.models.PostImage> loaded) {
+        if (!loaded.isEmpty()) {
+            boolean samePreview = postImages.size() == 1
+                    && java.util.Objects.equals(postImages.get(0).getImageUrl(), loaded.get(0).getImageUrl());
+            if (samePreview) {
+                postImages.addAll(loaded.subList(1, loaded.size()));
+                carouselAdapter.notifyItemRangeInserted(1, loaded.size() - 1);
+            } else {
+                postImages.clear();
+                postImages.addAll(loaded);
+                carouselAdapter.notifyDataSetChanged();
+            }
+        }
+
+        if (postImages.size() > 1) {
+            setupDotsIndicator(postImages.size());
+            imageDotsIndicator.setVisibility(View.VISIBLE);
+        } else {
+            imageDotsIndicator.setVisibility(View.GONE);
+        }
     }
 
     private void loadPostImages() {
@@ -161,36 +189,12 @@ public class PostDetailsActivity extends BaseActivity  {
                             } catch (Exception e) {}
                         }
 
-                        runOnUiThread(() -> {
-                            postImages.clear();
-                            if (loaded.isEmpty()) {
-                                com.project.aceofbusiness.models.PostImage fallback = new com.project.aceofbusiness.models.PostImage();
-                                fallback.setImageUrl(post.getImageUrl());
-                                postImages.add(fallback);
-                            } else {
-                                postImages.addAll(loaded);
-                            }
-                            carouselAdapter.notifyDataSetChanged();
-
-                            if (postImages.size() > 1) {
-                                setupDotsIndicator(postImages.size());
-                                imageDotsIndicator.setVisibility(View.VISIBLE);
-                            } else {
-                                imageDotsIndicator.setVisibility(View.GONE);
-                            }
-                        });
+                        showLoadedImages(loaded);
                     }
 
                     @Override
                     public void onError(String error) {
-                        runOnUiThread(() -> {
-                            postImages.clear();
-                            com.project.aceofbusiness.models.PostImage fallback = new com.project.aceofbusiness.models.PostImage();
-                            fallback.setImageUrl(post.getImageUrl());
-                            postImages.add(fallback);
-                            carouselAdapter.notifyDataSetChanged();
-                            imageDotsIndicator.setVisibility(View.GONE);
-                        });
+                        showLoadedImages(new ArrayList<>());
                     }
                 }
         );

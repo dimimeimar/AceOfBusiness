@@ -56,6 +56,7 @@ public class SessionManager implements SupabaseManager.SessionListener {
         SupabaseManager.getInstance().setAccessToken(null);
         SupabaseManager.getInstance().setRefreshToken(null);
         UserManager.getInstance().clearCurrentUser();
+        com.project.aceofbusiness.utils.AppCache.clear();
         prefs.edit().clear().apply();
     }
 

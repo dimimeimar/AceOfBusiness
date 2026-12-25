@@ -21,6 +21,51 @@
             android:gravity="center"
             android:layout_marginBottom="24dp" />
 
+        <!-- Device language -->
+        <LinearLayout
+            android:id="@+id/deviceLanguageLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="16dp"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <ImageView
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:src="@android:drawable/ic_menu_manage"
+                app:tint="#333333"
+                android:scaleType="centerCrop"
+                android:layout_marginEnd="16dp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/device_language"
+                android:textSize="18sp"
+                android:textColor="#333333" />
+
+            <ImageView
+                android:id="@+id/deviceLanguageCheckmark"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@android:drawable/checkbox_on_background"
+                android:visibility="gone"
+                app:tint="#4A90E2" />
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#E0E0E0"
+            android:layout_marginBottom="8dp" />
+
         <!-- English -->
         <LinearLayout
             android:id="@+id/englishLayout"

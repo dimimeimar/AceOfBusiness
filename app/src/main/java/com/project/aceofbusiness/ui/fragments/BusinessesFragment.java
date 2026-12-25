@@ -67,6 +67,7 @@ public class BusinessesFragment extends BaseFragment {
         if (getArguments() != null) {
             selectedCategory = getArguments().getString(ARG_CATEGORY);
             selectedCategoryIndex = getArguments().getInt(ARG_CATEGORY_INDEX, -1);
+            selectedCategory = CategoryUtils.label(requireContext(), selectedCategoryIndex, selectedCategory);
         }
         businessList = new ArrayList<>();
     }
@@ -101,7 +102,7 @@ public class BusinessesFragment extends BaseFragment {
     }
 
     private void loadBusinessesForCategory(String category) {
-        showLoading(true);
+        if (businessList.isEmpty()) showLoading(true);
 
         SupabaseManager.getInstance().select(
                 "businesses",

@@ -18,6 +18,7 @@ import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.Appointment;
 import com.project.aceofbusiness.utils.DateUtils;
 import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.Screens;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -133,7 +134,7 @@ public class MyAppointmentsFragment extends BaseFragment {
     }
 
     private void loadMyAppointments() {
-        showLoading(true);
+        if (allAppointments.isEmpty()) showLoading(true);
 
         String currentUserId = UserManager.getInstance().getCurrentUserId();
         if (currentUserId == null) {
@@ -199,6 +200,7 @@ public class MyAppointmentsFragment extends BaseFragment {
     }
 
     private void applyFilters() {
+        if (allAppointments.isEmpty()) return;
         filteredAppointments.clear();
 
         for (Appointment appointment : allAppointments) {
@@ -227,11 +229,7 @@ public class MyAppointmentsFragment extends BaseFragment {
 
     private void showAppointmentDetails(Appointment appointment) {
         UserAppointmentDetailsFragment fragment = UserAppointmentDetailsFragment.newInstance(appointment.getId());
-        getParentFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .addToBackStack(null)
-                .commit();
+        Screens.open(getParentFragmentManager(), fragment, "user_appointment_details_fragment");
     }
 
     private void showLoading(boolean show) {

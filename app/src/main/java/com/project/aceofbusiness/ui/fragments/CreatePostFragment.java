@@ -245,7 +245,7 @@ public class CreatePostFragment extends BaseFragment {
         ImageUtils.prepare(context, uris.get(uploaded.size()), ImageUtils.FULL_SIZE, new ImageUtils.ImageCallback() {
             @Override
             public void onReady(Bitmap image, Bitmap thumbnail) {
-                String baseName = ImageUtils.newFileName("post");
+                String baseName = ImageUtils.newFileName("post", image);
                 SupabaseManager.getInstance().uploadImage(image, baseName + ".jpg", new SupabaseManager.UploadCallback() {
                     @Override
                     public void onSuccess(String fullUrl) {

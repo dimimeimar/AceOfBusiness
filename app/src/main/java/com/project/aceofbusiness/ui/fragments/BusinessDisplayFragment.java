@@ -23,6 +23,7 @@ import com.project.aceofbusiness.ui.activities.PostDetailsActivity;
 import com.project.aceofbusiness.utils.DateUtils;
 import com.project.aceofbusiness.utils.JsonUtils;
 import com.project.aceofbusiness.utils.UiUtils;
+import com.project.aceofbusiness.utils.Screens;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -39,6 +40,7 @@ public class BusinessDisplayFragment extends BaseFragment {
     private static final String ARG_BUSINESS_PHONE = "business_phone";
     private static final String ARG_BUSINESS_EMAIL = "business_email";
     private static final String ARG_BUSINESS_CATEGORY = "business_category";
+    private static final String ARG_BUSINESS_CATEGORY_INDEX = "business_category_index";
     private static final String ARG_BUSINESS_FOLLOWERS = "business_followers";
     private static final String ARG_BUSINESS_RATING = "business_rating";
     private static final String ARG_BUSINESS_RATING_COUNT = "business_rating_count";
@@ -59,6 +61,7 @@ public class BusinessDisplayFragment extends BaseFragment {
 
     private List<Post> businessPosts;
     private boolean isFollowing = false;
+    private boolean followStateLoaded = false;
     private String followId = null;
 
     public BusinessDisplayFragment() {
@@ -74,6 +77,7 @@ public class BusinessDisplayFragment extends BaseFragment {
         args.putString(ARG_BUSINESS_PHONE, business.getPhone());
         args.putString(ARG_BUSINESS_EMAIL, business.getEmail());
         args.putString(ARG_BUSINESS_CATEGORY, business.getCategory());
+        args.putInt(ARG_BUSINESS_CATEGORY_INDEX, business.getCategoryIndex());
         args.putInt(ARG_BUSINESS_FOLLOWERS, business.getFollowers());
         args.putInt(ARG_BUSINESS_RATING, business.getRating());
         args.putInt(ARG_BUSINESS_RATING_COUNT, business.getRatingCount());
@@ -95,7 +99,9 @@ public class BusinessDisplayFragment extends BaseFragment {
             business.setAddress(getArguments().getString(ARG_BUSINESS_ADDRESS));
             business.setPhone(getArguments().getString(ARG_BUSINESS_PHONE));
             business.setEmail(getArguments().getString(ARG_BUSINESS_EMAIL));
-            business.setCategory(getArguments().getString(ARG_BUSINESS_CATEGORY));
+            business.setCategoryIndex(getArguments().getInt(ARG_BUSINESS_CATEGORY_INDEX, -1));
+            business.setCategory(com.project.aceofbusiness.utils.CategoryUtils.label(requireContext(),
+                    business.getCategoryIndex(), getArguments().getString(ARG_BUSINESS_CATEGORY)));
             business.setFollowers(getArguments().getInt(ARG_BUSINESS_FOLLOWERS, 0));
             business.setRating(getArguments().getInt(ARG_BUSINESS_RATING, 0));
             business.setRatingCount(getArguments().getInt(ARG_BUSINESS_RATING_COUNT, 0));
@@ -111,6 +117,8 @@ public class BusinessDisplayFragment extends BaseFragment {
         populateBusinessInfo();
         setupClickListeners();
         setupTabNavigation();
+        if (followStateLoaded) updateFollowButton();
+        if (!businessPosts.isEmpty()) populatePostsGrid();
         checkIfFollowing();
         refreshBusinessRating(false);
         setupFollowButton();
@@ -170,6 +178,7 @@ public class BusinessDisplayFragment extends BaseFragment {
         if (activity instanceof androidx.appcompat.app.AppCompatActivity) {
             ((androidx.appcompat.app.AppCompatActivity) activity).getSupportFragmentManager()
                     .beginTransaction()
+                    .setReorderingAllowed(true)
                     .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out,
                             android.R.anim.fade_in, android.R.anim.fade_out)
                     .add(R.id.fragment_container, fragment, "image_preview")
@@ -182,13 +191,7 @@ public class BusinessDisplayFragment extends BaseFragment {
         if (business == null) return;
         BookAppointmentFragment fragment = BookAppointmentFragment.newInstance(
                 business.getId(), business.getName());
-        requireActivity().getSupportFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right,
-                        android.R.anim.slide_in_left, android.R.anim.slide_out_right)
-                .replace(R.id.fragment_container, fragment, "book_appointment_fragment")
-                .addToBackStack("book_appointment_fragment")
-                .commit();
+        Screens.open(requireActivity().getSupportFragmentManager(), fragment, "book_appointment_fragment");
     }
 
     private void setupTabNavigation() {
@@ -207,10 +210,11 @@ public class BusinessDisplayFragment extends BaseFragment {
                     @Override
                     public void onSuccess(JSONArray results) {
                         runOnUI(() -> {
+                            String shown = businessPosts.isEmpty() ? null : gridSignature();
                             businessPosts.clear();
-                            postsContainer.removeAllViews();
 
                             if (results.length() == 0) {
+                                postsContainer.removeAllViews();
                                 TextView emptyView = new TextView(getContext());
                                 emptyView.setText(getString(R.string.no_posts_yet));
                                 emptyView.setTextSize(16);
@@ -239,6 +243,10 @@ public class BusinessDisplayFragment extends BaseFragment {
                                     android.util.Log.e("BusinessDisplay", "Parse error: " + e.getMessage());
                                 }
                             }
+                            if (gridSignature().equals(shown)) {
+                                bindGridClicks();
+                                return;
+                            }
                             createPostsGrid();
                             populatePostsGrid();
                         });
@@ -251,6 +259,24 @@ public class BusinessDisplayFragment extends BaseFragment {
                     }
                 }
         );
+    }
+
+    private String gridSignature() {
+        StringBuilder signature = new StringBuilder();
+        for (Post post : businessPosts) {
+            signature.append(post.getId()).append('|').append(post.getThumbnailUrl())
+                    .append('|').append(post.getCaption()).append('\n');
+        }
+        return signature.toString();
+    }
+
+    private void bindGridClicks() {
+        int columns = getResources().getInteger(R.integer.post_grid_columns);
+        for (int i = 0; i < businessPosts.size(); i++) {
+            Post post = businessPosts.get(i);
+            LinearLayout row = (LinearLayout) postsContainer.getChildAt(i / columns);
+            row.getChildAt(i % columns).setOnClickListener(v -> openPostDetails(post));
+        }
     }
 
     private void createPostsGrid() {
@@ -288,7 +314,6 @@ public class BusinessDisplayFragment extends BaseFragment {
     private View createGridItem(Post post) {
         View gridItem = LayoutInflater.from(getContext()).inflate(R.layout.post_grid_item, postsContainer, false);
         ImageView gridImageView = gridItem.findViewById(R.id.gridPostImageView);
-        gridImageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         TextView gridCaption = gridItem.findViewById(R.id.gridPostCaption);
 
         UiUtils.loadImage(gridImageView, post.getThumbnailUrl());
@@ -308,6 +333,9 @@ public class BusinessDisplayFragment extends BaseFragment {
         Intent intent = new Intent(getContext(), PostDetailsActivity.class);
         intent.putExtra("caption", post.getCaption());
         intent.putExtra("imageUrl", post.getImageUrl());
+        intent.putExtra("thumbnailUrl", post.getThumbnailUrl());
+        intent.putExtra("imageCount", post.getImageCount());
+        intent.putExtra("businessImageUrl", business.getProfileImageUrl());
         intent.putExtra("likes", post.getLikes());
         intent.putExtra("businessName", business.getName());
         intent.putExtra("postId", post.getId());
@@ -377,6 +405,7 @@ public class BusinessDisplayFragment extends BaseFragment {
                     public void onSuccess(JSONArray results) {
                         runOnUI(() -> {
                             isFollowing = results.length() > 0;
+                            followStateLoaded = true;
                             updateFollowButton();
                         });
                     }

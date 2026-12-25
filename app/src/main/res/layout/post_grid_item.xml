@@ -9,8 +9,7 @@
         android:id="@+id/gridPostImageView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:src="@android:drawable/ic_menu_gallery"/>
+        android:scaleType="centerCrop" />
 
     <View
         android:layout_width="match_parent"

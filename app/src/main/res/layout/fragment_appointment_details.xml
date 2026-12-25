@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -42,7 +43,7 @@
                 android:id="@+id/businessNameTV"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Business Name"
+                tools:text="Business Name"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"
@@ -52,7 +53,7 @@
                 android:id="@+id/userEmailTV"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="User: user@example.com"
+                tools:text="User: user@example.com"
                 android:textSize="14sp"
                 android:textColor="#C3BEBE"/>
 
@@ -92,7 +93,7 @@
                     android:id="@+id/requestedDateTV"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="01/01/2024"
+                    tools:text="01/01/2024"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="#FFFFFF"/>
@@ -115,7 +116,7 @@
                     android:id="@+id/requestedTimeTV"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="10:00"
+                    tools:text="10:00"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="#FFFFFF"/>
@@ -145,7 +146,7 @@
                 android:id="@+id/descriptionTV"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Appointment description..."
+                tools:text="Appointment description..."
                 android:textSize="14sp"
                 android:textColor="#FFFFFF"/>
 
@@ -185,7 +186,7 @@
                 android:id="@+id/suggestedDateInfoTV"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="02/02/2024"
+                tools:text="02/02/2024"
                 android:textSize="14sp"
                 android:textColor="#FFFFFF"
                 android:layout_marginBottom="4dp"/>
@@ -194,7 +195,7 @@
                 android:id="@+id/suggestedTimeInfoTV"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="11:00"
+                tools:text="11:00"
                 android:textSize="14sp"
                 android:textColor="#FFFFFF"/>
 
@@ -275,7 +276,7 @@
                     android:id="@+id/selectedSuggestedDateTV"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Selected: --/--/----"
+                    tools:text="Selected: --/--/----"
                     android:textSize="14sp"
                     android:textColor="#C3BEBE"
                     android:visibility="gone"
@@ -293,7 +294,7 @@
                     android:id="@+id/selectedSuggestedTimeTV"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="--:--"
+                    tools:text="--:--"
                     android:textSize="14sp"
                     android:textColor="#C3BEBE"
                     android:visibility="gone"

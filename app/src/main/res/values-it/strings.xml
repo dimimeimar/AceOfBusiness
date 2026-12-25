@@ -63,7 +63,6 @@
     <!-- LANGUAGE -->
     <!-- ============================================ -->
     <string name="select_language">Seleziona Lingua</string>
-    <string name="language_changed">Lingua cambiata con successo</string>
 
     <!-- ============================================ -->
     <!-- CATEGORIES -->
@@ -461,7 +460,6 @@
     <string name="invalid_post">Post non valido</string>
     <string name="failed_to_load_likes">Caricamento dei mi piace non riuscito</string>
     <string name="error_loading_likes">Errore durante il caricamento dei mi piace</string>
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- ============================================ -->
     <!-- COMMON ACTIONS -->
@@ -506,5 +504,6 @@
     <string name="no_connection_title">Nessuna connessione a Internet</string>
     <string name="no_connection_message">Controlla la connessione e riprova.</string>
     <string name="retry">Riprova</string>
+    <string name="device_language">Lingua del dispositivo</string>
 
 </resources>

@@ -63,7 +63,6 @@
     <!-- LANGUAGE -->
     <!-- ============================================ -->
     <string name="select_language">Select Language</string>
-    <string name="language_changed">Language changed successfully</string>
 
     <!-- ============================================ -->
     <!-- CATEGORIES -->
@@ -472,7 +471,6 @@
     <string name="invalid_post">Invalid post</string>
     <string name="failed_to_load_likes">Failed to load likes</string>
     <string name="error_loading_likes">Error loading likes</string>
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 
     <!-- ============================================ -->
@@ -509,5 +507,6 @@
     <string name="failed_to_submit_appointment">Failed to submit appointment. Please try again.</string>
     <string name="please_enter_rejection_reason">Please enter a reason for the rejection</string>
     <string name="rejection_reason_prefix">Reason: %1$s</string>
+    <string name="device_language">Device language</string>
 
 </resources>

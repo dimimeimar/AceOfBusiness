@@ -69,7 +69,7 @@ public class CategoryFragment extends BaseFragment {
     }
 
     private void applyTitleFont() {
-        String lang = com.project.aceofbusiness.managers.LanguageManager.getLanguage(getContext());
+        String lang = com.project.aceofbusiness.managers.LanguageManager.getDisplayedLanguage(requireContext());
         if ("el".equals(lang)) {
             titleTextView.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD_ITALIC);
         } else {

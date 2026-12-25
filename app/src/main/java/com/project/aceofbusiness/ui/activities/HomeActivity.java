@@ -7,7 +7,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,10 +33,10 @@ import com.project.aceofbusiness.managers.LanguageManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.models.Business;
 import com.project.aceofbusiness.models.User;
+import com.project.aceofbusiness.utils.Screens;
 
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 
 import org.json.JSONArray;
 
@@ -268,79 +267,24 @@ public class HomeActivity extends BaseActivity  implements
 
         android.app.AlertDialog dialog = builder.create();
 
-        LinearLayout englishLayout = dialogView.findViewById(R.id.englishLayout);
-        LinearLayout greekLayout = dialogView.findViewById(R.id.greekLayout);
-        LinearLayout frenchLayout = dialogView.findViewById(R.id.frenchLayout);
-        LinearLayout spanishLayout = dialogView.findViewById(R.id.spanishLayout);
-        LinearLayout italianLayout = dialogView.findViewById(R.id.italianLayout);
-        LinearLayout germanLayout = dialogView.findViewById(R.id.germanLayout);
-
-        ImageView englishCheckmark = dialogView.findViewById(R.id.englishCheckmark);
-        ImageView greekCheckmark = dialogView.findViewById(R.id.greekCheckmark);
-        ImageView frenchCheckmark = dialogView.findViewById(R.id.frenchCheckmark);
-        ImageView spanishCheckmark = dialogView.findViewById(R.id.spanishCheckmark);
-        ImageView italianCheckmark = dialogView.findViewById(R.id.italianCheckmark);
-        ImageView germanCheckmark = dialogView.findViewById(R.id.germanCheckmark);
-
-        String currentLang = LanguageManager.getLanguage(this);
-
-        if (currentLang.equals("en")) {
-            englishCheckmark.setVisibility(View.VISIBLE);
-        } else if (currentLang.equals("el")) {
-            greekCheckmark.setVisibility(View.VISIBLE);
-        } else if (currentLang.equals("fr")) {
-            frenchCheckmark.setVisibility(View.VISIBLE);
-        } else if (currentLang.equals("es")) {
-            spanishCheckmark.setVisibility(View.VISIBLE);
-        } else if (currentLang.equals("it")) {
-            italianCheckmark.setVisibility(View.VISIBLE);
-        } else if (currentLang.equals("de")) {
-            germanCheckmark.setVisibility(View.VISIBLE);
-        }
-
-        englishLayout.setOnClickListener(v -> {
-            LanguageManager.setLocale(this, "en");
-            dialog.dismiss();
-            Toast.makeText(this, getString(R.string.language_changed), Toast.LENGTH_SHORT).show();
-            LanguageManager.recreateActivity(this);
-        });
-
-        greekLayout.setOnClickListener(v -> {
-            LanguageManager.setLocale(this, "el");
-            dialog.dismiss();
-            Toast.makeText(this, getString(R.string.language_changed), Toast.LENGTH_SHORT).show();
-            LanguageManager.recreateActivity(this);
-        });
-
-        frenchLayout.setOnClickListener(v -> {
-            LanguageManager.setLocale(this, "fr");
-            dialog.dismiss();
-            Toast.makeText(this, getString(R.string.language_changed), Toast.LENGTH_SHORT).show();
-            LanguageManager.recreateActivity(this);
-        });
-
-        spanishLayout.setOnClickListener(v -> {
-            LanguageManager.setLocale(this, "es");
-            dialog.dismiss();
-            Toast.makeText(this, getString(R.string.language_changed), Toast.LENGTH_SHORT).show();
-            LanguageManager.recreateActivity(this);
-        });
-
-        italianLayout.setOnClickListener(v -> {
-            LanguageManager.setLocale(this, "it");
-            dialog.dismiss();
-            Toast.makeText(this, getString(R.string.language_changed), Toast.LENGTH_SHORT).show();
-            LanguageManager.recreateActivity(this);
-        });
-
-        germanLayout.setOnClickListener(v -> {
-            LanguageManager.setLocale(this, "de");
-            dialog.dismiss();
-            Toast.makeText(this, getString(R.string.language_changed), Toast.LENGTH_SHORT).show();
-            LanguageManager.recreateActivity(this);
-        });
+        setupLanguageRow(dialog, dialogView, R.id.deviceLanguageLayout, R.id.deviceLanguageCheckmark, LanguageManager.DEVICE_LANGUAGE);
+        setupLanguageRow(dialog, dialogView, R.id.englishLayout, R.id.englishCheckmark, "en");
+        setupLanguageRow(dialog, dialogView, R.id.greekLayout, R.id.greekCheckmark, "el");
+        setupLanguageRow(dialog, dialogView, R.id.frenchLayout, R.id.frenchCheckmark, "fr");
+        setupLanguageRow(dialog, dialogView, R.id.spanishLayout, R.id.spanishCheckmark, "es");
+        setupLanguageRow(dialog, dialogView, R.id.italianLayout, R.id.italianCheckmark, "it");
+        setupLanguageRow(dialog, dialogView, R.id.germanLayout, R.id.germanCheckmark, "de");
 
         dialog.show();
+    }
+
+    private void setupLanguageRow(android.app.AlertDialog dialog, View dialogView, int rowId, int checkmarkId, String language) {
+        boolean selected = language.equals(LanguageManager.getSelectedLanguage());
+        dialogView.findViewById(checkmarkId).setVisibility(selected ? View.VISIBLE : View.GONE);
+        dialogView.findViewById(rowId).setOnClickListener(v -> {
+            dialog.dismiss();
+            if (!selected) LanguageManager.setLanguage(language);
+        });
     }
 
     private void openAboutUs() {
@@ -382,29 +326,11 @@ public class HomeActivity extends BaseActivity  implements
     }
 
     private void showRootFragment(Fragment fragment, String tag) {
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        if (fragmentManager.isStateSaved()) return;
-        fragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        fragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment, tag)
-                .commit();
+        Screens.showRoot(getSupportFragmentManager(), fragment, tag);
     }
 
-    private void replaceFragment(Fragment fragment, String tagCategories) {
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        if (fragmentManager.isStateSaved()) return;
-        FragmentTransaction transaction = fragmentManager.beginTransaction();
-
-        transaction.setCustomAnimations(
-                android.R.anim.slide_in_left,
-                android.R.anim.slide_out_right,
-                android.R.anim.slide_in_left,
-                android.R.anim.slide_out_right
-        );
-
-        transaction.replace(R.id.fragment_container , fragment , tagCategories);
-        transaction.addToBackStack(tagCategories);
-        transaction.commit();
+    private void replaceFragment(Fragment fragment, String tag) {
+        Screens.open(getSupportFragmentManager(), fragment, tag);
     }
 
     private void setupBottomNavigation() {
@@ -430,6 +356,12 @@ public class HomeActivity extends BaseActivity  implements
     }
 
     private void loadFeedFragment() {
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        Fragment current = fragmentManager.findFragmentById(R.id.fragment_container);
+        if (current instanceof FeedFragment && fragmentManager.getBackStackEntryCount() == 0) {
+            ((FeedFragment) current).refresh();
+            return;
+        }
         showRootFragment(FeedFragment.newInstance(), TAG_FEED);
     }
 

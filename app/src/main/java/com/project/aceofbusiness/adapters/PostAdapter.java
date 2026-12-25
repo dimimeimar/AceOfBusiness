@@ -4,18 +4,21 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.models.Post;
+import com.project.aceofbusiness.ui.views.RatioImageView;
+import com.project.aceofbusiness.utils.ImageRatios;
+import com.project.aceofbusiness.utils.UiUtils;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder> {
     private Context context;
@@ -28,8 +31,40 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
 
     public PostAdapter(Context context, List<Post> posts, OnPostClickListener listener) {
         this.context = context;
-        this.posts = posts;
+        this.posts = new ArrayList<>(posts);
         this.listener = listener;
+    }
+
+    public void submit(List<Post> updated) {
+        List<Post> previous = posts;
+        List<Post> next = new ArrayList<>(updated);
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return previous.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return next.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldPosition, int newPosition) {
+                return Objects.equals(previous.get(oldPosition).getId(), next.get(newPosition).getId());
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPosition, int newPosition) {
+                Post before = previous.get(oldPosition);
+                Post after = next.get(newPosition);
+                return Objects.equals(before.getThumbnailUrl(), after.getThumbnailUrl())
+                        && Objects.equals(before.getBusinessName(), after.getBusinessName())
+                        && before.getImageCount() == after.getImageCount();
+            }
+        });
+        posts = next;
+        diff.dispatchUpdatesTo(this);
     }
 
     @NonNull
@@ -59,12 +94,8 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
             }
         });
 
-        Glide.with(context)
-                .load(post.getThumbnailUrl())
-                .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .placeholder(R.drawable.no_image_placeholder)
-                .error(R.drawable.no_image_placeholder)
-                .into(holder.postImageView);
+        holder.postImageView.setRatio(ImageRatios.get(context, post.getThumbnailUrl()));
+        UiUtils.loadImage(holder.postImageView, post.getThumbnailUrl());
     }
 
     @Override
@@ -73,7 +104,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
     }
 
     static class PostViewHolder extends RecyclerView.ViewHolder {
-        ImageView postImageView;
+        RatioImageView postImageView;
         TextView businessNameTextView;
         TextView multiImageBadge;
 

@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 
 import com.project.aceofbusiness.R;
+import com.project.aceofbusiness.utils.Screens;
 
 public class ManageBusinessesFragment extends BaseFragment {
     Button createNewBusinessBtn, createPostBtn, editBusinessBtn, previewBusinessBtn;
@@ -45,73 +46,23 @@ public class ManageBusinessesFragment extends BaseFragment {
 
     private void setupClickListeners() {
         createNewBusinessBtn.setOnClickListener(v -> {
-            getParentFragmentManager()
-                    .beginTransaction()
-                    .setCustomAnimations(
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right,
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right
-                    )
-                    .replace(R.id.fragment_container, CreateBusinessFragment.newInstance(), "create_business_fragment")
-                    .addToBackStack("create_business_fragment")
-                    .commit();
+            Screens.open(getParentFragmentManager(), CreateBusinessFragment.newInstance(), "create_business_fragment");
         });
 
         createPostBtn.setOnClickListener(v -> {
-            getParentFragmentManager()
-                    .beginTransaction()
-                    .setCustomAnimations(
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right,
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right
-                    )
-                    .replace(R.id.fragment_container, CreatePostFragment.newInstance(), "create_post_fragment")
-                    .addToBackStack("create_post_fragment")
-                    .commit();
+            Screens.open(getParentFragmentManager(), CreatePostFragment.newInstance(), "create_post_fragment");
         });
 
         editBusinessBtn.setOnClickListener(v -> {
-            getParentFragmentManager()
-                    .beginTransaction()
-                    .setCustomAnimations(
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right,
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right
-                    )
-                    .replace(R.id.fragment_container, EditBusinessFragment.newInstance(), "edit_business_fragment")
-                    .addToBackStack("edit_business_fragment")
-                    .commit();
+            Screens.open(getParentFragmentManager(), EditBusinessFragment.newInstance(), "edit_business_fragment");
         });
 
         previewBusinessBtn.setOnClickListener(v -> {
-            getParentFragmentManager()
-                    .beginTransaction()
-                    .setCustomAnimations(
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right,
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right
-                    )
-                    .replace(R.id.fragment_container, PreviewBusinessFragment.newInstance(), "preview_business_fragment")
-                    .addToBackStack("preview_business_fragment")
-                    .commit();
+            Screens.open(getParentFragmentManager(), PreviewBusinessFragment.newInstance(), "preview_business_fragment");
         });
 
         manageAppointmentsBtn.setOnClickListener(v -> {
-            getParentFragmentManager()
-                    .beginTransaction()
-                    .setCustomAnimations(
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right,
-                            android.R.anim.slide_in_left,
-                            android.R.anim.slide_out_right
-                    )
-                    .replace(R.id.fragment_container, ManageAppointmentsFragment.newInstance(), "manage_appointments_fragment")
-                    .addToBackStack("manage_appointments_fragment")
-                    .commit();
+            Screens.open(getParentFragmentManager(), ManageAppointmentsFragment.newInstance(), "manage_appointments_fragment");
         });
     }
 }

@@ -48,6 +48,10 @@ public final class ImageUtils {
         return prefix + "_" + System.currentTimeMillis() + "_" + UUID.randomUUID().toString().substring(0, 8);
     }
 
+    public static String newFileName(String prefix, Bitmap image) {
+        return newFileName(prefix) + "_" + image.getWidth() + "x" + image.getHeight();
+    }
+
     public static String fileNameFromUrl(String url) {
         if (url == null || !url.startsWith("http")) return null;
         String name = url.substring(url.lastIndexOf('/') + 1);

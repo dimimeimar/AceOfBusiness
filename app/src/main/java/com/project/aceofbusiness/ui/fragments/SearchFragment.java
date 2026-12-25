@@ -290,7 +290,7 @@ public class SearchFragment extends BaseFragment {
     private void loadBusinesses() {
         currentQuery = searchEditText.getText().toString().trim();
         int request = ++searchRequest;
-        showLoading(true);
+        if (businesses.isEmpty()) showLoading(true);
 
         SupabaseManager.getInstance().select("businesses", buildQuery(currentQuery),
                 new SupabaseManager.SelectCallback() {

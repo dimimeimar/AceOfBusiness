@@ -1,54 +1,57 @@
 package com.project.aceofbusiness.managers;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
-import android.content.res.Resources;
-import android.os.Build;
+
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
+
+import com.project.aceofbusiness.utils.AppCache;
 
 import java.util.Locale;
 
 public class LanguageManager {
-    private static final String PREFS_NAME = "LanguagePrefs";
-    private static final String KEY_LANGUAGE = "selected_language";
+    public static final String DEVICE_LANGUAGE = "";
 
-    public static void setLocale(Context context, String languageCode) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        prefs.edit().putString(KEY_LANGUAGE, languageCode).commit();
-        updateResources(context, languageCode);
+    private static final String OLD_PREFS_NAME = "LanguagePrefs";
+    private static final String OLD_KEY_LANGUAGE = "selected_language";
+
+    private static String lastLanguage;
+
+    private LanguageManager() {
     }
 
-    public static String getLanguage(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        return prefs.getString(KEY_LANGUAGE, "en");
+    public static void setLanguage(String languageCode) {
+        AppCache.clear();
+        AppCompatDelegate.setApplicationLocales(languageCode.equals(DEVICE_LANGUAGE)
+                ? LocaleListCompat.getEmptyLocaleList()
+                : LocaleListCompat.forLanguageTags(languageCode));
     }
 
-    public static void loadLocale(Context context) {
-        String languageCode = getLanguage(context);
-        updateResources(context, languageCode);
+    public static String getSelectedLanguage() {
+        LocaleListCompat selected = AppCompatDelegate.getApplicationLocales();
+        Locale locale = selected.isEmpty() ? null : selected.get(0);
+        return locale != null ? locale.getLanguage() : DEVICE_LANGUAGE;
     }
 
-    private static void updateResources(Context context, String languageCode) {
-        Locale locale = new Locale(languageCode);
-        Locale.setDefault(locale);
-
-        Resources resources = context.getResources();
-        Configuration config = new Configuration(resources.getConfiguration());
-        config.setLocale(locale);
-        resources.updateConfiguration(config, resources.getDisplayMetrics());
-
-        if (context.getApplicationContext() != context) {
-            Resources appResources = context.getApplicationContext().getResources();
-            Configuration appConfig = new Configuration(appResources.getConfiguration());
-            appConfig.setLocale(locale);
-            appResources.updateConfiguration(appConfig, appResources.getDisplayMetrics());
-        }
+    public static String getDisplayedLanguage(Context context) {
+        return context.getResources().getConfiguration().getLocales().get(0).getLanguage();
     }
 
-    public static void recreateActivity(Activity activity) {
-        activity.finish();
-        activity.startActivity(activity.getIntent());
-        activity.overridePendingTransition(0, 0);
+    public static void onActivityCreated(Context context) {
+        migrateOldSelection(context);
+
+        Locale current = context.getResources().getConfiguration().getLocales().get(0);
+        Locale.setDefault(current);
+        if (lastLanguage != null && !lastLanguage.equals(current.getLanguage())) AppCache.clear();
+        lastLanguage = current.getLanguage();
+    }
+
+    private static void migrateOldSelection(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(OLD_PREFS_NAME, Context.MODE_PRIVATE);
+        String language = prefs.getString(OLD_KEY_LANGUAGE, null);
+        if (language == null) return;
+        prefs.edit().clear().apply();
+        setLanguage(language);
     }
 }

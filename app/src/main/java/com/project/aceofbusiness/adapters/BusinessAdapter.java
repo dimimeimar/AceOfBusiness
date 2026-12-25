@@ -8,10 +8,9 @@ import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.models.Business;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import java.util.List;
 
@@ -80,12 +79,7 @@ public class BusinessAdapter extends BaseAdapter {
         }
         holder.followersTextView.setText(followersText);
 
-        Glide.with(context)
-                .load(business.getProfileImageUrl())
-                .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .placeholder(R.drawable.no_image_placeholder)
-                .error(R.drawable.no_image_placeholder)
-                .into(holder.profileImageView);
+        UiUtils.loadImage(holder.profileImageView, business.getProfileImageUrl());
 
         return convertView;
     }

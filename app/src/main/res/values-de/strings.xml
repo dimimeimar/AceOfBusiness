@@ -63,7 +63,6 @@
     <!-- LANGUAGE -->
     <!-- ============================================ -->
     <string name="select_language">Sprache Auswählen</string>
-    <string name="language_changed">Sprache erfolgreich geändert</string>
 
     <!-- ============================================ -->
     <!-- CATEGORIES -->
@@ -461,7 +460,6 @@
     <string name="invalid_post">Ungültiger Beitrag</string>
     <string name="failed_to_load_likes">Likes konnten nicht geladen werden</string>
     <string name="error_loading_likes">Fehler beim Laden der Likes</string>
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- ============================================ -->
     <!-- COMMON ACTIONS -->
@@ -506,5 +504,6 @@
     <string name="no_connection_title">Keine Internetverbindung</string>
     <string name="no_connection_message">Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
     <string name="retry">Erneut versuchen</string>
+    <string name="device_language">Gerätesprache</string>
 
 </resources>
