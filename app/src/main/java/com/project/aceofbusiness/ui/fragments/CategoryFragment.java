@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.adapters.CategoryAdapter;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -70,7 +71,7 @@ public class CategoryFragment extends BaseFragment {
         allCategories = new ArrayList<>(Arrays.asList(categoriesArray));
         List<String> categories = new ArrayList<>(allCategories);
 
-        GridLayoutManager gridLayoutManager = new GridLayoutManager(getContext(), getResources().getInteger(R.integer.post_grid_columns));
+        GridLayoutManager gridLayoutManager = new GridLayoutManager(getContext(), UiUtils.categoryColumns(requireContext()));
         categoriesRecyclerView.setLayoutManager(gridLayoutManager);
 
         categoryAdapter = new CategoryAdapter(getContext() , categories , categoryClickListener);

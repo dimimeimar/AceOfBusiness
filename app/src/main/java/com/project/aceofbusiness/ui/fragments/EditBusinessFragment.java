@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.adapters.CategoryPickerAdapter;
 import com.project.aceofbusiness.managers.GeocodingManager;
@@ -50,6 +51,7 @@ public class EditBusinessFragment extends BaseFragment {
     private EditText editTextBusinessName, editTextBusinessDescription,
             editTextBusinessAddress, editTextBusinessPhone, editTextBusinessEmail;
     private Button updateBusinessButton, deleteBusinessButton;
+    private MaterialSwitch acceptAppointmentsSwitch;
 
     private UserManager userManager;
     private List<Business> userBusinesses;
@@ -105,6 +107,8 @@ public class EditBusinessFragment extends BaseFragment {
         editTextBusinessEmail = view.findViewById(R.id.editTextBusinessEmail);
         updateBusinessButton = view.findViewById(R.id.updateBusinessButton);
         deleteBusinessButton = view.findViewById(R.id.deleteBusinessButton);
+        acceptAppointmentsSwitch = view.findViewById(R.id.acceptAppointmentsSwitch);
+        if (getPresetId() != null) businessSpinner.setVisibility(View.GONE);
         categoriesList = new ArrayList<>();
         businessProfileImageView = view.findViewById(R.id.businessProfileImageView);
         profileImageSelectionLayout = view.findViewById(R.id.profileImageSelectionLayout);
@@ -212,7 +216,29 @@ public class EditBusinessFragment extends BaseFragment {
         );
     }
 
+    private String getPresetId() {
+        return getArguments() != null ? getArguments().getString(ARG_BUSINESS_ID) : null;
+    }
+
     private void updateBusinessSpinner() {
+        String presetId = getPresetId();
+        if (presetId != null) {
+            for (Business business : userBusinesses) {
+                if (!presetId.equals(business.getId())) continue;
+                Uri pickedImage = newProfileImageUri;
+                selectedBusiness = business;
+                populateBusinessData(business);
+                if (pickedImage != null) {
+                    newProfileImageUri = pickedImage;
+                    profileImageChanged = true;
+                    showSelectedProfileImage();
+                }
+                return;
+            }
+            Toast.makeText(getContext(), getString(R.string.failed_to_load_businesses), Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         List<String> businessNames = new ArrayList<>();
         businessNames.add(getString(R.string.select_a_business_to_edit));
         for (Business business : userBusinesses) {
@@ -222,15 +248,6 @@ public class EditBusinessFragment extends BaseFragment {
                 getContext(), android.R.layout.simple_spinner_item, businessNames);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         businessSpinner.setAdapter(adapter);
-
-        String presetId = getArguments() != null ? getArguments().getString(ARG_BUSINESS_ID) : null;
-        for (int i = 0; i < userBusinesses.size(); i++) {
-            if (userBusinesses.get(i).getId().equals(presetId)) {
-                businessSpinner.setSelection(i + 1);
-                businessSpinner.setVisibility(View.GONE);
-                break;
-            }
-        }
     }
 
     private void populateBusinessData(Business business) {
@@ -242,6 +259,8 @@ public class EditBusinessFragment extends BaseFragment {
         editTextBusinessAddress.setText(business.getAddress());
         editTextBusinessPhone.setText(business.getPhone());
         editTextBusinessEmail.setText(business.getEmail());
+
+        acceptAppointmentsSwitch.setChecked(business.acceptsAppointments());
 
         selectedBusinessId = business.getId();
 
@@ -299,6 +318,7 @@ public class EditBusinessFragment extends BaseFragment {
             data.put("address", address);
             data.put("phone", phone);
             data.put("email", email);
+            data.put("accepts_appointments", acceptAppointmentsSwitch.isChecked());
             data.put("category", selectedCategory);
             if (selectedCategoryIndex >= 0) data.put("category_index", selectedCategoryIndex);
         } catch (Exception e) {
@@ -385,6 +405,10 @@ public class EditBusinessFragment extends BaseFragment {
     }
 
     private void saveBusiness(Business business, JSONObject data) {
+        saveBusiness(business, data, R.string.business_updated_successfully);
+    }
+
+    private void saveBusiness(Business business, JSONObject data, int successMessage) {
         SupabaseManager.getInstance().update("businesses", "id=eq." + business.getId(), data,
                 new SupabaseManager.DbCallback() {
                     @Override
@@ -393,13 +417,19 @@ public class EditBusinessFragment extends BaseFragment {
                         runOnUI(() -> {
                             updateBusinessButton.setEnabled(true);
                             updateBusinessButton.setText(getString(R.string.update_business));
-                            Toast.makeText(getContext(), getString(R.string.business_updated_successfully), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), getString(successMessage), Toast.LENGTH_LONG).show();
                             closeScreen();
                         });
                     }
 
                     @Override
                     public void onError(String error) {
+                        if (data.has("accepts_appointments") && error != null && error.contains("accepts_appointments")) {
+                            boolean accepted = data.optBoolean("accepts_appointments");
+                            data.remove("accepts_appointments");
+                            saveBusiness(business, data, accepted ? successMessage : R.string.appointments_setting_not_saved);
+                            return;
+                        }
                         runOnUI(() -> showUpdateError(getString(R.string.failed_to_update_business, error)));
                     }
                 }
@@ -430,20 +460,23 @@ public class EditBusinessFragment extends BaseFragment {
     }
 
     private void deleteBusiness() {
+        Business business = selectedBusiness;
+        if (business == null) return;
         deleteBusinessButton.setEnabled(false);
         deleteBusinessButton.setText(getString(R.string.deleting));
 
-        SupabaseManager.getInstance().delete(
-                "businesses",
-                "id=eq." + selectedBusinessId,
-                new SupabaseManager.SimpleCallback() {
+        SupabaseManager.getInstance().deleteReturning("businesses", "id=eq." + business.getId(),
+                new SupabaseManager.SelectCallback() {
                     @Override
-                    public void onSuccess() {
+                    public void onSuccess(JSONArray deleted) {
+                        if (deleted.length() == 0) {
+                            runOnUI(() -> showDeleteError());
+                            return;
+                        }
+                        deleteOldProfileImage(business.getProfileImageUrl());
+                        AppCache.removeBusiness(business.getId());
                         runOnUI(() -> {
-                            deleteBusinessButton.setEnabled(true);
-                            deleteBusinessButton.setText(getString(R.string.delete_business));
                             Toast.makeText(getContext(), getString(R.string.business_deleted_successfully), Toast.LENGTH_SHORT).show();
-                            AppCache.setOwnBusinesses(new ArrayList<>());
                             if (!getParentFragmentManager().isStateSaved()) {
                                 getParentFragmentManager().popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
                             }
@@ -452,14 +485,15 @@ public class EditBusinessFragment extends BaseFragment {
 
                     @Override
                     public void onError(String error) {
-                        runOnUI(() -> {
-                            deleteBusinessButton.setEnabled(true);
-                            deleteBusinessButton.setText(getString(R.string.delete_business));
-                            Toast.makeText(getContext(), getString(R.string.failed_to_delete_business), Toast.LENGTH_SHORT).show();
-                        });
+                        runOnUI(() -> showDeleteError());
                     }
-                }
-        );
+                });
+    }
+
+    private void showDeleteError() {
+        deleteBusinessButton.setEnabled(true);
+        deleteBusinessButton.setText(getString(R.string.delete_business));
+        Toast.makeText(getContext(), getString(R.string.failed_to_delete_business), Toast.LENGTH_LONG).show();
     }
 
     private void setupProfileImagePickerLauncher() {

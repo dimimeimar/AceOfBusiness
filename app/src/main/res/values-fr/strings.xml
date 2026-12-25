@@ -519,4 +519,15 @@
 
     <string name="new_post">Nouvelle publication</string>
     <string name="edit_short">Modifier</string>
+    <string name="accept_appointments">Accepter les rendez-vous</string>
+    <string name="accept_appointments_hint">Les clients peuvent réserver via l\'application</string>
+    <string name="appointments_setting_not_saved">Entreprise enregistrée, mais pas le réglage des rendez-vous</string>
+    <string name="appointments_disabled">Cette entreprise n\'accepte pas de rendez-vous via l\'application</string>
+    <string name="clear_read">Effacer les lues</string>
+    <string name="clear_read_question">Les notifications lues seront supprimées définitivement.</string>
+    <string name="notifications_new">Nouvelles</string>
+    <string name="notifications_read">Lues</string>
+    <string name="notifications_empty_hint">Les nouvelles de vos rendez-vous et activités apparaîtront ici</string>
+    <string name="notification_delete_failed">Suppression impossible. Réessayez.</string>
+    <string name="clear">Effacer</string>
 </resources>

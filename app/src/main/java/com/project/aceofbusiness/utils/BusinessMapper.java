@@ -31,6 +31,9 @@ public final class BusinessMapper {
         business.setLatitude(json.optDouble("latitude", 0));
         business.setLongitude(json.optDouble("longitude", 0));
 
+        business.setAcceptsAppointments(json.isNull("accepts_appointments")
+                || json.optBoolean("accepts_appointments", true));
+
         int categoryIndex = CategoryUtils.resolveIndex(context, json);
         business.setCategoryIndex(categoryIndex);
         business.setCategory(CategoryUtils.label(context, categoryIndex, JsonUtils.string(json, "category")));

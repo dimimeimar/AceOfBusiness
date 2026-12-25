@@ -12,11 +12,13 @@
         android:orientation="vertical">
 
         <FrameLayout android:layout_width="match_parent"
-            android:layout_height="172dp">
+            android:layout_height="208dp">
 
-            <View android:layout_width="match_parent"
-                android:layout_height="120dp"
-                android:background="@drawable/bg_city_banner" />
+            <ImageView android:layout_width="match_parent"
+                android:layout_height="156dp"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:src="@drawable/city_banner" />
 
             <FrameLayout android:layout_width="104dp"
                 android:layout_height="104dp"
@@ -67,9 +69,15 @@
                         android:text="0" />
 
                     <TextView style="@style/AppText.Caption"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/posts" />
+                        android:text="@string/posts"
+                    android:layout_marginEnd="8dp"
+                        android:maxLines="1"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="8sp"
+                        android:autoSizeMaxTextSize="13sp"
+                        android:autoSizeStepGranularity="0.5sp" />
                 </LinearLayout>
 
                 <LinearLayout android:id="@+id/followersStat"
@@ -86,9 +94,15 @@
                         android:text="0" />
 
                     <TextView style="@style/AppText.Caption"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/followers" />
+                        android:text="@string/followers"
+                    android:layout_marginEnd="8dp"
+                        android:maxLines="1"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="8sp"
+                        android:autoSizeMaxTextSize="13sp"
+                        android:autoSizeStepGranularity="0.5sp" />
                 </LinearLayout>
 
                 <LinearLayout android:id="@+id/ratingStat"
@@ -117,8 +131,13 @@
 
                     <TextView android:id="@+id/ratingCountText"
                         style="@style/AppText.Caption"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="8sp"
+                        android:autoSizeMaxTextSize="13sp"
+                        android:autoSizeStepGranularity="0.5sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -134,11 +153,13 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/follow"
-                    android:textSize="14sp"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:maxLines="1"
-                    android:ellipsize="end" />
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeStepGranularity="0.5sp" />
 
                 <com.google.android.material.button.MaterialButton android:id="@+id/bookAppointmentButton"
                     style="@style/AppButton"
@@ -147,11 +168,13 @@
                     android:layout_weight="1.25"
                     android:layout_marginStart="10dp"
                     android:text="@string/book_appointment"
-                    android:textSize="14sp"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:maxLines="2"
-                    android:ellipsize="end" />
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeStepGranularity="0.5sp" />
 
                 <com.google.android.material.button.MaterialButton android:id="@+id/rateButton"
                     style="@style/AppButton.Icon"
@@ -175,10 +198,13 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/new_post"
-                    android:textSize="14sp"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
-                    app:icon="@drawable/ic_plus" />
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeStepGranularity="0.5sp" />
 
                 <com.google.android.material.button.MaterialButton android:id="@+id/ownerEditButton"
                     style="@style/AppButton"
@@ -187,12 +213,13 @@
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
                     android:text="@string/edit_short"
-                    android:textSize="14sp"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
-                    app:icon="@drawable/ic_pencil"
                     android:maxLines="1"
-                    android:ellipsize="end" />
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeStepGranularity="0.5sp" />
             </LinearLayout>
 
             <TextView android:id="@+id/businessDescriptionTV"

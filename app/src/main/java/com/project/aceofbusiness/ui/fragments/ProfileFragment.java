@@ -186,7 +186,7 @@ public class ProfileFragment extends BaseFragment {
 
     private void addTile(LinearLayout container, Business business) {
         View tile = getLayoutInflater().inflate(R.layout.item_business_tile, container, false);
-        UiUtils.loadImage((ImageView) tile.findViewById(R.id.tileImage), business.getProfileImageUrl());
+        UiUtils.loadLogo(tile.findViewById(R.id.tileImage), business.getProfileImageUrl(), business.getName());
         ((TextView) tile.findViewById(R.id.tileName)).setText(business.getName());
         ((TextView) tile.findViewById(R.id.tileCaption)).setText(CategoryUtils.display(business.getCategory()));
         tile.setOnClickListener(v -> open(BusinessDisplayFragment.newInstance(business), "business_display_fragment"));

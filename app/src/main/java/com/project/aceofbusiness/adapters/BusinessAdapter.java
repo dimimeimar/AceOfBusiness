@@ -80,7 +80,7 @@ public class BusinessAdapter extends BaseAdapter {
         }
         holder.followersTextView.setText(followersText);
 
-        UiUtils.loadImage(holder.profileImageView, business.getProfileImageUrl());
+        UiUtils.loadLogo(holder.profileImageView, business.getProfileImageUrl(), business.getName());
 
         return convertView;
     }

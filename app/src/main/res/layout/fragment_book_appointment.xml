@@ -35,7 +35,12 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/select_date"
-                app:icon="@drawable/ic_calendar" />
+                app:icon="@drawable/ic_calendar"
+                android:maxLines="2"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeStepGranularity="0.5sp" />
 
             <com.google.android.material.button.MaterialButton android:id="@+id/selectTimeBtn"
                 style="@style/AppButton.Picker"
@@ -44,7 +49,12 @@
                 android:layout_weight="1"
                 android:layout_marginStart="10dp"
                 android:text="@string/select_time"
-                app:icon="@drawable/ic_clock" />
+                app:icon="@drawable/ic_clock"
+                android:maxLines="2"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeStepGranularity="0.5sp" />
         </LinearLayout>
 
         <TextView style="@style/AppText.Label"

@@ -519,4 +519,15 @@
 
     <string name="new_post">Νέα δημοσίευση</string>
     <string name="edit_short">Επεξεργασία</string>
+    <string name="accept_appointments">Αποδοχή ραντεβού</string>
+    <string name="accept_appointments_hint">Οι πελάτες μπορούν να κλείνουν ραντεβού από την εφαρμογή</string>
+    <string name="appointments_setting_not_saved">Η επιχείρηση αποθηκεύτηκε, αλλά η ρύθμιση για τα ραντεβού δεν αποθηκεύτηκε</string>
+    <string name="appointments_disabled">Η επιχείρηση δεν δέχεται ραντεβού μέσω της εφαρμογής</string>
+    <string name="clear_read">Καθαρισμός αναγνωσμένων</string>
+    <string name="clear_read_question">Οι αναγνωσμένες ειδοποιήσεις θα διαγραφούν οριστικά.</string>
+    <string name="notifications_new">Νέες</string>
+    <string name="notifications_read">Αναγνωσμένες</string>
+    <string name="notifications_empty_hint">Εδώ θα βλέπεις νέα για τα ραντεβού και τη δραστηριότητά σου</string>
+    <string name="notification_delete_failed">Η διαγραφή δεν έγινε. Δοκίμασε ξανά.</string>
+    <string name="clear">Καθαρισμός</string>
 </resources>

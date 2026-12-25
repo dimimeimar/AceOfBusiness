@@ -115,7 +115,7 @@ public class PostDetailsActivity extends BaseActivity  {
         detailCaptionTextView.setVisibility(hasCaption ? View.VISIBLE : View.GONE);
 
         String businessImageUrl = getIntent().getStringExtra("businessImageUrl");
-        if (businessImageUrl != null) UiUtils.loadImage(businessProfileImageView, businessImageUrl);
+        if (businessImageUrl != null) UiUtils.loadLogo(businessProfileImageView, businessImageUrl, businessName);
         else loadBusinessProfileImage();
         loadLikesCount();
         setupImageCarousel();
@@ -297,8 +297,9 @@ public class PostDetailsActivity extends BaseActivity  {
     private void loadComments() {
         if (post.getId() == null) return;
         loadingComments = true;
-        emptyCommentsTV.setText(getString(R.string.no_comments_yet));
+        emptyCommentsTV.setText(getString(R.string.loading));
         emptyCommentsTV.setOnClickListener(null);
+        if (commentsList.isEmpty()) emptyCommentsTV.setVisibility(View.VISIBLE);
 
         SupabaseManager.getInstance().select(
                 "comments",
@@ -344,6 +345,7 @@ public class PostDetailsActivity extends BaseActivity  {
             runOnUiThread(() -> {
                 commentsList.clear();
                 commentAdapter.updateComments(commentsList);
+                emptyCommentsTV.setText(getString(R.string.no_comments_yet));
                 emptyCommentsTV.setVisibility(View.VISIBLE);
                 commentsRecyclerView.setVisibility(View.GONE);
             });
@@ -539,7 +541,7 @@ public class PostDetailsActivity extends BaseActivity  {
                         if (results.length() == 0) return;
                         try {
                             String imageUrl = JsonUtils.string(results.getJSONObject(0), "profile_image_url");
-                            if (isAlive()) UiUtils.loadImage(businessProfileImageView, imageUrl);
+                            if (isAlive()) UiUtils.loadLogo(businessProfileImageView, imageUrl, businessName);
                         } catch (Exception e) {}
                     }
                     @Override public void onError(String error) {}

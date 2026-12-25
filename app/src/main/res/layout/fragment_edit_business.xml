@@ -145,6 +145,43 @@
             android:text="@string/select_category"
             app:icon="@drawable/ic_layout_grid" />
 
+        <LinearLayout android:id="@+id/acceptAppointmentsRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:minHeight="64dp"
+            android:layout_marginTop="20dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp"
+            android:paddingVertical="12dp"
+            android:background="@drawable/surface_card">
+
+            <LinearLayout android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginEnd="12dp">
+
+                <TextView style="@style/AppText.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/accept_appointments" />
+
+                <TextView style="@style/AppText.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/accept_appointments_hint" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/acceptAppointmentsSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:contentDescription="@string/accept_appointments" />
+        </LinearLayout>
+
         <com.google.android.material.button.MaterialButton android:id="@+id/updateBusinessButton"
             style="@style/AppButton.Primary"
             android:layout_width="match_parent"

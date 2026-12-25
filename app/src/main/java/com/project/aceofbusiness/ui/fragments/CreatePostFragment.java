@@ -175,6 +175,7 @@ public class CreatePostFragment extends BaseFragment {
         String presetId = getArguments() != null ? getArguments().getString(ARG_BUSINESS_ID) : null;
         for (int i = 0; i < userBusinesses.size(); i++) {
             if (userBusinesses.size() == 1 || userBusinesses.get(i).getId().equals(presetId)) {
+                selectedBusiness = userBusinesses.get(i);
                 businessSpinner.setSelection(i + 1);
                 break;
             }

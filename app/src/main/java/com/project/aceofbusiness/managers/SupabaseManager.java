@@ -38,6 +38,7 @@ public class SupabaseManager {
     private static final MediaType JPEG = MediaType.parse("image/jpeg");
 
     private final OkHttpClient client;
+    private final OkHttpClient readClient;
     private final ExecutorService worker = Executors.newFixedThreadPool(2);
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Object refreshLock = new Object();
@@ -55,6 +56,11 @@ public class SupabaseManager {
                 .connectTimeout(20, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .writeTimeout(60, TimeUnit.SECONDS)
+                .pingInterval(15, TimeUnit.SECONDS)
+                .build();
+        readClient = client.newBuilder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(12, TimeUnit.SECONDS)
                 .build();
     }
 
@@ -142,7 +148,8 @@ public class SupabaseManager {
     }
 
     private Result executeOnce(Request request) throws IOException {
-        try (Response response = client.newCall(request).execute()) {
+        OkHttpClient caller = "GET".equals(request.method()) ? readClient : client;
+        try (Response response = caller.newCall(request).execute()) {
             return new Result(response.code(), response.body().string());
         }
     }
@@ -158,10 +165,21 @@ public class SupabaseManager {
 
     private void enqueueAuthorized(Request request, ResultHandler handler) {
         String token = accessToken;
-        client.newCall(authorize(request, token)).enqueue(new Callback() {
+        boolean isRead = "GET".equals(request.method());
+        OkHttpClient caller = isRead ? readClient : client;
+        caller.newCall(authorize(request, token)).enqueue(new Callback() {
             @Override
             public void onFailure(Call call, IOException e) {
-                deliverFailure(handler, e);
+                if (!isRead) {
+                    deliverFailure(handler, e);
+                    return;
+                }
+                try {
+                    Result result = executeAuthorized(request);
+                    mainHandler.post(() -> handler.onResult(result));
+                } catch (IOException retryError) {
+                    deliverFailure(handler, retryError);
+                }
             }
 
             @Override
@@ -389,22 +407,33 @@ public class SupabaseManager {
                 simpleHandler("Delete failed", callback));
     }
 
+    public void deleteReturning(String table, String filter, SelectCallback callback) {
+        enqueueAuthorized(builder("/rest/v1/" + table + "?" + filter)
+                .header("Prefer", "return=representation")
+                .delete()
+                .build(), rowsHandler("Delete failed", callback));
+    }
+
     public void select(String table, String query, SelectCallback callback) {
         enqueueAuthorized(builder("/rest/v1/" + table + "?" + query)
                 .header("Accept", "application/json")
                 .get()
-                .build(), new ResultHandler() {
+                .build(), rowsHandler("Query failed", callback));
+    }
+
+    private ResultHandler rowsHandler(String fallbackError, SelectCallback callback) {
+        return new ResultHandler() {
             @Override
             public void onResult(Result result) {
                 if (!result.isSuccessful()) {
-                    callback.onError(result.errorMessage("Query failed"));
+                    callback.onError(result.errorMessage(fallbackError));
                     return;
                 }
                 JSONArray rows;
                 try {
                     rows = new JSONArray(result.body);
                 } catch (Exception e) {
-                    callback.onError("Query failed");
+                    callback.onError(fallbackError);
                     return;
                 }
                 callback.onSuccess(rows);
@@ -414,7 +443,7 @@ public class SupabaseManager {
             public void onFailure(String error) {
                 callback.onError(error);
             }
-        });
+        };
     }
 
     private ResultHandler simpleHandler(String fallbackError, SimpleCallback callback) {

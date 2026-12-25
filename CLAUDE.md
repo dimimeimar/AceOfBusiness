@@ -39,6 +39,10 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 - Dialogs use `MaterialAlertDialogBuilder`, dates and times use `Pickers`, language uses `LanguageSheet`, menu rows use `item_menu_row` with `UiUtils.bindRow`.
 - Category names are stored raw. Use `CategoryUtils.display` only when showing them.
 - Labels are in sentence case, never all caps.
+- Background art is `drawable-nodpi/city_banner.webp` (profile, business, about) and `city_full.webp` (login, register), shown with an `ImageView` and `centerCrop`.
+- Business pictures use `UiUtils.loadLogo`, which draws the initial of the name when there is no photo.
+- Every screen must hold at 320dp width with 140% font size. Text next to other text in a row uses `autoSizeTextType` with a fixed or weighted width, and the category grid gets its columns from `UiUtils.categoryColumns`.
+- A `Spinner` that is `GONE` never calls `onItemSelected`. Set the selected object directly when a screen opens for a known item.
 
 ## Database notes (Supabase)
 
@@ -66,6 +70,7 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 
 ## Still open, needs Supabase access
 
+- Run `supabase/2026-12-25_appointments_and_notifications.sql` once in the SQL editor. It adds `businesses.accepts_appointments`, blocks bookings on the server when it is off, and lets users delete their own notifications. Until then the app works, but the switch is not saved and clearing notifications may fail.
 - `businesses.followers`, `rating_sum` and `rating_count` are written by the client of any user. Move them to database triggers and then restrict UPDATE on `businesses` to the owner.
 - `users.email` should not be readable by every user. The app shows only `display_name`, except in the owner's appointment details.
 - Check that `likes_count` on `posts` is maintained by a trigger. The app never writes it after creation.
@@ -73,6 +78,7 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 
 ## Conventions added in the robustness pass
 
+- GET requests use a client with short timeouts and retry once. Use `deleteReturning` when the user must know if a row was really deleted, because RLS makes a blocked delete look successful.
 - `SupabaseManager` callbacks always arrive on the main thread. A 401 refreshes the token once and repeats the request.
 - Fragments extend `BaseFragment`: use `runOnUI()` for anything that touches views and `closeScreen()` instead of `popBackStack()`.
 - Activities extend `BaseActivity`: `enableDarkEdgeToEdge()`, `applyWindowInsets(root)`, and `requiresSession()` returning false for screens before login.

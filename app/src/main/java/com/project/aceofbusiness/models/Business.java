@@ -20,6 +20,7 @@ public class Business {
     private List<String> photos;
     private List<VideoClip> videoClips;
     private List<String> videos;
+    private boolean acceptsAppointments = true;
     private double latitude;
     private double longitude;
 
@@ -211,5 +212,13 @@ public class Business {
                 ", videoClips=" + videoClips +
                 ", videos=" + videos +
                 '}';
+    }
+
+    public boolean acceptsAppointments() {
+        return acceptsAppointments;
+    }
+
+    public void setAcceptsAppointments(boolean acceptsAppointments) {
+        this.acceptsAppointments = acceptsAppointments;
     }
 }

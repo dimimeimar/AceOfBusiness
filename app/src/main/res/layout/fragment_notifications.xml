@@ -1,30 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <LinearLayout android:layout_width="match_parent"
+    <TextView style="@style/AppText.Headline"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="8dp"
-        android:layout_marginBottom="4dp">
-
-        <TextView style="@style/AppText.Headline"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/notifications" />
-
-        <com.google.android.material.button.MaterialButton android:id="@+id/markAllReadBtn"
-            style="@style/AppButton.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/mark_all_as_read"
-            android:visibility="gone" />
-    </LinearLayout>
+        android:paddingHorizontal="20dp"
+        android:text="@string/notifications" />
 
     <FrameLayout android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -48,14 +33,36 @@
             android:layout_gravity="center"
             android:visibility="gone" />
 
-        <TextView android:id="@+id/emptyStateTV"
-            style="@style/AppText.Secondary"
+        <LinearLayout android:id="@+id/emptyState"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
             android:padding="40dp"
-            android:text="@string/no_notifications_yet"
-            android:visibility="gone" />
+            android:visibility="gone">
+
+            <ImageView android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:padding="20dp"
+                android:src="@drawable/ic_bell"
+                android:background="@drawable/notification_icon_new"
+                android:importantForAccessibility="no"
+                app:tint="@color/accent" />
+
+            <TextView style="@style/AppText.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:text="@string/no_notifications_yet" />
+
+            <TextView style="@style/AppText.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/notifications_empty_hint" />
+        </LinearLayout>
     </FrameLayout>
 </LinearLayout>

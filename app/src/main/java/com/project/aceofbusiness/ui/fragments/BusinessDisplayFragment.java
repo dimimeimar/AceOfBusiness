@@ -35,6 +35,7 @@ import java.util.Locale;
 
 public class BusinessDisplayFragment extends BaseFragment {
     private static final String ARG_BUSINESS_ID = "business_id";
+    private static final String ARG_ACCEPTS_APPOINTMENTS = "accepts_appointments";
     private static final String ARG_OWNER_ID = "owner_id";
     private static final String ARG_BUSINESS_NAME = "business_name";
     private static final String ARG_BUSINESS_DESCRIPTION = "business_description";
@@ -72,6 +73,7 @@ public class BusinessDisplayFragment extends BaseFragment {
         Bundle args = new Bundle();
         args.putString(ARG_BUSINESS_ID, business.getId());
         args.putString(ARG_OWNER_ID, business.getOwnerId());
+        args.putBoolean(ARG_ACCEPTS_APPOINTMENTS, business.acceptsAppointments());
         args.putString(ARG_BUSINESS_NAME, business.getName());
         args.putString(ARG_BUSINESS_DESCRIPTION, business.getDescription());
         args.putString(ARG_BUSINESS_ADDRESS, business.getAddress());
@@ -96,6 +98,7 @@ public class BusinessDisplayFragment extends BaseFragment {
             business = new Business();
             business.setId(getArguments().getString(ARG_BUSINESS_ID));
             business.setOwnerId(getArguments().getString(ARG_OWNER_ID));
+            business.setAcceptsAppointments(getArguments().getBoolean(ARG_ACCEPTS_APPOINTMENTS, true));
             business.setName(getArguments().getString(ARG_BUSINESS_NAME));
             business.setDescription(getArguments().getString(ARG_BUSINESS_DESCRIPTION));
             business.setAddress(getArguments().getString(ARG_BUSINESS_ADDRESS));
@@ -202,8 +205,9 @@ public class BusinessDisplayFragment extends BaseFragment {
         if (followersCount != null) followersCount.setText(String.valueOf(business.getFollowers()));
 
         updateRatingDisplay();
+        bookAppointmentButton.setVisibility(business.acceptsAppointments() ? View.VISIBLE : View.GONE);
 
-        UiUtils.loadImage(businessProfileImage, business.getProfileImageUrl());
+        UiUtils.loadLogo(businessProfileImage, business.getProfileImageUrl(), business.getName());
 
         String description = business.getDescription();
         businessDescriptionTV.setText(description);
@@ -269,7 +273,7 @@ public class BusinessDisplayFragment extends BaseFragment {
                                 emptyView.setText(getString(R.string.no_posts_yet));
                                 emptyView.setTextSize(16);
                                 emptyView.setGravity(android.view.Gravity.CENTER);
-                                emptyView.setTextColor(0xFF999999);
+                                emptyView.setTextColor(requireContext().getColor(R.color.text_secondary));
                                 emptyView.setPadding(dp(16), dp(24), dp(16), dp(24));
                                 postsContainer.addView(emptyView);
                                 return;

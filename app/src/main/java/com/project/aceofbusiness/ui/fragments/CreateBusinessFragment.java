@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.adapters.CategoryPickerAdapter;
 import com.project.aceofbusiness.managers.GeocodingManager;
@@ -41,6 +42,7 @@ public class CreateBusinessFragment extends BaseFragment {
             editTextBusinessAddress, editTextBusinessPhone, editTextBusinessEmail;
     private MaterialButton categoryPickerButton;
     private Button addBusinessButton;
+    private MaterialSwitch acceptAppointmentsSwitch;
     private UserManager userManager;
     private List<String> categoriesList;
     private String selectedCategory = "";
@@ -87,6 +89,7 @@ public class CreateBusinessFragment extends BaseFragment {
         editTextBusinessPhone = view.findViewById(R.id.editTextBusinessPhone);
         editTextBusinessEmail = view.findViewById(R.id.editTextBusinessEmail);
         categoryPickerButton = view.findViewById(R.id.categoryPickerButton);
+        acceptAppointmentsSwitch = view.findViewById(R.id.acceptAppointmentsSwitch);
         addBusinessButton = view.findViewById(R.id.addBusinessButton);
         categoriesList = new ArrayList<>();
         businessProfileImageView = view.findViewById(R.id.businessProfileImageView);
@@ -243,33 +246,14 @@ public class CreateBusinessFragment extends BaseFragment {
             data.put("owner_id", userManager.getCurrentUserId());
             data.put("category", selectedCategory);
             data.put("category_index", selectedCategoryIndex);
+            data.put("accepts_appointments", acceptAppointmentsSwitch.isChecked());
             data.put("latitude", latitude);
             data.put("longitude", longitude);
             if (profileImageUrl != null) {
                 data.put("profile_image_url", profileImageUrl);
             }
 
-            SupabaseManager.getInstance().insert("businesses", data, new SupabaseManager.DbCallback() {
-                @Override
-                public void onSuccess(JSONObject result) {
-                    runOnUI(() -> {
-                        addBusinessButton.setEnabled(true);
-                        addBusinessButton.setText(getString(R.string.add_business));
-                        Toast.makeText(getContext(), getString(R.string.business_added_successfully), Toast.LENGTH_SHORT).show();
-                        clearFields();
-                        closeScreen();
-                    });
-                }
-
-                @Override
-                public void onError(String error) {
-                    runOnUI(() -> {
-                        addBusinessButton.setEnabled(true);
-                        addBusinessButton.setText(getString(R.string.add_business));
-                        Toast.makeText(getContext(), getString(R.string.failed_to_add_business, error), Toast.LENGTH_SHORT).show();
-                    });
-                }
-            });
+            sendBusiness(data, R.string.business_added_successfully);
         } catch (Exception e) {
             runOnUI(() -> {
                 addBusinessButton.setEnabled(true);
@@ -277,6 +261,36 @@ public class CreateBusinessFragment extends BaseFragment {
                 Toast.makeText(getContext(), getString(R.string.error_with_message, e.getMessage()), Toast.LENGTH_SHORT).show();
             });
         }
+    }
+
+    private void sendBusiness(JSONObject data, int successMessage) {
+        SupabaseManager.getInstance().insert("businesses", data, new SupabaseManager.DbCallback() {
+            @Override
+            public void onSuccess(JSONObject result) {
+                runOnUI(() -> {
+                    addBusinessButton.setEnabled(true);
+                    addBusinessButton.setText(getString(R.string.add_business));
+                    Toast.makeText(getContext(), getString(successMessage), Toast.LENGTH_LONG).show();
+                    clearFields();
+                    closeScreen();
+                });
+            }
+
+            @Override
+            public void onError(String error) {
+                if (data.has("accepts_appointments") && error != null && error.contains("accepts_appointments")) {
+                    boolean accepted = data.optBoolean("accepts_appointments");
+                    data.remove("accepts_appointments");
+                    sendBusiness(data, accepted ? successMessage : R.string.appointments_setting_not_saved);
+                    return;
+                }
+                runOnUI(() -> {
+                    addBusinessButton.setEnabled(true);
+                    addBusinessButton.setText(getString(R.string.add_business));
+                    Toast.makeText(getContext(), getString(R.string.failed_to_add_business, error), Toast.LENGTH_SHORT).show();
+                });
+            }
+        });
     }
 
     private void setupProfileImagePicker() {

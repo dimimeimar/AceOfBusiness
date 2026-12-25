@@ -520,4 +520,15 @@
 
     <string name="new_post">Nueva publicación</string>
     <string name="edit_short">Editar</string>
+    <string name="accept_appointments">Aceptar citas</string>
+    <string name="accept_appointments_hint">Los clientes pueden reservar desde la app</string>
+    <string name="appointments_setting_not_saved">Negocio guardado, pero no el ajuste de citas</string>
+    <string name="appointments_disabled">Este negocio no acepta citas desde la app</string>
+    <string name="clear_read">Borrar leídas</string>
+    <string name="clear_read_question">Las notificaciones leídas se eliminarán definitivamente.</string>
+    <string name="notifications_new">Nuevas</string>
+    <string name="notifications_read">Leídas</string>
+    <string name="notifications_empty_hint">Aquí verás novedades de tus citas y actividad</string>
+    <string name="notification_delete_failed">No se pudo eliminar. Inténtalo de nuevo.</string>
+    <string name="clear">Borrar</string>
 </resources>

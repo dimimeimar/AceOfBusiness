@@ -24,6 +24,12 @@ public final class UiUtils {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
+    public static int categoryColumns(Context context) {
+        android.content.res.Configuration config = context.getResources().getConfiguration();
+        int columns = (int) (config.screenWidthDp / (112 * Math.max(1f, config.fontScale)));
+        return Math.max(2, Math.min(columns, 6));
+    }
+
     public static String initial(String name) {
         String text = name == null ? "" : name.trim();
         return text.isEmpty() ? "?" : text.substring(0, text.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault());
@@ -61,6 +67,22 @@ public final class UiUtils {
 
     public static boolean isValidEmail(String email) {
         return email != null && Patterns.EMAIL_ADDRESS.matcher(email).matches();
+    }
+
+    public static void loadLogo(ImageView imageView, String url, String name) {
+        InitialDrawable initial = new InitialDrawable(imageView.getContext(), name);
+        if (url == null || !url.startsWith("http")) {
+            Glide.with(imageView).clear(imageView);
+            imageView.setImageDrawable(initial);
+            return;
+        }
+        Glide.with(imageView)
+                .load(url)
+                .diskCacheStrategy(DiskCacheStrategy.ALL)
+                .placeholder(R.drawable.image_loading)
+                .error(initial)
+                .transition(DrawableTransitionOptions.withCrossFade(FADE_MS))
+                .into(imageView);
     }
 
     public static void loadImage(ImageView imageView, String url) {

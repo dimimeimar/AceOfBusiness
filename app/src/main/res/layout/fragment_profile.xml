@@ -16,15 +16,17 @@
         <FrameLayout android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <View android:layout_width="match_parent"
-                android:layout_height="120dp"
-                android:background="@drawable/bg_city_banner" />
+            <ImageView android:layout_width="match_parent"
+                android:layout_height="156dp"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:src="@drawable/city_banner" />
 
             <LinearLayout android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
-                android:paddingTop="68dp">
+                android:paddingTop="104dp">
 
                 <TextView android:id="@+id/profileInitialTV"
                     style="@style/AppText.Initial"
@@ -86,9 +88,15 @@
                     android:text="0" />
 
                 <TextView style="@style/AppText.Caption"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/following" />
+                    android:text="@string/following"
+                    android:layout_marginEnd="8dp"
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeStepGranularity="0.5sp" />
             </LinearLayout>
 
             <LinearLayout android:id="@+id/appointmentsStat"
@@ -105,9 +113,15 @@
                     android:text="0" />
 
                 <TextView style="@style/AppText.Caption"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/appointments" />
+                    android:text="@string/appointments"
+                    android:layout_marginEnd="8dp"
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeStepGranularity="0.5sp" />
             </LinearLayout>
 
             <LinearLayout android:id="@+id/businessesStat"
@@ -124,9 +138,14 @@
                     android:text="0" />
 
                 <TextView style="@style/AppText.Caption"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/businesses" />
+                    android:text="@string/businesses"
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeStepGranularity="0.5sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -149,7 +168,12 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/your_businesses" />
+                    android:text="@string/your_businesses"
+                    android:maxLines="2"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="16sp"
+                    android:autoSizeStepGranularity="0.5sp" />
 
                 <com.google.android.material.button.MaterialButton android:id="@+id/createPostBtn"
                     style="@style/AppButton.Text"

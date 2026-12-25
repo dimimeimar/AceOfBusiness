@@ -50,6 +50,17 @@ public final class AppCache {
         following = businesses;
     }
 
+    public static void removeBusiness(String businessId) {
+        BUSINESSES.remove(businessId);
+        ownBusinesses = new ArrayList<>();
+        following = new ArrayList<>();
+        List<Post> remaining = new ArrayList<>();
+        for (Post post : feed) {
+            if (!businessId.equals(post.getBusinessId())) remaining.add(post);
+        }
+        feed = remaining;
+    }
+
     public static void clear() {
         ownBusinesses = new ArrayList<>();
         following = new ArrayList<>();

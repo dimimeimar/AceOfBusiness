@@ -36,7 +36,10 @@
                 android:layout_marginStart="12dp"
                 android:text="@string/ace_of_business"
                 android:maxLines="1"
-                android:ellipsize="end" />
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="12sp"
+                android:autoSizeMaxTextSize="20sp"
+                android:autoSizeStepGranularity="0.5sp" />
 
             <FrameLayout android:layout_width="48dp"
                 android:layout_height="48dp">

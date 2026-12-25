@@ -519,4 +519,15 @@
 
     <string name="new_post">Neuer Beitrag</string>
     <string name="edit_short">Bearbeiten</string>
+    <string name="accept_appointments">Termine annehmen</string>
+    <string name="accept_appointments_hint">Kunden können über die App buchen</string>
+    <string name="appointments_setting_not_saved">Unternehmen gespeichert, die Termineinstellung jedoch nicht</string>
+    <string name="appointments_disabled">Dieses Unternehmen nimmt keine Termine über die App an</string>
+    <string name="clear_read">Gelesene löschen</string>
+    <string name="clear_read_question">Gelesene Benachrichtigungen werden endgültig gelöscht.</string>
+    <string name="notifications_new">Neu</string>
+    <string name="notifications_read">Gelesen</string>
+    <string name="notifications_empty_hint">Hier erscheinen Neuigkeiten zu Terminen und Aktivitäten</string>
+    <string name="notification_delete_failed">Löschen fehlgeschlagen. Bitte erneut versuchen.</string>
+    <string name="clear">Löschen</string>
 </resources>

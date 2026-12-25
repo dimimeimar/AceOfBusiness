@@ -146,7 +146,8 @@ public class BookAppointmentFragment extends BaseFragment {
                     runOnUI(() -> {
                         submitAppointmentBtn.setEnabled(true);
                         submitAppointmentBtn.setText(getString(R.string.submit_appointment));
-                        Toast.makeText(getContext(), getString(R.string.failed_to_submit_appointment), Toast.LENGTH_LONG).show();
+                        Toast.makeText(getContext(), getString(error != null && error.contains("appointments_disabled")
+                                ? R.string.appointments_disabled : R.string.failed_to_submit_appointment), Toast.LENGTH_LONG).show();
                     });
                 }
             });

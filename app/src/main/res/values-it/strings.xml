@@ -519,4 +519,15 @@
 
     <string name="new_post">Nuovo post</string>
     <string name="edit_short">Modifica</string>
+    <string name="accept_appointments">Accetta appuntamenti</string>
+    <string name="accept_appointments_hint">I clienti possono prenotare tramite l\'app</string>
+    <string name="appointments_setting_not_saved">Attività salvata, ma non l\'impostazione degli appuntamenti</string>
+    <string name="appointments_disabled">Questa attività non accetta appuntamenti tramite l\'app</string>
+    <string name="clear_read">Cancella lette</string>
+    <string name="clear_read_question">Le notifiche lette verranno eliminate definitivamente.</string>
+    <string name="notifications_new">Nuove</string>
+    <string name="notifications_read">Lette</string>
+    <string name="notifications_empty_hint">Qui vedrai novità su appuntamenti e attività</string>
+    <string name="notification_delete_failed">Eliminazione non riuscita. Riprova.</string>
+    <string name="clear">Cancella</string>
 </resources>
