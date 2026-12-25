@@ -116,7 +116,7 @@ public class UserManager {
         }
         int end = Math.min(start + NAMES_CHUNK, ids.size());
         SupabaseManager.getInstance().select(
-                "users",
+                "profiles",
                 "id=in.(" + String.join(",", ids.subList(start, end)) + ")&select=id,display_name",
                 new SupabaseManager.SelectCallback() {
                     @Override

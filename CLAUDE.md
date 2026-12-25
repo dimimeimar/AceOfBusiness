@@ -68,13 +68,13 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 3. Layout differences: forms use `@dimen/form_side_padding`, insets include the keyboard, login and register scroll, the theme is always dark.
 4. Category in another language: matching goes through `CategoryUtils` (text in any of the six languages, then `category_index`).
 
-## Still open, needs Supabase access
+## Supabase scripts
 
-- Run `supabase/2026-12-25_appointments_and_notifications.sql` once in the SQL editor. It adds `businesses.accepts_appointments`, blocks bookings on the server when it is off, and lets users delete their own notifications. Until then the app works, but the switch is not saved and clearing notifications may fail.
-- `businesses.followers`, `rating_sum` and `rating_count` are written by the client of any user. Move them to database triggers and then restrict UPDATE on `businesses` to the owner.
-- `users.email` should not be readable by every user. The app shows only `display_name`, except in the owner's appointment details.
-- Check that `likes_count` on `posts` is maintained by a trigger. The app never writes it after creation.
-- Review RLS on `notifications` and `user_push_tokens` (delete own rows is needed for logout).
+- `supabase/2026-12-25_appointments_and_notifications.sql`: already run.
+- `supabase/2026-12-25_security_and_counters.sql`: run once, safe to repeat. RLS on `comments`, triggers for `followers`, `rating_sum`, `rating_count`, `likes_count`, guards so clients cannot fake them, update policies for posts and post images, appointment status rules, file deletion only by the uploader, view `profiles` (id, display_name).
+- `supabase/after_release_hide_emails.sql`: run only after every tester has a build that reads names from `profiles`. Older builds would lose user names.
+- The app never writes counters. Read other people's names from `profiles`, never from `users`.
+- There is no INSERT policy on `notifications`. Clients cannot create them, only database functions can.
 
 ## Conventions added in the robustness pass
 

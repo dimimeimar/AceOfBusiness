@@ -127,7 +127,7 @@ public class BusinessDisplayFragment extends BaseFragment {
             populatePostsGrid();
         }
         checkIfFollowing();
-        refreshBusinessRating(false);
+        refreshBusinessRating();
         setupFollowButton();
         loadBusinessPosts();
         refreshBusiness();
@@ -435,10 +435,10 @@ public class BusinessDisplayFragment extends BaseFragment {
                 }
         );
 
-        refreshFollowersCount(false);
+        refreshFollowersCount();
     }
 
-    private void refreshFollowersCount(boolean save) {
+    private void refreshFollowersCount() {
         if (business == null || business.getId() == null) return;
 
         SupabaseManager.getInstance().select(
@@ -449,7 +449,6 @@ public class BusinessDisplayFragment extends BaseFragment {
                     public void onSuccess(JSONArray results) {
                         business.setFollowers(results.length());
                         runOnUI(() -> followersCount.setText(String.valueOf(business.getFollowers())));
-                        if (save) saveFollowersCount();
                     }
 
                     @Override
@@ -475,7 +474,7 @@ public class BusinessDisplayFragment extends BaseFragment {
             SupabaseManager.getInstance().insert("follows", data, new SupabaseManager.DbCallback() {
                 @Override
                 public void onSuccess(JSONObject result) {
-                    refreshFollowersCount(true);
+                    refreshFollowersCount();
                     runOnUI(() -> {
                         isFollowing = true;
                         followButton.setEnabled(true);
@@ -509,7 +508,7 @@ public class BusinessDisplayFragment extends BaseFragment {
                 new SupabaseManager.SimpleCallback() {
                     @Override
                     public void onSuccess() {
-                        refreshFollowersCount(true);
+                        refreshFollowersCount();
                         runOnUI(() -> {
                             isFollowing = false;
                             followButton.setEnabled(true);
@@ -527,22 +526,6 @@ public class BusinessDisplayFragment extends BaseFragment {
                     }
                 }
         );
-    }
-
-    private void saveFollowersCount() {
-        try {
-            JSONObject data = new JSONObject();
-            data.put("followers", business.getFollowers());
-            saveBusinessCounters(data);
-        } catch (Exception e) {}
-    }
-
-    private void saveBusinessCounters(JSONObject data) {
-        SupabaseManager.getInstance().update("businesses", "id=eq." + business.getId(), data,
-                new SupabaseManager.DbCallback() {
-                    @Override public void onSuccess(JSONObject result) {}
-                    @Override public void onError(String error) {}
-                });
     }
 
     private void showFollowersList() {
@@ -675,7 +658,7 @@ public class BusinessDisplayFragment extends BaseFragment {
                                         new SupabaseManager.DbCallback() {
                                             @Override
                                             public void onSuccess(JSONObject result) {
-                                                refreshBusinessRating(true);
+                                                refreshBusinessRating();
                                                 runOnUI(() -> {
                                                     rateButton.setEnabled(true);
                                                     Toast.makeText(getContext(), getString(R.string.rating_updated), Toast.LENGTH_SHORT).show();
@@ -693,7 +676,7 @@ public class BusinessDisplayFragment extends BaseFragment {
                                 SupabaseManager.getInstance().insert("ratings", data, new SupabaseManager.DbCallback() {
                                     @Override
                                     public void onSuccess(JSONObject result) {
-                                        refreshBusinessRating(true);
+                                        refreshBusinessRating();
                                         runOnUI(() -> {
                                             rateButton.setEnabled(true);
                                             Toast.makeText(getContext(), getString(R.string.rating_submitted), Toast.LENGTH_SHORT).show();
@@ -720,7 +703,7 @@ public class BusinessDisplayFragment extends BaseFragment {
         );
     }
 
-    private void refreshBusinessRating(boolean save) {
+    private void refreshBusinessRating() {
         if (business == null || business.getId() == null) return;
 
         SupabaseManager.getInstance().select(
@@ -737,21 +720,11 @@ public class BusinessDisplayFragment extends BaseFragment {
                         business.setRating((int) Math.round(total));
                         business.setRatingCount(results.length());
                         runOnUI(() -> updateRatingDisplay());
-                        if (save) saveRating();
                     }
 
                     @Override public void onError(String error) {}
                 }
         );
-    }
-
-    private void saveRating() {
-        try {
-            JSONObject data = new JSONObject();
-            data.put("rating_sum", business.getRating());
-            data.put("rating_count", business.getRatingCount());
-            saveBusinessCounters(data);
-        } catch (Exception e) {}
     }
 
     private void updateRatingDisplay() {
