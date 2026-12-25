@@ -17,6 +17,8 @@ import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.models.Appointment;
 import com.project.aceofbusiness.utils.DateUtils;
 import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.Pickers;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -34,7 +36,6 @@ public class AppointmentDetailsFragment extends BaseFragment {
     private Button acceptBtn, rejectBtn, suggestBtn, cancelAcceptedBtn;
     private Button selectSuggestedDateBtn, selectSuggestedTimeBtn, submitSuggestionBtn;
     private EditText rejectionReasonET;
-    private TextView selectedSuggestedDateTV, selectedSuggestedTimeTV;
     private TextView suggestedDateInfoTV, suggestedTimeInfoTV;
 
     private String appointmentId;
@@ -86,8 +87,6 @@ public class AppointmentDetailsFragment extends BaseFragment {
         selectSuggestedTimeBtn = view.findViewById(R.id.selectSuggestedTimeBtn);
         submitSuggestionBtn = view.findViewById(R.id.submitSuggestionBtn);
         rejectionReasonET = view.findViewById(R.id.rejectionReasonET);
-        selectedSuggestedDateTV = view.findViewById(R.id.selectedSuggestedDateTV);
-        selectedSuggestedTimeTV = view.findViewById(R.id.selectedSuggestedTimeTV);
         suggestedDateInfoTV = view.findViewById(R.id.suggestedDateInfoTV);
         suggestedTimeInfoTV = view.findViewById(R.id.suggestedTimeInfoTV);
         setupClickListeners();
@@ -165,7 +164,8 @@ public class AppointmentDetailsFragment extends BaseFragment {
 
         requestedTimeTV.setText(appointment.getRequestedTime());
         descriptionTV.setText(appointment.getDescription());
-        statusTV.setText(getString(R.string.status_prefix, getStatusLabel(appointment.getStatus())));
+        statusTV.setText(getStatusLabel(appointment.getStatus()));
+        statusTV.setTextColor(UiUtils.statusColor(requireContext(), appointment.getStatus()));
 
         if ("suggested".equals(appointment.getStatus()) && appointment.getSuggestedDate() != null) {
             suggestionInfoLayout.setVisibility(View.VISIBLE);
@@ -187,7 +187,7 @@ public class AppointmentDetailsFragment extends BaseFragment {
                         if (results.length() > 0) {
                             try {
                                 String email = JsonUtils.string(results.getJSONObject(0), "email");
-                                runOnUI(() -> userEmailTV.setText(getString(R.string.user_prefix, email)));
+                                runOnUI(() -> userEmailTV.setText(email));
                             } catch (Exception e) {}
                         }
                     }
@@ -247,32 +247,17 @@ public class AppointmentDetailsFragment extends BaseFragment {
     }
 
     private void showDatePicker() {
-        Calendar calendar = Calendar.getInstance();
-        DatePickerDialog dialog = new DatePickerDialog(getContext(), R.style.CustomDatePickerTheme,
-                (view, year, month, dayOfMonth) -> {
-                    Calendar selected = Calendar.getInstance();
-                    selected.set(year, month, dayOfMonth);
-                    suggestedDate = selected.getTime();
-                    selectedSuggestedDateTV.setText(
-                            DateUtils.formatDay(suggestedDate));
-                    selectedSuggestedDateTV.setVisibility(View.VISIBLE);
-                },
-                calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)
-        );
-        dialog.getDatePicker().setMinDate(System.currentTimeMillis());
-        dialog.show();
+        Pickers.pickDay(getParentFragmentManager(), day -> runOnUI(() -> {
+            suggestedDate = day;
+            selectSuggestedDateBtn.setText(DateUtils.formatDay(day));
+        }));
     }
 
     private void showTimePicker() {
-        Calendar calendar = Calendar.getInstance();
-        new TimePickerDialog(getContext(), R.style.CustomTimePickerTheme,
-                (view, hourOfDay, minute) -> {
-                    suggestedTime = String.format(Locale.getDefault(), "%02d:%02d", hourOfDay, minute);
-                    selectedSuggestedTimeTV.setText(suggestedTime);
-                    selectedSuggestedTimeTV.setVisibility(View.VISIBLE);
-                },
-                calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true
-        ).show();
+        Pickers.pickTime(getParentFragmentManager(), time -> runOnUI(() -> {
+            suggestedTime = time;
+            selectSuggestedTimeBtn.setText(time);
+        }));
     }
 
     private void submitSuggestion() {

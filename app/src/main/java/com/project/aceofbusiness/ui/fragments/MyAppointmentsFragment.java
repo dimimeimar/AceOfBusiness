@@ -84,24 +84,7 @@ public class MyAppointmentsFragment extends BaseFragment {
                 getContext(),
                 android.R.layout.simple_spinner_item,
                 statuses
-        ) {
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                View view = super.getView(position, convertView, parent);
-                TextView textView = (TextView) view;
-                textView.setTextColor(0xFFFFFFFF);
-                return view;
-            }
-
-            @Override
-            public View getDropDownView(int position, View convertView, ViewGroup parent) {
-                View view = super.getDropDownView(position, convertView, parent);
-                TextView textView = (TextView) view;
-                textView.setTextColor(0xFFFFFFFF);
-                textView.setBackgroundColor(0xFF2E2E2E);
-                return view;
-            }
-        };
+        );
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         statusFilterSpinner.setAdapter(adapter);

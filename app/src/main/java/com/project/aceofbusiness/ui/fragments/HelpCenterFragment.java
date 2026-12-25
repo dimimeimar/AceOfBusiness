@@ -66,23 +66,7 @@ public class HelpCenterFragment extends BaseFragment {
                 getString(R.string.help_category_other)
         };
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-                getContext(), android.R.layout.simple_spinner_item, categories) {
-            @Override
-            public View getView(int position, View convertView, android.view.ViewGroup parent) {
-                View view = super.getView(position, convertView, parent);
-                ((android.widget.TextView) view.findViewById(android.R.id.text1)).setTextColor(0xFF000000);
-                view.setBackgroundColor(0xFFE0E0E0);
-                return view;
-            }
-
-            @Override
-            public View getDropDownView(int position, View convertView, android.view.ViewGroup parent) {
-                View view = super.getDropDownView(position, convertView, parent);
-                ((android.widget.TextView) view.findViewById(android.R.id.text1)).setTextColor(0xFF000000);
-                view.setBackgroundColor(0xFFFFFFFF);
-                return view;
-            }
-        };
+                getContext(), android.R.layout.simple_spinner_item, categories);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(adapter);
     }

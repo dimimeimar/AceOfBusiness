@@ -4,67 +4,49 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <TextView
+    <TextView style="@style/AppText.Headline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/my_appointments"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:textColor="#FFFFFF"
-        android:gravity="center"
-        android:padding="16dp"/>
+        android:paddingHorizontal="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="12dp"
+        android:text="@string/my_appointments" />
 
-    <LinearLayout
+    <Spinner android:id="@+id/statusFilterSpinner"
+        style="@style/AppSpinner"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="16dp">
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp" />
 
-        <TextView
+    <FrameLayout android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ListView android:id="@+id/appointmentsListView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@null"
+            android:clipToPadding="false"
+            android:paddingBottom="16dp"
+            android:scrollbars="none"
+            android:listSelector="@android:color/transparent" />
+
+        <ProgressBar android:id="@+id/progressBar"
+            style="@style/AppProgress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/filter_by_status"
-            android:textSize="14sp"
-            android:textColor="#FFFFFF"
-            android:layout_gravity="center_vertical"
-            android:layout_marginEnd="8dp"/>
+            android:layout_gravity="center"
+            android:visibility="gone" />
 
-        <Spinner
-            android:id="@+id/statusFilterSpinner"
-            android:layout_width="0dp"
+        <TextView android:id="@+id/emptyStateTV"
+            style="@style/AppText.Secondary"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minHeight="48dp"
-            android:background="@android:drawable/btn_dropdown"
-            />
-
-    </LinearLayout>
-
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="100dp"
-        android:visibility="gone"/>
-
-    <TextView
-        android:id="@+id/emptyStateTV"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/no_appointments_found"
-        android:textSize="16sp"
-        android:textColor="#999999"
-        android:gravity="center"
-        android:padding="32dp"
-        android:visibility="gone"/>
-
-    <ListView
-        android:id="@+id/appointmentsListView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:divider="@android:color/darker_gray"
-        android:dividerHeight="1dp"/>
-
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="40dp"
+            android:text="@string/no_appointments_found"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

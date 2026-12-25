@@ -12,6 +12,7 @@ import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -44,6 +45,7 @@ public class LikesListActivity extends BaseActivity  {
     }
 
     private void initializeViews() {
+        findViewById(R.id.backButton).setOnClickListener(v -> finish());
         likesListView = findViewById(R.id.likesListView);
         progressBar = findViewById(R.id.progressBar);
         emptyTextView = findViewById(R.id.emptyTextView);
@@ -51,7 +53,19 @@ public class LikesListActivity extends BaseActivity  {
     }
 
     private void setupListView() {
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, userNames);
+        adapter = new ArrayAdapter<String>(this, R.layout.item_user, R.id.userNameTV, userNames) {
+            @Override
+            public View getView(int position, View convertView, android.view.ViewGroup parent) {
+                View row = super.getView(position, convertView, parent);
+                ((TextView) row.findViewById(R.id.userInitialTV)).setText(UiUtils.initial(getItem(position)));
+                return row;
+            }
+
+            @Override
+            public boolean isEnabled(int position) {
+                return false;
+            }
+        };
         likesListView.setAdapter(adapter);
     }
 

@@ -57,6 +57,8 @@ dependencies {
     // Glide - image loading, caching, downsampling
     implementation("com.github.bumptech.glide:glide:4.16.0")
     annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
+    // Pull to refresh
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     // ViewPager2 for image carousel
     implementation("androidx.viewpager2:viewpager2:1.1.0")
 

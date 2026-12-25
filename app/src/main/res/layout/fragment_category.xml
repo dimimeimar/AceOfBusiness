@@ -3,53 +3,31 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    tools:context=".ui.fragments.CategoryFragment"
-    android:background="@android:color/transparent"
-    >
+    tools:context=".ui.fragments.CategoryFragment">
 
-    <TextView
-        android:id="@+id/titleTextView"
+    <EditText android:id="@+id/categorySearchEditText"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/choose_your_category"
-        android:textSize="38sp"
-        android:textColor="#FFFFFF"
-        android:textAlignment="center"
-        android:padding="24dp"
-        android:letterSpacing="0.05"
-        android:lineSpacingExtra="4dp"
-        android:shadowColor="#000000"
-        android:shadowDx="4"
-        android:shadowDy="4"
-        android:shadowRadius="10"
-        />
-
-    <EditText
-        android:id="@+id/categorySearchEditText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
+        android:layout_height="52dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="12dp"
+        android:paddingHorizontal="18dp"
+        android:background="@drawable/field_round"
         android:hint="@string/search_categories"
-        android:textColorHint="#999999"
-        android:textColor="#FFFFFF"
-        android:background="#2E2E2E"
-        android:padding="12dp"
-        android:drawableStart="@android:drawable/ic_menu_search"
-        android:drawablePadding="8dp"
         android:inputType="text"
-        android:imeOptions="actionSearch"/>
+        android:imeOptions="actionSearch"
+        android:maxLines="1"
+        android:textSize="16sp"
+        android:drawableStart="@drawable/ic_search_muted"
+        android:drawablePadding="12dp" />
 
-    <!-- Categories Grid -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/categoriesRecyclerView"
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/categoriesRecyclerView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:layout_marginBottom="8dp"/>
-
-
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="13dp"
+        android:paddingBottom="16dp"
+        android:clipToPadding="false"
+        android:scrollbars="none" />
 </LinearLayout>

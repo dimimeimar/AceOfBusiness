@@ -30,9 +30,6 @@
             android:name=".ui.activities.FollowersListActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.activities.AboutUsActivity"
-            android:exported="false" />
-        <activity
             android:name=".ui.activities.MainActivity"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.AceOfBusiness.Splash"

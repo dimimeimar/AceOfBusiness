@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.project.aceofbusiness.R;
+import com.project.aceofbusiness.utils.CategoryUtils;
 
 import java.util.List;
 
@@ -19,58 +20,58 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
     private final List<String> originalCategories;
     private OnCategoryClickListener listener;
 
-    private int[] categoryIcons = {
-            R.drawable.beautician,                      // 1: beautician
-            R.drawable.fashion,                         // 2: fashion
-            R.drawable.shop,                            // 3: shop
-            R.drawable.doctor,                          // 4: doctor
-            R.drawable.private_school,            // 5: private school
-            R.drawable.decorator,            // 6: decorator
-            R.drawable.counsilor,          // 7: councilor
-            R.drawable.office,     // 8: office
-            R.drawable.mechanic,     // 9: mechanic
-            R.drawable.museum,                          // 10: museum
-            R.drawable.animal_trainer,         // 11: animal trainer
-            R.drawable.electrician,     // 12: electrician
-            R.drawable.hotel,           // 13: hotel
-            R.drawable.restaurant,    // 14: restaurant
-            R.drawable.cafe,    // 15: cafe
-            R.drawable.bar,    // 16: bar
-            R.drawable.bakery,    // 17: bakery
-            R.drawable.supermarket,            // 18: supermarket
-            R.drawable.clothing_store,         // 19: clothing store
-            R.drawable.bookshop,            // 20: bookshop
-            R.drawable.pharmachy,             // 21: pharmacy
-            R.drawable.gym, // 22: gym
-            R.drawable.spa,                 // 23: spa
-            R.drawable.photographer,          // 24: photographer
-            R.drawable.event_planner,          // 25: event planner
-            R.drawable.real_estate_agency,     // 26: real estate agency
-            R.drawable.construction_company,          // 27: construction company
-            R.drawable.plumber,     // 28: plumber
-            R.drawable.carpenter,     // 29: carpenter
-            R.drawable.cleaning_services,          // 30: cleaning services
-            R.drawable.it_services,          // 31: it services
-            R.drawable.web_develper,          // 32: web developer
-            R.drawable.engineer,          // 33: engineer
-            R.drawable.lawyer,          // 34: lawyer
-            R.drawable.accountant,          // 35: accountant
-            R.drawable.insurance_agency,     // 36: insurance agency
-            R.drawable.travel_agency,           // 37: travel agency
-            R.drawable.language_school,            // 38: language school
-            R.drawable.dance_school,            // 39: dance school
-            R.drawable.music_school,            // 40: music school
-            R.drawable.tattoo_studio,            // 41: tattoo studio
-            R.drawable.art_gallery,            // 42: art gallery
-            R.drawable.theater,       // 43: theater
-            R.drawable.cinema,       // 44: cinema
-            R.drawable.florist,        // 45: florist
-            R.drawable.pet_shop,            // 46: pet shop
-            R.drawable.farm,         // 47: farm
-            R.drawable.winery,  // 48: winery
-            R.drawable.ngo,           // 49: ngo
-            R.drawable.courier,      // 50: courier
-            R.drawable.bank      // 51: bank
+    private static final int[] CATEGORY_ICONS = {
+            R.drawable.ic_cat_00_scissors,
+            R.drawable.ic_cat_01_hanger,
+            R.drawable.ic_cat_02_shopping_bag,
+            R.drawable.ic_cat_03_stethoscope,
+            R.drawable.ic_cat_04_school,
+            R.drawable.ic_cat_05_armchair,
+            R.drawable.ic_cat_06_messages,
+            R.drawable.ic_cat_07_briefcase,
+            R.drawable.ic_cat_08_tool,
+            R.drawable.ic_cat_09_building_bank,
+            R.drawable.ic_cat_10_paw,
+            R.drawable.ic_cat_11_bolt,
+            R.drawable.ic_cat_12_bed,
+            R.drawable.ic_cat_13_tools_kitchen_2,
+            R.drawable.ic_cat_14_coffee,
+            R.drawable.ic_cat_15_glass_full,
+            R.drawable.ic_cat_16_bread,
+            R.drawable.ic_cat_17_shopping_cart,
+            R.drawable.ic_cat_18_shirt,
+            R.drawable.ic_cat_19_books,
+            R.drawable.ic_cat_20_pill,
+            R.drawable.ic_cat_21_barbell,
+            R.drawable.ic_cat_22_bath,
+            R.drawable.ic_cat_23_aperture,
+            R.drawable.ic_cat_24_confetti,
+            R.drawable.ic_cat_25_key,
+            R.drawable.ic_cat_26_crane,
+            R.drawable.ic_cat_27_droplet,
+            R.drawable.ic_cat_28_hammer,
+            R.drawable.ic_cat_29_spray,
+            R.drawable.ic_cat_30_cpu,
+            R.drawable.ic_cat_31_code,
+            R.drawable.ic_cat_32_ruler_2,
+            R.drawable.ic_cat_33_scale,
+            R.drawable.ic_cat_34_calculator,
+            R.drawable.ic_cat_35_shield_check,
+            R.drawable.ic_cat_36_plane,
+            R.drawable.ic_cat_37_language,
+            R.drawable.ic_cat_38_shoe,
+            R.drawable.ic_cat_39_music,
+            R.drawable.ic_cat_40_needle,
+            R.drawable.ic_cat_41_palette,
+            R.drawable.ic_cat_42_masks_theater,
+            R.drawable.ic_cat_43_movie,
+            R.drawable.ic_cat_44_flower,
+            R.drawable.ic_cat_45_bone,
+            R.drawable.ic_cat_46_tractor,
+            R.drawable.ic_cat_47_bottle,
+            R.drawable.ic_cat_48_heart_handshake,
+            R.drawable.ic_cat_49_truck_delivery,
+            R.drawable.ic_cat_50_coin
     };
 
     public interface OnCategoryClickListener {
@@ -94,13 +95,13 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
     @Override
     public void onBindViewHolder(@NonNull CategoryViewHolder holder, int position) {
         String category = categories.get(position);
-        holder.categoryName.setText(category);
+        holder.categoryName.setText(CategoryUtils.display(category));
 
         int iconIndex = originalCategories.indexOf(category);
-        if (iconIndex >= 0 && iconIndex < categoryIcons.length) {
-            holder.categoryIcon.setImageResource(categoryIcons[iconIndex]);
+        if (iconIndex >= 0 && iconIndex < CATEGORY_ICONS.length) {
+            holder.categoryIcon.setImageResource(CATEGORY_ICONS[iconIndex]);
         } else {
-            holder.categoryIcon.setImageResource(android.R.drawable.ic_menu_info_details);
+            holder.categoryIcon.setImageResource(R.drawable.ic_building_store);
         }
 
         holder.itemView.setOnClickListener(v -> {

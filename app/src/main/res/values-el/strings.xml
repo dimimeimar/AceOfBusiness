@@ -240,8 +240,8 @@
     <!-- ============================================ -->
     <string name="create_post">Δημιουργία Δημοσίευσης</string>
     <string name="create_new_post">Δημιουργία Νέας Δημοσίευσης</string>
-    <string name="post">ΔΗΜΟΣΙΕΥΣΗ</string>
-    <string name="post_button_label">ΔΗΜΟΣΙΕΥΣΗ</string>
+    <string name="post">Δημοσίευση</string>
+    <string name="post_button_label">Δημοσίευση</string>
     <string name="caption">Λεζάντα</string>
     <string name="write_a_caption">Γράψτε μια λεζάντα…</string>
     <string name="tap_to_select_photo">Πατήστε για επιλογή φωτογραφίας</string>
@@ -303,9 +303,9 @@
     <string name="requested_date_and_time">Αιτούμενη Ημερομηνία και Ώρα</string>
     <string name="description">Περιγραφή</string>
     <string name="alternative_date_suggested">Προτεινόμενη Εναλλακτική Ημερομηνία</string>
-    <string name="accept_appointment">✓ Αποδοχή Ραντεβού</string>
-    <string name="reject_appointment">✗ Απόρριψη Ραντεβού</string>
-    <string name="suggest_alternative_date">📅 Πρόταση Εναλλακτικής Ημερομηνίας</string>
+    <string name="accept_appointment">Αποδοχή Ραντεβού</string>
+    <string name="reject_appointment">Απόρριψη Ραντεβού</string>
+    <string name="suggest_alternative_date">Πρόταση Εναλλακτικής Ημερομηνίας</string>
     <string name="select_date">Επιλογή Ημερομηνίας</string>
     <string name="select_time">Επιλογή Ώρας</string>
     <string name="submit_suggestion">Υποβολή Πρότασης</string>
@@ -324,10 +324,10 @@
     <string name="my_appointments">Τα Ραντεβού μου</string>
     <string name="accept_suggested_date">Αποδοχή Προτεινόμενης Ημερομηνίας</string>
     <string name="cancel_appointment">Ακύρωση Ραντεβού</string>
-    <string name="status_pending_label">ΕΚΚΡΕΜΕΙ</string>
-    <string name="status_accepted_label">ΕΓΚΡΙΘΗΚΕ</string>
-    <string name="status_rejected_label">ΑΠΟΡΡΙΦΘΗΚΕ</string>
-    <string name="status_suggested_label">ΠΡΟΤΑΘΗΚΕ</string>
+    <string name="status_pending_label">Εκκρεμεί</string>
+    <string name="status_accepted_label">Εγκρίθηκε</string>
+    <string name="status_rejected_label">Απορρίφθηκε</string>
+    <string name="status_suggested_label">Προτάθηκε</string>
     <string name="please_select_a_date">Παρακαλώ επιλέξτε μια ημερομηνία</string>
     <string name="please_select_a_time">Παρακαλώ επιλέξτε μια ώρα</string>
     <string name="please_enter_a_description">Παρακαλώ εισάγετε μια περιγραφή</string>
@@ -360,10 +360,8 @@
     <string name="failed_to_accept_suggested_date">Αποτυχία αποδοχής προτεινόμενης ημερομηνίας</string>
     <string name="appointment_cancelled">Το ραντεβού ακυρώθηκε</string>
     <string name="failed_to_cancel_appointment">Αποτυχία ακύρωσης ραντεβού</string>
-    <string name="pending">ΕΚΚΡΕΜΕΙ</string>
-    <string name="date_label_emoji">📅 Ημερομηνία: </string>
-    <string name="time_label_emoji">🕐 Ώρα: </string>
-
+    <string name="pending">Εκκρεμεί</string>
+        
     <!-- ============================================ -->
     <!-- MY APPOINTMENTS (user side) -->
     <!-- ============================================ -->
@@ -386,8 +384,8 @@
     <string name="search_for_businesses">Αναζητήστε επιχειρήσεις με όνομα, κατηγορία ή τοποθεσία</string>
     <string name="no_results_found">Δεν βρέθηκαν αποτελέσματα</string>
     <string name="distance_km">%1$d χλμ</string>
-    <string name="locating_with_pin">📍 Εντοπισμός...</string>
-    <string name="nearby_with_pin">📍 Κοντά</string>
+    <string name="locating_with_pin">Εντοπισμός...</string>
+    <string name="nearby_with_pin">Κοντά</string>
     <string name="could_not_get_location">Δεν ήταν δυνατός ο εντοπισμός τοποθεσίας. Βεβαιωθείτε ότι το GPS είναι ενεργοποιημένο.</string>
     <string name="no_businesses_available_yet">Δεν υπάρχουν ακόμα διαθέσιμες επιχειρήσεις</string>
     <string name="no_businesses_found_within_km">Δεν βρέθηκαν επιχειρήσεις εντός %1$d χλμ</string>
@@ -497,7 +495,7 @@
     <string name="photos_selected_count">%1$d/10 φωτογραφίες επιλέχθηκαν</string>
     <string name="max_photos_reached">Μπορείτε να επιλέξετε έως 10 φωτογραφίες</string>
     <string name="cancel_accepted_appointment">Ακύρωση αποδεκτού ραντεβού</string>
-    <string name="status_cancelled_label">ΑΚΥΡΩΘΗΚΕ</string>
+    <string name="status_cancelled_label">Ακυρώθηκε</string>
     <string name="filter_status_cancelled">Ακυρωμένα</string>
     <string name="appointment_cancelled_notification_title">Ακύρωση ραντεβού</string>
     <string name="appointment_cancelled_notification_body">Ένας πελάτης ακύρωσε το ραντεβού του στην επιχείρηση %1$s</string>
@@ -506,4 +504,19 @@
     <string name="retry">Δοκιμή ξανά</string>
     <string name="device_language">Γλώσσα συσκευής</string>
 
+    <string name="back">Πίσω</string>
+    <string name="following">Ακολουθείτε</string>
+    <string name="appointments">Ραντεβού</string>
+    <string name="your_businesses">Οι επιχειρήσεις σας</string>
+    <string name="no_following_yet">Ακολουθήστε μια επιχείρηση και θα εμφανιστεί εδώ.</string>
+    <string name="edit_name">Αλλαγή ονόματος</string>
+    <string name="name_updated">Το όνομα άλλαξε</string>
+    <string name="name_update_failed">Το όνομα δεν άλλαξε. Δοκιμάστε ξανά.</string>
+    <string name="business_account_hint">Επιλέξτε το αν έχετε επιχείρηση και θέλετε να δημοσιεύετε και να δέχεστε ραντεβού.</string>
+    <string name="all_categories">Όλες οι κατηγορίες</string>
+    <string name="n_ratings">%1$d αξιολογήσεις</string>
+    <string name="logout_question">Θέλετε να αποσυνδεθείτε;</string>
+
+    <string name="new_post">Νέα δημοσίευση</string>
+    <string name="edit_short">Επεξεργασία</string>
 </resources>

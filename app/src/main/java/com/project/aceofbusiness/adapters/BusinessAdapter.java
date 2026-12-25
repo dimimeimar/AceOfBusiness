@@ -11,6 +11,7 @@ import android.widget.TextView;
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.models.Business;
 import com.project.aceofbusiness.utils.UiUtils;
+import com.project.aceofbusiness.utils.CategoryUtils;
 
 import java.util.List;
 
@@ -62,7 +63,7 @@ public class BusinessAdapter extends BaseAdapter {
 
         Business business = businessList.get(position);
         holder.nameTextView.setText(business.getName());
-        holder.categoryTextView.setText(business.getCategory() != null ? business.getCategory() : "");
+        holder.categoryTextView.setText(CategoryUtils.display(business.getCategory()));
         holder.descriptionTextView.setText(business.getDescription() != null ? business.getDescription() : "");
 
         double rating = business.getRatingCount() > 0 ? (double) business.getRating() / business.getRatingCount() : 0.0;

@@ -1,134 +1,254 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/profileScrollView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:fillViewport="true"
-    android:background="@drawable/bg_city"
     tools:context=".ui.fragments.ProfileFragment">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <LinearLayout android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="24dp">
+        android:paddingBottom="24dp">
 
-        <TextView
+        <FrameLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <View android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:background="@drawable/bg_city_banner" />
+
+            <LinearLayout android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="68dp">
+
+                <TextView android:id="@+id/profileInitialTV"
+                    style="@style/AppText.Initial"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:textSize="38sp"
+                    android:background="@drawable/avatar_initial_ring" />
+
+                <LinearLayout android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="10dp">
+
+                    <TextView android:id="@+id/profileNameTV"
+                        style="@style/AppText.Headline"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
+
+                    <ImageView android:id="@+id/editNameButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="-12dp"
+                        android:padding="13dp"
+                        android:src="@drawable/ic_pencil"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/edit_name"
+                        app:tint="@color/text_secondary" />
+                </LinearLayout>
+
+                <TextView android:id="@+id/profileEmailTV"
+                    style="@style/AppText.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:layout_marginTop="20dp"
+            android:baselineAligned="false">
+
+            <LinearLayout android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView android:id="@+id/followingCountTV"
+                    style="@style/AppText.Number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0" />
+
+                <TextView style="@style/AppText.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/following" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/appointmentsStat"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="?attr/selectableItemBackground">
+
+                <TextView android:id="@+id/appointmentsCountTV"
+                    style="@style/AppText.Number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0" />
+
+                <TextView style="@style/AppText.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/appointments" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/businessesStat"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView android:id="@+id/businessesCountTV"
+                    style="@style/AppText.Number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0" />
+
+                <TextView style="@style/AppText.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/businesses" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/ownerSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="8dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="6dp">
+
+                <TextView style="@style/AppText.Section"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/your_businesses" />
+
+                <com.google.android.material.button.MaterialButton android:id="@+id/createPostBtn"
+                    style="@style/AppButton.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/new_post"
+                    app:icon="@drawable/ic_plus" />
+            </LinearLayout>
+
+            <HorizontalScrollView android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:clipToPadding="false"
+                android:paddingStart="20dp"
+                android:paddingEnd="8dp">
+
+                <LinearLayout android:id="@+id/ownBusinessesContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <TextView style="@style/AppText.Section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="20dp"
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="12dp"
+            android:text="@string/following" />
+
+        <HorizontalScrollView android:id="@+id/followingScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:clipToPadding="false"
+            android:paddingStart="20dp"
+            android:paddingEnd="8dp"
+            android:visibility="gone">
+
+            <LinearLayout android:id="@+id/followingContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView android:id="@+id/emptyFollowingTV"
+            style="@style/AppText.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="20dp"
+            android:text="@string/no_following_yet"
+            android:visibility="gone" />
+
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/surface_card"
+            android:paddingVertical="4dp">
+
+            <include android:id="@+id/myAppointmentsRow"
+                layout="@layout/item_menu_row" />
+
+            <include android:id="@+id/manageAppointmentsRow"
+                layout="@layout/item_menu_row" />
+
+            <include android:id="@+id/statisticsRow"
+                layout="@layout/item_menu_row" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/surface_card"
+            android:paddingVertical="4dp">
+
+            <include android:id="@+id/languageRow"
+                layout="@layout/item_menu_row" />
+
+            <include android:id="@+id/helpRow"
+                layout="@layout/item_menu_row" />
+
+            <include android:id="@+id/aboutRow"
+                layout="@layout/item_menu_row" />
+
+            <include android:id="@+id/logoutRow"
+                layout="@layout/item_menu_row" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/deleteAccountBtn"
+            style="@style/AppButton.TextDanger"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/profile"
-            android:textSize="38sp"
-            android:textStyle="bold"
-            android:textColor="#C3BEBE"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="40dp"/>
-
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:backgroundTint="#1A1A1A"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/manageBusinessesBtn"
-                    style="@style/AppButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:text="@string/manage_businesses"
-                    android:drawablePadding="12dp"
-                    android:paddingStart="24dp"
-                    android:paddingEnd="24dp"/>
-
-                <TextView
-                    android:id="@+id/appointmentNotificationBadge"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="end|center_vertical"
-                    android:layout_marginEnd="16dp"
-                    android:background="@android:drawable/ic_dialog_email"
-                    android:backgroundTint="#CCCCCC"
-                    android:gravity="center"
-                    android:text="0"
-                    android:textColor="#000000"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:visibility="gone"/>
-
-            </FrameLayout>
-
-        </androidx.cardview.widget.CardView>
-
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:backgroundTint="#1A1A1A"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/viewStatisticsBtn"
-                style="@style/AppButton"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:text="@string/view_statistics"
-                android:drawableStart="@android:drawable/ic_menu_info_details"
-                android:drawablePadding="12dp"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"/>
-
-        </androidx.cardview.widget.CardView>
-
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:backgroundTint="#1A1A1A"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/myAppointmentsBtn"
-                style="@style/AppButton"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:text="@string/my_appointments"
-                android:drawableStart="@android:drawable/ic_menu_my_calendar"
-                android:drawablePadding="12dp"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"/>
-
-        </androidx.cardview.widget.CardView>
-
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:backgroundTint="#1A1A1A"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/deleteAccountBtn"
-                style="@style/AppButton"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:text="@string/delete_account"
-                android:drawableStart="@android:drawable/ic_menu_delete"
-                android:drawablePadding="12dp"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"/>
-
-        </androidx.cardview.widget.CardView>
-
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:text="@string/delete_account" />
     </LinearLayout>
-
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

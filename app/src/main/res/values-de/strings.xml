@@ -240,8 +240,8 @@
     <!-- ============================================ -->
     <string name="create_post">Beitrag Erstellen</string>
     <string name="create_new_post">Neuen Beitrag Erstellen</string>
-    <string name="post">VERÖFFENTLICHEN</string>
-    <string name="post_button_label">VERÖFFENTLICHEN</string>
+    <string name="post">Veröffentlichen</string>
+    <string name="post_button_label">Veröffentlichen</string>
     <string name="caption">Beschriftung</string>
     <string name="write_a_caption">Schreiben Sie eine Beschriftung…</string>
     <string name="tap_to_select_photo">Tippen, um ein Foto auszuwählen</string>
@@ -303,9 +303,9 @@
     <string name="requested_date_and_time">Angefragtes Datum und Uhrzeit</string>
     <string name="description">Beschreibung</string>
     <string name="alternative_date_suggested">Alternativtermin Vorgeschlagen</string>
-    <string name="accept_appointment">✓ Termin Annehmen</string>
-    <string name="reject_appointment">✗ Termin Ablehnen</string>
-    <string name="suggest_alternative_date">📅 Alternativtermin Vorschlagen</string>
+    <string name="accept_appointment">Termin Annehmen</string>
+    <string name="reject_appointment">Termin Ablehnen</string>
+    <string name="suggest_alternative_date">Alternativtermin Vorschlagen</string>
     <string name="select_date">Datum Auswählen</string>
     <string name="select_time">Uhrzeit Auswählen</string>
     <string name="submit_suggestion">Vorschlag Absenden</string>
@@ -324,10 +324,10 @@
     <string name="my_appointments">Meine Termine</string>
     <string name="accept_suggested_date">Vorgeschlagenen Termin Annehmen</string>
     <string name="cancel_appointment">Termin Absagen</string>
-    <string name="status_pending_label">AUSSTEHEND</string>
-    <string name="status_accepted_label">ANGENOMMEN</string>
-    <string name="status_rejected_label">ABGELEHNT</string>
-    <string name="status_suggested_label">VORGESCHLAGEN</string>
+    <string name="status_pending_label">Ausstehend</string>
+    <string name="status_accepted_label">Angenommen</string>
+    <string name="status_rejected_label">Abgelehnt</string>
+    <string name="status_suggested_label">Vorgeschlagen</string>
     <string name="please_select_a_date">Bitte wählen Sie ein Datum aus</string>
     <string name="please_select_a_time">Bitte wählen Sie eine Uhrzeit aus</string>
     <string name="please_enter_a_description">Bitte geben Sie eine Beschreibung ein</string>
@@ -360,10 +360,8 @@
     <string name="failed_to_accept_suggested_date">Vorgeschlagener Termin konnte nicht angenommen werden</string>
     <string name="appointment_cancelled">Termin abgesagt</string>
     <string name="failed_to_cancel_appointment">Termin konnte nicht abgesagt werden</string>
-    <string name="pending">AUSSTEHEND</string>
-    <string name="date_label_emoji">📅 Datum: </string>
-    <string name="time_label_emoji">🕐 Uhrzeit: </string>
-
+    <string name="pending">Ausstehend</string>
+        
     <!-- ============================================ -->
     <!-- MY APPOINTMENTS (user side) -->
     <!-- ============================================ -->
@@ -386,8 +384,8 @@
     <string name="search_for_businesses">Suchen Sie Unternehmen nach Name, Kategorie oder Standort</string>
     <string name="no_results_found">Keine Ergebnisse gefunden</string>
     <string name="distance_km">%1$d km</string>
-    <string name="locating_with_pin">📍 Standort wird ermittelt...</string>
-    <string name="nearby_with_pin">📍 In der Nähe</string>
+    <string name="locating_with_pin">Standort wird ermittelt...</string>
+    <string name="nearby_with_pin">In der Nähe</string>
     <string name="could_not_get_location">Standort konnte nicht ermittelt werden. Stellen Sie sicher, dass GPS aktiviert ist.</string>
     <string name="no_businesses_available_yet">Noch keine Unternehmen verfügbar</string>
     <string name="no_businesses_found_within_km">Keine Unternehmen innerhalb von %1$d km gefunden</string>
@@ -497,7 +495,7 @@
     <string name="photos_selected_count">%1$d/10 Fotos ausgewählt</string>
     <string name="max_photos_reached">Sie können bis zu 10 Fotos auswählen</string>
     <string name="cancel_accepted_appointment">Bestätigten Termin absagen</string>
-    <string name="status_cancelled_label">ABGESAGT</string>
+    <string name="status_cancelled_label">Abgesagt</string>
     <string name="filter_status_cancelled">Abgesagt</string>
     <string name="appointment_cancelled_notification_title">Termin abgesagt</string>
     <string name="appointment_cancelled_notification_body">Ein Kunde hat seinen Termin bei %1$s abgesagt</string>
@@ -506,4 +504,19 @@
     <string name="retry">Erneut versuchen</string>
     <string name="device_language">Gerätesprache</string>
 
+    <string name="back">Zurück</string>
+    <string name="following">Gefolgt</string>
+    <string name="appointments">Termine</string>
+    <string name="your_businesses">Ihre Unternehmen</string>
+    <string name="no_following_yet">Folgen Sie einem Unternehmen und es erscheint hier.</string>
+    <string name="edit_name">Name ändern</string>
+    <string name="name_updated">Name geändert</string>
+    <string name="name_update_failed">Der Name konnte nicht geändert werden. Bitte versuchen Sie es erneut.</string>
+    <string name="business_account_hint">Wählen Sie dies, wenn Sie ein Unternehmen haben und Beiträge veröffentlichen und Termine empfangen möchten.</string>
+    <string name="all_categories">Alle Kategorien</string>
+    <string name="n_ratings">%1$d Bewertungen</string>
+    <string name="logout_question">Möchten Sie sich abmelden?</string>
+
+    <string name="new_post">Neuer Beitrag</string>
+    <string name="edit_short">Bearbeiten</string>
 </resources>

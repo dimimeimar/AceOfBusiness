@@ -1,91 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent"
+    android:fillViewport="true"
     tools:context=".ui.fragments.EditPostFragment">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <LinearLayout android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="24dp"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        >
+        android:paddingHorizontal="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="24dp">
 
-        <TextView
+        <TextView style="@style/AppText.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/edit_post"
-            android:textSize="24sp"
-            android:textAlignment="center"
-            android:textColor="@color/white"
-            android:textStyle="bold"
-            android:layout_marginBottom="24dp" />
+            android:layout_marginBottom="16dp"
+            android:text="@string/edit_post" />
 
-        <FrameLayout
+        <com.project.aceofbusiness.ui.views.RoundedImageView android:id="@+id/currentImageView"
             android:layout_width="match_parent"
-            android:layout_height="300dp"
-            android:background="#FFFFFF"
-            android:layout_marginBottom="16dp">
+            android:layout_height="300dp" />
 
-            <ImageView
-                android:id="@+id/currentImageView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop" />
-
-        </FrameLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/changeImageButton"
-            style="@style/AppButton"
+        <com.google.android.material.button.MaterialButton android:id="@+id/changeImageButton"
+            style="@style/AppButton.Picker"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="16dp"
             android:text="@string/change_image"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:elevation="4dp"
-            android:layout_marginBottom="16dp" />
+            app:icon="@drawable/ic_camera" />
 
-        <EditText
-            android:id="@+id/captionEditText"
+        <EditText android:id="@+id/captionEditText"
             android:layout_width="match_parent"
-            android:layout_height="120dp"
+            android:layout_height="wrap_content"
+            android:minLines="4"
+            android:gravity="top|start"
             android:background="@drawable/edittext_selector"
             android:hint="@string/write_a_caption"
-            android:gravity="top"
-            android:padding="16dp"
-            android:textSize="16sp"
-            android:maxLines="5"
-            android:layout_marginBottom="24dp" />
+            android:inputType="textCapSentences|textMultiLine" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/updatePostButton"
-            style="@style/AppButton"
+        <com.google.android.material.button.MaterialButton android:id="@+id/updatePostButton"
+            style="@style/AppButton.Primary"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="@string/update_post"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:elevation="4dp"
-            android:layout_marginBottom="8dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/update_post" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/deletePostButton"
-            style="@style/AppButton"
+        <com.google.android.material.button.MaterialButton android:id="@+id/deletePostButton"
+            style="@style/AppButton.Danger"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="@string/delete_post"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:backgroundTint="#505050"
-            android:elevation="4dp" />
-
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/delete_post" />
     </LinearLayout>
-
 </ScrollView>

@@ -19,7 +19,6 @@ import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -33,6 +32,8 @@ import com.project.aceofbusiness.models.Business;
 import com.project.aceofbusiness.utils.BusinessMapper;
 import com.project.aceofbusiness.utils.ImageUtils;
 import com.project.aceofbusiness.utils.UiUtils;
+import com.project.aceofbusiness.utils.AppCache;
+import com.project.aceofbusiness.utils.CategoryUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -42,6 +43,8 @@ import java.util.Arrays;
 import java.util.List;
 
 public class EditBusinessFragment extends BaseFragment {
+    private static final String ARG_BUSINESS_ID = "business_id";
+
     private Spinner businessSpinner;
     private MaterialButton categoryPickerButton;
     private EditText editTextBusinessName, editTextBusinessDescription,
@@ -64,8 +67,12 @@ public class EditBusinessFragment extends BaseFragment {
     public EditBusinessFragment() {
     }
 
-    public static EditBusinessFragment newInstance() {
-        return new EditBusinessFragment();
+    public static EditBusinessFragment newInstance(String businessId) {
+        EditBusinessFragment fragment = new EditBusinessFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_BUSINESS_ID, businessId);
+        fragment.setArguments(args);
+        return fragment;
     }
 
     @Override
@@ -126,7 +133,7 @@ public class EditBusinessFragment extends BaseFragment {
         CategoryPickerAdapter adapter = new CategoryPickerAdapter(filteredList, (category, index) -> {
             selectedCategory = category;
             selectedCategoryIndex = categoriesList.indexOf(category);
-            categoryPickerButton.setText(category);
+            categoryPickerButton.setText(CategoryUtils.display(category));
             dialog.dismiss();
         });
 
@@ -215,6 +222,15 @@ public class EditBusinessFragment extends BaseFragment {
                 getContext(), android.R.layout.simple_spinner_item, businessNames);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         businessSpinner.setAdapter(adapter);
+
+        String presetId = getArguments() != null ? getArguments().getString(ARG_BUSINESS_ID) : null;
+        for (int i = 0; i < userBusinesses.size(); i++) {
+            if (userBusinesses.get(i).getId().equals(presetId)) {
+                businessSpinner.setSelection(i + 1);
+                businessSpinner.setVisibility(View.GONE);
+                break;
+            }
+        }
     }
 
     private void populateBusinessData(Business business) {
@@ -232,7 +248,7 @@ public class EditBusinessFragment extends BaseFragment {
         if (business.getCategory() != null && !business.getCategory().isEmpty()) {
             selectedCategory = business.getCategory();
             selectedCategoryIndex = business.getCategoryIndex();
-            categoryPickerButton.setText(business.getCategory());
+            categoryPickerButton.setText(CategoryUtils.display(business.getCategory()));
         }
 
         if (business.getProfileImageUrl() != null && !business.getProfileImageUrl().isEmpty()) {
@@ -378,7 +394,7 @@ public class EditBusinessFragment extends BaseFragment {
                             updateBusinessButton.setEnabled(true);
                             updateBusinessButton.setText(getString(R.string.update_business));
                             Toast.makeText(getContext(), getString(R.string.business_updated_successfully), Toast.LENGTH_SHORT).show();
-                            loadUserBusinesses();
+                            closeScreen();
                         });
                     }
 
@@ -405,7 +421,7 @@ public class EditBusinessFragment extends BaseFragment {
             return;
         }
 
-        new AlertDialog.Builder(getContext())
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(getContext())
                 .setTitle(getString(R.string.delete_business))
                 .setMessage(getString(R.string.confirm_delete_business, selectedBusiness.getName()))
                 .setPositiveButton(getString(R.string.delete), (dialog, which) -> deleteBusiness())
@@ -427,10 +443,10 @@ public class EditBusinessFragment extends BaseFragment {
                             deleteBusinessButton.setEnabled(true);
                             deleteBusinessButton.setText(getString(R.string.delete_business));
                             Toast.makeText(getContext(), getString(R.string.business_deleted_successfully), Toast.LENGTH_SHORT).show();
-                            userBusinesses.remove(selectedBusiness);
-                            updateBusinessSpinner();
-                            clearFields();
-                            selectedBusiness = null;
+                            AppCache.setOwnBusinesses(new ArrayList<>());
+                            if (!getParentFragmentManager().isStateSaved()) {
+                                getParentFragmentManager().popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+                            }
                         });
                     }
 

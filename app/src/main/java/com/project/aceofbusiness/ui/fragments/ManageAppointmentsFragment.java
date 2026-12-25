@@ -91,23 +91,7 @@ public class ManageAppointmentsFragment extends BaseFragment {
                 getString(R.string.filter_status_cancelled)
         };
         ArrayAdapter<String> statusAdapter = new ArrayAdapter<String>(
-                getContext(), android.R.layout.simple_spinner_item, statusOptions) {
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                View view = super.getView(position, convertView, parent);
-                ((TextView) view.findViewById(android.R.id.text1)).setTextColor(0xFFFFFFFF);
-                view.setBackgroundColor(0xFF1A1A1A);
-                return view;
-            }
-
-            @Override
-            public View getDropDownView(int position, View convertView, ViewGroup parent) {
-                View view = super.getDropDownView(position, convertView, parent);
-                ((TextView) view.findViewById(android.R.id.text1)).setTextColor(0xFFFFFFFF);
-                view.setBackgroundColor(0xFF1A1A1A);
-                return view;
-            }
-        };
+                getContext(), android.R.layout.simple_spinner_item, statusOptions);
         statusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         statusFilterSpinner.setAdapter(statusAdapter);
 
@@ -191,23 +175,7 @@ public class ManageAppointmentsFragment extends BaseFragment {
         names.add(getString(R.string.filter_all_businesses));
         for (Business b : userBusinesses) names.add(b.getName());
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(getContext(),
-                android.R.layout.simple_spinner_item, names) {
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                View view = super.getView(position, convertView, parent);
-                ((TextView) view.findViewById(android.R.id.text1)).setTextColor(0xFFFFFFFF);
-                view.setBackgroundColor(0xFF1A1A1A);
-                return view;
-            }
-
-            @Override
-            public View getDropDownView(int position, View convertView, ViewGroup parent) {
-                View view = super.getDropDownView(position, convertView, parent);
-                ((TextView) view.findViewById(android.R.id.text1)).setTextColor(0xFFFFFFFF);
-                view.setBackgroundColor(0xFF1A1A1A);
-                return view;
-            }
-        };
+                android.R.layout.simple_spinner_item, names);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         businessFilterSpinner.setAdapter(adapter);
     }

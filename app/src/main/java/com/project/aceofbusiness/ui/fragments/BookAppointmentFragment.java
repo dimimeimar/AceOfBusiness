@@ -15,6 +15,7 @@ import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.utils.DateUtils;
+import com.project.aceofbusiness.utils.Pickers;
 
 import org.json.JSONObject;
 
@@ -29,7 +30,6 @@ public class BookAppointmentFragment extends BaseFragment {
     private TextView businessNameTV;
     private Button selectDateBtn, selectTimeBtn, submitAppointmentBtn;
     private EditText descriptionET;
-    private TextView selectedDateTV, selectedTimeTV;
 
     private String businessId;
     private String businessName;
@@ -71,8 +71,6 @@ public class BookAppointmentFragment extends BaseFragment {
         selectDateBtn = view.findViewById(R.id.selectDateBtn);
         selectTimeBtn = view.findViewById(R.id.selectTimeBtn);
         descriptionET = view.findViewById(R.id.descriptionET);
-        selectedDateTV = view.findViewById(R.id.selectedDateTV);
-        selectedTimeTV = view.findViewById(R.id.selectedTimeTV);
         submitAppointmentBtn = view.findViewById(R.id.submitAppointmentBtn);
         businessNameTV.setText(businessName);
     }
@@ -84,39 +82,17 @@ public class BookAppointmentFragment extends BaseFragment {
     }
 
     private void showDatePicker() {
-        Calendar calendar = Calendar.getInstance();
-        DatePickerDialog dialog = new DatePickerDialog(
-                getContext(),
-                R.style.CustomDatePickerTheme,
-                (view, year, month, dayOfMonth) -> {
-                    Calendar selected = Calendar.getInstance();
-                    selected.set(year, month, dayOfMonth);
-                    selectedDate = selected.getTime();
-                    selectedDateTV.setText(DateUtils.formatDay(selectedDate));
-                    selectedDateTV.setVisibility(View.VISIBLE);
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)
-        );
-        dialog.getDatePicker().setMinDate(System.currentTimeMillis());
-        dialog.show();
+        Pickers.pickDay(getParentFragmentManager(), day -> runOnUI(() -> {
+            selectedDate = day;
+            selectDateBtn.setText(DateUtils.formatDay(day));
+        }));
     }
 
     private void showTimePicker() {
-        Calendar calendar = Calendar.getInstance();
-        new TimePickerDialog(
-                getContext(),
-                R.style.CustomTimePickerTheme,
-                (view, hourOfDay, minute) -> {
-                    selectedTime = String.format(Locale.getDefault(), "%02d:%02d", hourOfDay, minute);
-                    selectedTimeTV.setText(selectedTime);
-                    selectedTimeTV.setVisibility(View.VISIBLE);
-                },
-                calendar.get(Calendar.HOUR_OF_DAY),
-                calendar.get(Calendar.MINUTE),
-                true
-        ).show();
+        Pickers.pickTime(getParentFragmentManager(), time -> runOnUI(() -> {
+            selectedTime = time;
+            selectTimeBtn.setText(time);
+        }));
     }
 
     private void submitAppointment() {

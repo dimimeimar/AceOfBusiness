@@ -240,8 +240,8 @@
     <!-- ============================================ -->
     <string name="create_post">Créer une Publication</string>
     <string name="create_new_post">Créer une Nouvelle Publication</string>
-    <string name="post">PUBLIER</string>
-    <string name="post_button_label">PUBLIER</string>
+    <string name="post">Publier</string>
+    <string name="post_button_label">Publier</string>
     <string name="caption">Légende</string>
     <string name="write_a_caption">Écrivez une légende…</string>
     <string name="tap_to_select_photo">Appuyez pour sélectionner une photo</string>
@@ -303,9 +303,9 @@
     <string name="requested_date_and_time">Date et Heure Demandées</string>
     <string name="description">Description</string>
     <string name="alternative_date_suggested">Date Alternative Proposée</string>
-    <string name="accept_appointment">✓ Accepter le Rendez-vous</string>
-    <string name="reject_appointment">✗ Refuser le Rendez-vous</string>
-    <string name="suggest_alternative_date">📅 Proposer une Date Alternative</string>
+    <string name="accept_appointment">Accepter le Rendez-vous</string>
+    <string name="reject_appointment">Refuser le Rendez-vous</string>
+    <string name="suggest_alternative_date">Proposer une Date Alternative</string>
     <string name="select_date">Sélectionner la Date</string>
     <string name="select_time">Sélectionner l\'Heure</string>
     <string name="submit_suggestion">Soumettre la Proposition</string>
@@ -324,10 +324,10 @@
     <string name="my_appointments">Mes Rendez-vous</string>
     <string name="accept_suggested_date">Accepter la Date Proposée</string>
     <string name="cancel_appointment">Annuler le Rendez-vous</string>
-    <string name="status_pending_label">EN ATTENTE</string>
-    <string name="status_accepted_label">ACCEPTÉ</string>
-    <string name="status_rejected_label">REFUSÉ</string>
-    <string name="status_suggested_label">PROPOSÉ</string>
+    <string name="status_pending_label">En attente</string>
+    <string name="status_accepted_label">Accepté</string>
+    <string name="status_rejected_label">Refusé</string>
+    <string name="status_suggested_label">Proposé</string>
     <string name="please_select_a_date">Veuillez sélectionner une date</string>
     <string name="please_select_a_time">Veuillez sélectionner une heure</string>
     <string name="please_enter_a_description">Veuillez entrer une description</string>
@@ -360,10 +360,8 @@
     <string name="failed_to_accept_suggested_date">Échec de l\'acceptation de la date proposée</string>
     <string name="appointment_cancelled">Rendez-vous annulé</string>
     <string name="failed_to_cancel_appointment">Échec de l\'annulation du rendez-vous</string>
-    <string name="pending">EN ATTENTE</string>
-    <string name="date_label_emoji">📅 Date : </string>
-    <string name="time_label_emoji">🕐 Heure : </string>
-
+    <string name="pending">En attente</string>
+        
     <!-- ============================================ -->
     <!-- MY APPOINTMENTS (user side) -->
     <!-- ============================================ -->
@@ -386,8 +384,8 @@
     <string name="search_for_businesses">Recherchez des entreprises par nom, catégorie ou emplacement</string>
     <string name="no_results_found">Aucun résultat trouvé</string>
     <string name="distance_km">%1$d km</string>
-    <string name="locating_with_pin">📍 Localisation...</string>
-    <string name="nearby_with_pin">📍 À proximité</string>
+    <string name="locating_with_pin">Localisation...</string>
+    <string name="nearby_with_pin">À proximité</string>
     <string name="could_not_get_location">Impossible d\'obtenir la localisation. Assurez-vous que le GPS est activé.</string>
     <string name="no_businesses_available_yet">Aucune entreprise disponible pour le moment</string>
     <string name="no_businesses_found_within_km">Aucune entreprise trouvée dans un rayon de %1$d km</string>
@@ -497,7 +495,7 @@
     <string name="photos_selected_count">%1$d/10 photos sélectionnées</string>
     <string name="max_photos_reached">Vous pouvez sélectionner jusqu\'à 10 photos</string>
     <string name="cancel_accepted_appointment">Annuler le rendez-vous accepté</string>
-    <string name="status_cancelled_label">ANNULÉ</string>
+    <string name="status_cancelled_label">Annulé</string>
     <string name="filter_status_cancelled">Annulés</string>
     <string name="appointment_cancelled_notification_title">Rendez-vous annulé</string>
     <string name="appointment_cancelled_notification_body">Un client a annulé son rendez-vous chez %1$s</string>
@@ -506,4 +504,19 @@
     <string name="retry">Réessayer</string>
     <string name="device_language">Langue de l\'appareil</string>
 
+    <string name="back">Retour</string>
+    <string name="following">Abonnements</string>
+    <string name="appointments">Rendez-vous</string>
+    <string name="your_businesses">Vos entreprises</string>
+    <string name="no_following_yet">Suivez une entreprise et elle apparaîtra ici.</string>
+    <string name="edit_name">Modifier le nom</string>
+    <string name="name_updated">Nom modifié</string>
+    <string name="name_update_failed">Le nom n\'a pas pu être modifié. Veuillez réessayer.</string>
+    <string name="business_account_hint">Choisissez cette option si vous avez une entreprise et souhaitez publier et recevoir des rendez-vous.</string>
+    <string name="all_categories">Toutes les catégories</string>
+    <string name="n_ratings">%1$d avis</string>
+    <string name="logout_question">Voulez-vous vous déconnecter ?</string>
+
+    <string name="new_post">Nouvelle publication</string>
+    <string name="edit_short">Modifier</string>
 </resources>

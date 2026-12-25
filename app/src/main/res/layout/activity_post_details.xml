@@ -1,188 +1,200 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0A0A">
+    android:orientation="vertical"
+    android:background="@color/bg">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="12dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <ImageView android:id="@+id/backButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_arrow_left"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back" />
+
+        <com.project.aceofbusiness.ui.views.CircularImageView android:id="@+id/businessProfileImageView"
+            android:layout_width="36dp"
+            android:layout_height="36dp" />
+
+        <LinearLayout android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="16dp"
-            android:background="#1A1A1A"
-            android:gravity="center_vertical">
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="10dp">
 
-            <com.project.aceofbusiness.ui.views.CircularImageView
-                android:id="@+id/businessProfileImageView"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginEnd="12dp"
-                android:scaleType="centerCrop" />
-
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView android:id="@+id/detailBusinessNameTextView"
+                style="@style/AppText.Section"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:maxLines="1"
+                android:ellipsize="end" />
 
-                <TextView
-                    android:id="@+id/detailBusinessNameTextView"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/business_name"
-                    android:textStyle="bold"
-                    android:textSize="16sp"
-                    android:textColor="#FFFFFF" />
-
-                <TextView
-                    android:id="@+id/detailPostDateTextView"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/_2_hours_ago"
-                    android:textSize="13sp"
-                    android:textColor="#B0B0B0" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/postImagesViewPager"
-            android:layout_width="match_parent"
-            android:layout_height="350dp"
-            android:background="#000000" />
-
-        <LinearLayout
-            android:id="@+id/imageDotsIndicator"
-            android:layout_width="match_parent"
-            android:layout_height="24dp"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:background="#000000" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="16dp"
-            android:background="#1A1A1A"
-            android:gravity="center_vertical">
-
-            <ImageView
-                android:id="@+id/detailLikeButton"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@drawable/ic_heart_outline"
-                android:clickable="true"
-                android:focusable="true"
-                android:layout_marginEnd="12dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless" />
-
-            <TextView
-                android:id="@+id/detailLikesCountTextView"
+            <TextView android:id="@+id/detailPostDateTextView"
+                style="@style/AppText.Caption"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/_0_likes"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:clickable="true"
-                android:focusable="true" />
-
+                android:layout_height="wrap_content" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/editPostButton"
-            android:layout_width="match_parent"
+        <com.google.android.material.button.MaterialButton android:id="@+id/editPostButton"
+            style="@style/AppButton.Text"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/edit_post"
-            android:textAllCaps="false"
-            android:backgroundTint="#4A90E2"
-            android:textColor="#FFFFFF"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginTop="8dp"
+            app:icon="@drawable/ic_pencil"
             android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/detailCaptionTextView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="16dp"
-            android:paddingTop="15dp"
-            android:textSize="15sp"
-            android:textColor="#E0E0E0"
-            android:background="#1A1A1A"
-            android:lineSpacingExtra="3dp" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#333333"
-            android:layout_marginTop="8dp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="16dp"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/comments"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:textSize="15sp" />
-
-            <TextView
-                android:id="@+id/addCommentBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/add_comment"
-                android:textColor="#C3BEBE"
-                android:textSize="13sp"
-                android:background="#333333"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp"
-                android:clickable="true"
-                android:focusable="true" />
-
-        </LinearLayout>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/commentsRecyclerView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="false"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="16dp" />
-
-        <TextView
-            android:id="@+id/emptyCommentsTV"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/no_comments_yet"
-            android:textColor="#666666"
-            android:textSize="14sp"
-            android:gravity="center"
-            android:padding="24dp"
-            android:visibility="gone" />
-
     </LinearLayout>
 
-</androidx.core.widget.NestedScrollView>
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <androidx.viewpager2.widget.ViewPager2 android:id="@+id/postImagesViewPager"
+                android:layout_width="match_parent"
+                android:layout_height="360dp"
+                android:background="@color/black" />
+
+            <LinearLayout android:id="@+id/imageDotsIndicator"
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:orientation="horizontal"
+                android:gravity="center" />
+
+            <LinearLayout android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="8dp"
+                android:layout_marginTop="4dp">
+
+                <ImageView android:id="@+id/detailLikeButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_heart_outline"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/likes" />
+
+                <TextView android:id="@+id/detailLikesCountTextView"
+                    style="@style/AppText.Section"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:gravity="center_vertical"
+                    android:paddingEnd="16dp"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/detailCaptionTextView"
+                style="@style/AppText.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="18dp"
+                android:paddingBottom="20dp"
+                android:textIsSelectable="true" />
+
+            <View android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/outline" />
+
+            <TextView style="@style/AppText.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="18dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="6dp"
+                android:text="@string/comments" />
+
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/commentsRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:paddingHorizontal="6dp"
+                android:paddingBottom="16dp" />
+
+            <TextView android:id="@+id/emptyCommentsTV"
+                style="@style/AppText.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingHorizontal="24dp"
+                android:paddingVertical="28dp"
+                android:text="@string/no_comments_yet"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <View android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/outline" />
+
+    <LinearLayout android:id="@+id/replyBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="4dp"
+        android:background="@color/surface"
+        android:visibility="gone">
+
+        <TextView android:id="@+id/replyingToTV"
+            style="@style/AppText.Caption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <ImageView android:id="@+id/cancelReplyButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="11dp"
+            android:src="@drawable/ic_x"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cancel"
+            app:tint="@color/text_secondary" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="bottom"
+        android:paddingStart="14dp"
+        android:paddingEnd="6dp"
+        android:paddingVertical="8dp">
+
+        <EditText android:id="@+id/commentEditText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="44dp"
+            android:maxLines="5"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:background="@drawable/field_round"
+            android:hint="@string/add_a_comment"
+            android:inputType="textCapSentences|textMultiLine"
+            android:textSize="15sp" />
+
+        <ImageView android:id="@+id/sendCommentButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_send"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/send"
+            app:tint="@color/accent" />
+    </LinearLayout>
+</LinearLayout>

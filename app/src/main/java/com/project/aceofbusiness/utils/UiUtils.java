@@ -2,12 +2,16 @@ package com.project.aceofbusiness.utils;
 
 import android.content.Context;
 import android.util.Patterns;
+import android.view.View;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.project.aceofbusiness.R;
+
+import java.util.Locale;
 
 public final class UiUtils {
 
@@ -18,6 +22,41 @@ public final class UiUtils {
 
     public static int dp(Context context, float value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    public static String initial(String name) {
+        String text = name == null ? "" : name.trim();
+        return text.isEmpty() ? "?" : text.substring(0, text.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault());
+    }
+
+    public static void bindRow(View row, int icon, String title, View.OnClickListener listener) {
+        ((ImageView) row.findViewById(R.id.rowIcon)).setImageResource(icon);
+        ((TextView) row.findViewById(R.id.rowTitle)).setText(title);
+        row.setOnClickListener(listener);
+    }
+
+    public static void setRowValue(View row, String value) {
+        TextView view = row.findViewById(R.id.rowValue);
+        view.setText(value);
+        view.setVisibility(View.VISIBLE);
+    }
+
+    public static void setRowBadge(View row, int count) {
+        TextView view = row.findViewById(R.id.rowBadge);
+        view.setText(String.valueOf(count));
+        view.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    public static int statusColor(Context context, String status) {
+        int color;
+        switch (status) {
+            case "accepted": color = R.color.success; break;
+            case "rejected": color = R.color.danger; break;
+            case "suggested": color = R.color.info; break;
+            case "cancelled": color = R.color.text_secondary; break;
+            default: color = R.color.accent;
+        }
+        return context.getColor(color);
     }
 
     public static boolean isValidEmail(String email) {

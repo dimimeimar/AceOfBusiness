@@ -1,120 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <LinearLayout android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="24dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginLeft="16dp"
-        android:layout_marginRight="16dp"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="24dp">
 
-        >
-
-        <TextView
+        <TextView style="@style/AppText.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:text="@string/book_appointment" />
+
+        <TextView android:id="@+id/businessNameTV"
+            style="@style/AppText.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:layout_marginBottom="24dp"
-            android:gravity="center"
-            android:text="@string/book_appointment"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textColor="@color/accent" />
 
-        <TextView
-            android:id="@+id/businessNameTV"
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton android:id="@+id/selectDateBtn"
+                style="@style/AppButton.Picker"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/select_date"
+                app:icon="@drawable/ic_calendar" />
+
+            <com.google.android.material.button.MaterialButton android:id="@+id/selectTimeBtn"
+                style="@style/AppButton.Picker"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:text="@string/select_time"
+                app:icon="@drawable/ic_clock" />
+        </LinearLayout>
+
+        <TextView style="@style/AppText.Label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="32dp"
-            android:gravity="center"
-            android:text="@string/business_name"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
             android:layout_marginBottom="8dp"
-            android:text="@string/select_date"
-            android:textColor="#C3BEBE"
-            android:textSize="16sp" />
+            android:text="@string/description" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/selectDateBtn"
-            style="@style/AppButton"
+        <EditText android:id="@+id/descriptionET"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/select_date"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:id="@+id/selectedDateTV"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:text="--/--/----"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:visibility="gone" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="@string/select_time"
-            android:textColor="#C3BEBE"
-            android:textSize="16sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/selectTimeBtn"
-            style="@style/AppButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/select_time"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:id="@+id/selectedTimeTV"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:text="--:--"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:visibility="gone" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="@string/description"
-            android:textColor="#C3BEBE"
-            android:textSize="16sp" />
-
-        <EditText
-            android:id="@+id/descriptionET"
-            android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:layout_marginBottom="24dp"
-            android:background="@drawable/edittext_selector"
+            android:minLines="4"
             android:gravity="top|start"
+            android:background="@drawable/edittext_selector"
             android:hint="@string/appointment_reason_hint"
-            android:padding="12dp"
-            android:textColorHint="#999999"
-            android:textColor="#FFFFFF" />
+            android:inputType="textCapSentences|textMultiLine" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/submitAppointmentBtn"
-            style="@style/AppButton"
+        <com.google.android.material.button.MaterialButton android:id="@+id/submitAppointmentBtn"
+            style="@style/AppButton.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/submit_appointment"/>
-
+            android:layout_marginTop="24dp"
+            android:text="@string/submit_appointment" />
     </LinearLayout>
-
 </ScrollView>

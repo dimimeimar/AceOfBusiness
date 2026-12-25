@@ -3,74 +3,53 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="#1A1A1A"
-    android:gravity="center">
+    android:gravity="center_horizontal"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="28dp"
+    android:paddingBottom="16dp">
 
-    <TextView
-        android:id="@+id/dialogTitle"
+    <TextView android:id="@+id/dialogTitle"
+        style="@style/AppText.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/rate_this_business"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="@color/white"
-        android:layout_marginBottom="16dp"/>
+        android:gravity="center"
+        android:text="@string/rate_this_business" />
 
-    <TextView
-        android:id="@+id/businessNameDialog"
+    <TextView android:id="@+id/businessNameDialog"
+        style="@style/AppText.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/business_name"
-        android:textSize="16sp"
-        android:textColor="#C3BEBE"
-        android:layout_marginBottom="24dp"/>
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="20dp"
+        android:gravity="center" />
 
-    <RatingBar
-        android:id="@+id/ratingBar"
+    <RatingBar android:id="@+id/ratingBar"
+        style="@style/AppRatingBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:numStars="5"
         android:stepSize="1"
         android:rating="0"
-        android:isIndicator="false"
-        style="@style/Widget.AppCompat.RatingBar"
-        android:layout_marginBottom="8dp"/>
+        android:isIndicator="false" />
 
-    <TextView
-        android:id="@+id/ratingText"
+    <TextView android:id="@+id/ratingText"
+        style="@style/AppText.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/_0_stars"
-        android:textSize="14sp"
-        android:textColor="#C3BEBE"
-        android:layout_marginBottom="24dp"/>
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="20dp"
+        android:text="@string/_0_stars" />
 
-    <LinearLayout
+    <com.google.android.material.button.MaterialButton android:id="@+id/submitButton"
+        style="@style/AppButton.Primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="end">
+        android:text="@string/submit" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/cancelButton"
-            style="@style/AppButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/cancel"
-            android:textColor="@color/white"
-            android:background="@drawable/circle_button_background"
-            android:layout_marginEnd="18dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/submitButton"
-            style="@style/AppButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/submit"
-            android:textColor="@android:color/white"
-            />
-
-    </LinearLayout>
-
+    <com.google.android.material.button.MaterialButton android:id="@+id/cancelButton"
+        style="@style/AppButton.Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/cancel" />
 </LinearLayout>

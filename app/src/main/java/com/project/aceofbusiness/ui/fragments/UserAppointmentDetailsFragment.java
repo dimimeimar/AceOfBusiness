@@ -14,6 +14,7 @@ import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.models.Appointment;
 import com.project.aceofbusiness.utils.DateUtils;
 import com.project.aceofbusiness.utils.JsonUtils;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -129,16 +130,17 @@ public class UserAppointmentDetailsFragment extends BaseFragment {
         businessNameTV.setText(appointment.getBusinessName());
 
         if (appointment.getRequestedDate() != null) {
-            requestedDateTV.setText(getString(R.string.requested_date_prefix, DateUtils.formatDay(appointment.getRequestedDate())));
+            requestedDateTV.setText(DateUtils.formatDay(appointment.getRequestedDate()));
         } else {
-            requestedDateTV.setText(getString(R.string.requested_date_prefix, getString(R.string.date_placeholder_dash)));
+            requestedDateTV.setText(getString(R.string.date_placeholder_dash));
         }
 
-        requestedTimeTV.setText(getString(R.string.requested_time_prefix, appointment.getRequestedTime()));
+        requestedTimeTV.setText(appointment.getRequestedTime());
         descriptionTV.setText(appointment.getDescription());
 
         String status = appointment.getStatus();
-        statusTV.setText(getString(R.string.status_prefix, getStatusLabel(status)));
+        statusTV.setText(getStatusLabel(status));
+        statusTV.setTextColor(UiUtils.statusColor(requireContext(), status));
 
         String reason = appointment.getRejectionReason();
         boolean showReason = "rejected".equals(status) && reason != null && !reason.isEmpty();

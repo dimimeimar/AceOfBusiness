@@ -240,8 +240,8 @@
     <!-- ============================================ -->
     <string name="create_post">Create Post</string>
     <string name="create_new_post">Create New Post</string>
-    <string name="post">POST</string>
-    <string name="post_button_label">POST</string>
+    <string name="post">Post</string>
+    <string name="post_button_label">Post</string>
     <string name="caption">Caption</string>
     <string name="write_a_caption">Write a caption…</string>
     <string name="tap_to_select_photo">Tap to select photo</string>
@@ -307,9 +307,9 @@
     <string name="requested_date_and_time">Requested Date and Time</string>
     <string name="description">Description</string>
     <string name="alternative_date_suggested">Alternative Date Suggested</string>
-    <string name="accept_appointment">✓ Accept Appointment</string>
-    <string name="reject_appointment">✗ Reject Appointment</string>
-    <string name="suggest_alternative_date">📅 Suggest Alternative Date</string>
+    <string name="accept_appointment">Accept Appointment</string>
+    <string name="reject_appointment">Reject Appointment</string>
+    <string name="suggest_alternative_date">Suggest Alternative Date</string>
     <string name="select_date">Select Date</string>
     <string name="select_time">Select Time</string>
     <string name="submit_suggestion">Submit Suggestion</string>
@@ -329,16 +329,16 @@
     <string name="accept_suggested_date">Accept Suggested Date</string>
     <string name="cancel_appointment">Cancel Appointment</string>
     <string name="cancel_accepted_appointment">Cancel Accepted Appointment</string>
-    <string name="status_pending_label">PENDING</string>
-    <string name="status_accepted_label">ACCEPTED</string>
-    <string name="status_rejected_label">REJECTED</string>
-    <string name="status_suggested_label">SUGGESTED</string>
+    <string name="status_pending_label">Pending</string>
+    <string name="status_accepted_label">Accepted</string>
+    <string name="status_rejected_label">Rejected</string>
+    <string name="status_suggested_label">Suggested</string>
     <string name="please_select_a_date">Please select a date</string>
     <string name="please_select_a_time">Please select a time</string>
     <string name="please_enter_a_description">Please enter a description</string>
     <string name="submitting">Submitting...</string>
     <string name="appointment_submitted_successfully">Appointment request submitted successfully!</string>
-    <string name="status_cancelled_label">CANCELLED</string>
+    <string name="status_cancelled_label">Cancelled</string>
     <string name="appointment_cancelled_notification_title">Appointment Cancelled</string>
     <string name="appointment_cancelled_notification_body">A customer cancelled their appointment at %1$s</string>
     <string name="filter_status_cancelled">Cancelled</string>
@@ -370,10 +370,8 @@
     <string name="failed_to_accept_suggested_date">Failed to accept suggested date</string>
     <string name="appointment_cancelled">Appointment cancelled</string>
     <string name="failed_to_cancel_appointment">Failed to cancel appointment</string>
-    <string name="pending">PENDING</string>
-    <string name="date_label_emoji">📅 Date: </string>
-    <string name="time_label_emoji">🕐 Time: </string>
-
+    <string name="pending">Pending</string>
+        
     <!-- ============================================ -->
     <!-- MY APPOINTMENTS (user side) -->
     <!-- ============================================ -->
@@ -397,8 +395,8 @@
     <string name="search_for_businesses">Search for businesses by name, category, or location</string>
     <string name="no_results_found">No results found</string>
     <string name="distance_km">%1$d km</string>
-    <string name="locating_with_pin">📍 Locating...</string>
-    <string name="nearby_with_pin">📍 Nearby</string>
+    <string name="locating_with_pin">Locating...</string>
+    <string name="nearby_with_pin">Nearby</string>
     <string name="could_not_get_location">Could not get location. Please make sure GPS is enabled.</string>
     <string name="no_businesses_available_yet">No businesses available yet</string>
     <string name="no_businesses_found_within_km">No businesses found within %1$d km</string>
@@ -509,4 +507,19 @@
     <string name="rejection_reason_prefix">Reason: %1$s</string>
     <string name="device_language">Device language</string>
 
+    <string name="back">Back</string>
+    <string name="following">Following</string>
+    <string name="appointments">Appointments</string>
+    <string name="your_businesses">Your businesses</string>
+    <string name="no_following_yet">Follow a business and it will appear here.</string>
+    <string name="edit_name">Edit name</string>
+    <string name="name_updated">Name updated</string>
+    <string name="name_update_failed">The name could not be changed. Please try again.</string>
+    <string name="business_account_hint">Choose this if you own a business and want to publish posts and receive appointments.</string>
+    <string name="all_categories">All categories</string>
+    <string name="n_ratings">%1$d ratings</string>
+    <string name="logout_question">Do you want to log out?</string>
+
+    <string name="new_post">New post</string>
+    <string name="edit_short">Edit</string>
 </resources>

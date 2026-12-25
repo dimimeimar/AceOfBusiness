@@ -1,105 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#0A0A0A">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <EditText android:id="@+id/searchEditText"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="4dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:background="@drawable/field_round"
+        android:hint="@string/search_businesses"
+        android:inputType="text"
+        android:imeOptions="actionSearch"
+        android:maxLines="1"
+        android:textSize="16sp"
+        android:drawableStart="@drawable/ic_search_muted"
+        android:drawablePadding="12dp" />
+
+    <LinearLayout android:id="@+id/nearbyContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp">
 
-        <EditText
-            android:id="@+id/searchEditText"
-            android:layout_width="match_parent"
+        <com.google.android.material.button.MaterialButton android:id="@+id/nearbyToggleBtn"
+            style="@style/AppChip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:hint="@string/search_businesses"
-            android:padding="12dp"
-            android:background="@drawable/edittext_selector"
-            android:backgroundTint="@null"
-            android:drawableStart="@android:drawable/ic_menu_search"
-            android:drawableTint="#C3BEBE"
-            android:drawablePadding="8dp"
-            android:inputType="text"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#666666"
-            android:maxLines="1"/>
+            android:text="@string/nearby_with_pin"
+            app:icon="@drawable/ic_map_pin" />
 
-        <LinearLayout
-            android:id="@+id/nearbyContainer"
-            android:layout_width="match_parent"
+        <SeekBar android:id="@+id/distanceSeekBar"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:max="9"
+            android:progress="4"
+            android:progressTint="@color/accent"
+            android:thumbTint="@color/accent"
+            android:progressBackgroundTint="@color/text_disabled"
+            android:visibility="gone" />
+
+        <TextView android:id="@+id/distanceLabel"
+            style="@style/AppText.Body"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:background="#1A1A1A"
-            android:padding="12dp"
-            android:gravity="center_vertical"
-            android:layout_marginTop="8dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/nearbyToggleBtn"
-                style="@style/AppButton"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:text="@string/nearby_with_pin"
-                android:textSize="13sp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"/>
-
-            <SeekBar
-                android:id="@+id/distanceSeekBar"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="8dp"
-                android:max="9"
-                android:progress="4"
-                android:visibility="gone"
-                android:progressTint="#C3BEBE"
-                android:thumbTint="#FFFFFF"/>
-
-            <TextView
-                android:id="@+id/distanceLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="5 km"
-                android:textColor="#C3BEBE"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:visibility="gone"
-        android:minWidth="48dp"/>
-
-        </LinearLayout>
+            android:minWidth="48dp"
+            android:gravity="end"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="100dp"
-        android:visibility="gone"/>
-
-    <TextView
-        android:id="@+id/emptyStateTextView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/search_for_businesses"
-        android:textSize="16sp"
-        android:gravity="center"
-        android:padding="12dp"
-        android:textColor="#666666"
-        android:visibility="visible"/>
-
-    <ListView
-        android:id="@+id/searchResultsListView"
-        android:layout_width="match_parent"
+    <FrameLayout android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:divider="#333333"
-        android:dividerHeight="1dp"/>
+        android:layout_weight="1">
 
+        <ListView android:id="@+id/searchResultsListView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@null"
+            android:clipToPadding="false"
+            android:paddingBottom="16dp"
+            android:scrollbars="none" />
+
+        <ProgressBar android:id="@+id/progressBar"
+            style="@style/AppProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <TextView android:id="@+id/emptyStateTextView"
+            style="@style/AppText.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="40dp"
+            android:text="@string/search_for_businesses" />
+    </FrameLayout>
 </LinearLayout>

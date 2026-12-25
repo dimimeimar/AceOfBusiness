@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="60dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="16dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+
+    <ImageView android:id="@+id/rowIcon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        app:tint="@color/accent"
+        tools:src="@drawable/ic_calendar" />
+
+    <TextView android:id="@+id/rowTitle"
+        style="@style/AppText.Body"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginHorizontal="16dp"
+        android:paddingVertical="12dp" />
+
+    <TextView android:id="@+id/rowValue"
+        style="@style/AppText.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:visibility="gone" />
+
+    <TextView android:id="@+id/rowBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="22dp"
+        android:minWidth="22dp"
+        android:paddingHorizontal="6dp"
+        android:layout_marginEnd="8dp"
+        android:gravity="center"
+        android:background="@drawable/badge_background"
+        android:textColor="@color/on_accent"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <ImageView android:id="@+id/rowChevron"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="@color/text_disabled" />
+</LinearLayout>

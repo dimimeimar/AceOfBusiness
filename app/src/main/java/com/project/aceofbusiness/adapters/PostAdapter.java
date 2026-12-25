@@ -83,9 +83,9 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
 
         if (post.getImageCount() > 1) {
             holder.multiImageBadge.setText(String.valueOf(post.getImageCount()));
-            holder.multiImageBadge.setVisibility(View.VISIBLE);
+            holder.multiImageLayout.setVisibility(View.VISIBLE);
         } else {
-            holder.multiImageBadge.setVisibility(View.GONE);
+            holder.multiImageLayout.setVisibility(View.GONE);
         }
 
         holder.itemView.setOnClickListener(v -> {
@@ -107,11 +107,13 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
         RatioImageView postImageView;
         TextView businessNameTextView;
         TextView multiImageBadge;
+        View multiImageLayout;
 
         PostViewHolder(@NonNull View itemView) {
             super(itemView);
             postImageView = itemView.findViewById(R.id.postImageView);
             businessNameTextView = itemView.findViewById(R.id.businessNameTextView);
+            multiImageLayout = itemView.findViewById(R.id.multiImageLayout);
             multiImageBadge = itemView.findViewById(R.id.multiImageBadge);
         }
     }

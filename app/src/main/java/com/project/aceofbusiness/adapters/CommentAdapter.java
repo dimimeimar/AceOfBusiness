@@ -50,6 +50,7 @@ public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentV
 
     private void bindComment(CommentViewHolder holder, Comment comment, int depth) {
         holder.userNameTV.setText(comment.getDisplayName() != null ? comment.getDisplayName() : context.getString(R.string.default_user_label));
+        holder.initialTV.setText(com.project.aceofbusiness.utils.UiUtils.initial(holder.userNameTV.getText().toString()));
         holder.contentTV.setText(comment.getContent());
         holder.timeTV.setText(com.project.aceofbusiness.utils.DateUtils.timeAgo(context, comment.getCreatedAt()));
 
@@ -72,7 +73,7 @@ public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentV
             replyView.setLayoutParams(params);
 
             CommentViewHolder replyHolder = new CommentViewHolder(replyView);
-            if (depth >= 3) replyHolder.repliesContainer.setPaddingRelative(0, 0, 0, 0);
+            if (depth >= 2) replyHolder.repliesContainer.setPaddingRelative(0, 0, 0, 0);
             bindComment(replyHolder, reply, depth + 1);
             holder.repliesContainer.addView(replyView);
         }
@@ -90,11 +91,13 @@ public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentV
     }
 
     static class CommentViewHolder extends RecyclerView.ViewHolder {
-        TextView userNameTV, contentTV, timeTV, replyBtn, deleteBtn;
+        TextView initialTV, userNameTV, contentTV, timeTV, replyBtn;
+        View deleteBtn;
         LinearLayout repliesContainer;
 
         CommentViewHolder(@NonNull View itemView) {
             super(itemView);
+            initialTV = itemView.findViewById(R.id.commentInitialTV);
             userNameTV = itemView.findViewById(R.id.commentUserNameTV);
             contentTV = itemView.findViewById(R.id.commentContentTV);
             timeTV = itemView.findViewById(R.id.commentTimeTV);

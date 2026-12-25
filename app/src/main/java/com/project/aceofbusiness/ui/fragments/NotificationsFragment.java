@@ -22,7 +22,7 @@ public class NotificationsFragment extends BaseFragment {
     private LinearLayout notificationsContainer;
     private ProgressBar progressBar;
     private TextView emptyStateTV;
-    private TextView markAllReadBtn;
+    private View markAllReadBtn;
 
     public static NotificationsFragment newInstance() {
         return new NotificationsFragment();
@@ -93,91 +93,16 @@ public class NotificationsFragment extends BaseFragment {
     }
 
     private View createNotificationItem(String id, String title, String body, boolean isRead, String createdAt) {
-        LinearLayout item = new LinearLayout(getContext());
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setPadding(dp(16), dp(12), dp(16), dp(12));
-        item.setBackgroundColor(isRead ? 0xFF0A0A0A : 0xFF1A1A1A);
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.setMargins(0, 0, 0, dp(1));
-        item.setLayoutParams(params);
-
-        LinearLayout headerRow = new LinearLayout(getContext());
-        headerRow.setOrientation(LinearLayout.HORIZONTAL);
-        headerRow.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        TextView titleTV = new TextView(getContext());
+        View item = getLayoutInflater().inflate(R.layout.item_notification, notificationsContainer, false);
+        TextView titleTV = item.findViewById(R.id.notificationTitleTV);
         titleTV.setText(title);
-        titleTV.setTextColor(isRead ? 0xFFC3BEBE : 0xFFFFFFFF);
-        titleTV.setTextSize(15);
-        titleTV.setTypeface(null, android.graphics.Typeface.BOLD);
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        titleTV.setLayoutParams(titleParams);
-        headerRow.addView(titleTV);
-
-        TextView timeTV = new TextView(getContext());
-        timeTV.setText(DateUtils.timeAgo(requireContext(), DateUtils.parseTimestamp(createdAt)));
-        timeTV.setTextColor(0xFF666666);
-        timeTV.setTextSize(11);
-        timeTV.setGravity(android.view.Gravity.END);
-        headerRow.addView(timeTV);
-
-        item.addView(headerRow);
-
-        TextView bodyTV = new TextView(getContext());
-        bodyTV.setText(body);
-        bodyTV.setTextColor(0xFFC3BEBE);
-        bodyTV.setTextSize(13);
-        LinearLayout.LayoutParams bodyParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        bodyParams.setMargins(0, dp(4), 0, 0);
-        bodyTV.setLayoutParams(bodyParams);
-        item.addView(bodyTV);
-
-        if (!isRead) {
-            LinearLayout footerRow = new LinearLayout(getContext());
-            footerRow.setOrientation(LinearLayout.HORIZONTAL);
-            footerRow.setGravity(android.view.Gravity.END);
-            LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            footerParams.setMargins(0, dp(4), 0, 0);
-            footerRow.setLayoutParams(footerParams);
-
-            TextView markReadBtn = new TextView(getContext());
-            markReadBtn.setText(getString(R.string.mark_as_read));
-            markReadBtn.setTextColor(0xFFC3BEBE);
-            markReadBtn.setTextSize(12);
-            markReadBtn.setPadding(dp(12), dp(8), 0, dp(8));
-            markReadBtn.setClickable(true);
-            markReadBtn.setFocusable(true);
-            markReadBtn.setOnClickListener(v -> markAsRead(id));
-            footerRow.addView(markReadBtn);
-
-            item.addView(footerRow);
-        }
-
-        View divider = new View(getContext());
-        divider.setBackgroundColor(0xFF333333);
-        LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 1);
-        divider.setLayoutParams(dividerParams);
-
-        LinearLayout wrapper = new LinearLayout(getContext());
-        wrapper.setOrientation(LinearLayout.VERTICAL);
-        wrapper.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-        wrapper.addView(item);
-        wrapper.addView(divider);
-
-        return wrapper;
+        titleTV.setTextColor(requireContext().getColor(isRead ? R.color.text_secondary : R.color.text_primary));
+        ((TextView) item.findViewById(R.id.notificationBodyTV)).setText(body);
+        ((TextView) item.findViewById(R.id.notificationTimeTV)).setText(
+                DateUtils.timeAgo(requireContext(), DateUtils.parseTimestamp(createdAt)));
+        item.findViewById(R.id.unreadDot).setVisibility(isRead ? View.INVISIBLE : View.VISIBLE);
+        if (!isRead) item.setOnClickListener(v -> markAsRead(id));
+        return item;
     }
 
     private void notifyActivity() {
@@ -233,10 +158,6 @@ public class NotificationsFragment extends BaseFragment {
                     }
             );
         } catch (Exception e) {}
-    }
-
-    private int dp(int value) {
-        return UiUtils.dp(requireContext(), value);
     }
 
     public interface OnNotificationsReadListener {

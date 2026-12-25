@@ -43,7 +43,6 @@ public class SelectedImagesAdapter extends RecyclerView.Adapter<SelectedImagesAd
 
         Glide.with(context)
                 .load(uri)
-                .centerCrop()
                 .into(holder.thumbnail);
 
         holder.removeBtn.setOnClickListener(v -> {

@@ -254,7 +254,7 @@ public class EditPostFragment extends BaseFragment {
     }
 
     private void confirmDeletePost() {
-        new android.app.AlertDialog.Builder(getContext())
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(getContext())
                 .setTitle(getString(R.string.delete_post))
                 .setMessage(getString(R.string.confirm_delete_post))
                 .setPositiveButton(getString(R.string.delete), (dialog, which) -> deletePost())

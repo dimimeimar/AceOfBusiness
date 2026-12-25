@@ -28,6 +28,7 @@ import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.managers.UserManager;
 import com.project.aceofbusiness.utils.ImageUtils;
 import com.project.aceofbusiness.utils.UiUtils;
+import com.project.aceofbusiness.utils.CategoryUtils;
 
 import org.json.JSONObject;
 
@@ -116,7 +117,7 @@ public class CreateBusinessFragment extends BaseFragment {
         CategoryPickerAdapter adapter = new CategoryPickerAdapter(filteredList, (category, index) -> {
             selectedCategory = category;
             selectedCategoryIndex = categoriesList.indexOf(category);
-            categoryPickerButton.setText(category);
+            categoryPickerButton.setText(CategoryUtils.display(category));
             dialog.dismiss();
         });
 
@@ -256,6 +257,7 @@ public class CreateBusinessFragment extends BaseFragment {
                         addBusinessButton.setText(getString(R.string.add_business));
                         Toast.makeText(getContext(), getString(R.string.business_added_successfully), Toast.LENGTH_SHORT).show();
                         clearFields();
+                        closeScreen();
                     });
                 }
 

@@ -169,7 +169,7 @@ public class SearchFragment extends BaseFragment {
         nearbyToggleBtn.setEnabled(true);
         nearbyToggleBtn.setText(getString(R.string.nearby_with_pin));
         nearbyToggleBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                nearbyEnabled ? 0xFF555555 : 0xFF333333));
+                requireContext().getColor(nearbyEnabled ? R.color.accent_dim : R.color.surface)));
         distanceSeekBar.setVisibility(nearbyEnabled ? View.VISIBLE : View.GONE);
         distanceLabel.setVisibility(nearbyEnabled ? View.VISIBLE : View.GONE);
     }

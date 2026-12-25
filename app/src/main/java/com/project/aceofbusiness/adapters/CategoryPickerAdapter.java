@@ -33,7 +33,7 @@ public class CategoryPickerAdapter extends RecyclerView.Adapter<CategoryPickerAd
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         String category = categories.get(position);
-        holder.textView.setText(category);
+        holder.textView.setText(com.project.aceofbusiness.utils.CategoryUtils.display(category));
         holder.textView.setTextColor(0xFFFFFFFF);
         int horizontal = com.project.aceofbusiness.utils.UiUtils.dp(holder.textView.getContext(), 8);
         int vertical = com.project.aceofbusiness.utils.UiUtils.dp(holder.textView.getContext(), 12);

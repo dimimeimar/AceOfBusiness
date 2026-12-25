@@ -85,6 +85,7 @@ public class BusinessesFragment extends BaseFragment {
 
     private void initializeViews(View view) {
         businessListView = view.findViewById(R.id.businessListView);
+        ((TextView) view.findViewById(R.id.categoryTitleTV)).setText(CategoryUtils.display(selectedCategory));
         progressBar = view.findViewById(R.id.progressBar);
         emptyStateTxtView = view.findViewById(R.id.emptyStateTextView);
     }

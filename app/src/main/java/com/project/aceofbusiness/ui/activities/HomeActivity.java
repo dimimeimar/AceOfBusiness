@@ -45,8 +45,7 @@ public class HomeActivity extends BaseActivity  implements
         BusinessesFragment.OnBussinessSelectedListener,
         NotificationsFragment.OnNotificationsReadListener {
 
-    private Toolbar toolbar;
-    private ImageView settingsIcon;
+    private View backButton;
     private UserManager userManager;
 
     private static final String TAG_CATEGORIES = "categories_fragment";
@@ -73,8 +72,7 @@ public class HomeActivity extends BaseActivity  implements
         applyWindowInsets(findViewById(R.id.home));
 
         initializeView();
-        setupToolbar();
-        setupClickListeners();
+        setupBackButton();
         setupConnectivityMonitoring();
 
         userManager = UserManager.getInstance();
@@ -124,8 +122,7 @@ public class HomeActivity extends BaseActivity  implements
     private void initializeView() {
         TextView logoText = findViewById(R.id.logoText);
         logoText.setOnClickListener(v -> navigateToHome());
-        toolbar = findViewById(R.id.toolbar);
-        settingsIcon = findViewById(R.id.settingsIcon);
+        backButton = findViewById(R.id.backButton);
         bottomNavigation = findViewById(R.id.bottom_navigation);
         notificationIcon = findViewById(R.id.notificationIcon);
         notificationBadge = findViewById(R.id.notificationBadge);
@@ -198,14 +195,15 @@ public class HomeActivity extends BaseActivity  implements
         noConnectionOverlay.setVisibility(View.GONE);
     }
 
-    private void setupToolbar() {
-        setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null)
-            getSupportActionBar().setDisplayShowTitleEnabled(false);
+    private void setupBackButton() {
+        backButton.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        getSupportFragmentManager().addOnBackStackChangedListener(this::updateBackButton);
+        updateBackButton();
     }
 
-    private void setupClickListeners() {
-        settingsIcon.setOnClickListener(v -> showSettingsMenu());
+    private void updateBackButton() {
+        boolean visible = getSupportFragmentManager().getBackStackEntryCount() > 0;
+        backButton.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
     private void loadCurrentUser() {
@@ -234,70 +232,11 @@ public class HomeActivity extends BaseActivity  implements
         }
     }
 
-    private void showSettingsMenu() {
-        PopupMenu popupMenu = new PopupMenu(this,settingsIcon);
-        popupMenu.getMenuInflater().inflate(R.menu.popup_settings_menu, popupMenu.getMenu());
-
-        popupMenu.setOnMenuItemClickListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.menu_language) {
-                showLanguageOptions();
-                return true;
-            } else if (itemId == R.id.menu_about_us) {
-                openAboutUs();
-                return true;
-            } else if (itemId == R.id.menu_help) {
-                openHelpCenter();
-                return true;
-            } else if (itemId == R.id.menu_logout) {
-                logout();
-                return true;
-            }
-
-            return  false;
-        });
-
-        popupMenu.show();
+    public void openCategories() {
+        bottomNavigation.setSelectedItemId(R.id.nav_categories);
     }
 
-    private void showLanguageOptions() {
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
-        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_language_selector, null);
-        builder.setView(dialogView);
-
-        android.app.AlertDialog dialog = builder.create();
-
-        setupLanguageRow(dialog, dialogView, R.id.deviceLanguageLayout, R.id.deviceLanguageCheckmark, LanguageManager.DEVICE_LANGUAGE);
-        setupLanguageRow(dialog, dialogView, R.id.englishLayout, R.id.englishCheckmark, "en");
-        setupLanguageRow(dialog, dialogView, R.id.greekLayout, R.id.greekCheckmark, "el");
-        setupLanguageRow(dialog, dialogView, R.id.frenchLayout, R.id.frenchCheckmark, "fr");
-        setupLanguageRow(dialog, dialogView, R.id.spanishLayout, R.id.spanishCheckmark, "es");
-        setupLanguageRow(dialog, dialogView, R.id.italianLayout, R.id.italianCheckmark, "it");
-        setupLanguageRow(dialog, dialogView, R.id.germanLayout, R.id.germanCheckmark, "de");
-
-        dialog.show();
-    }
-
-    private void setupLanguageRow(android.app.AlertDialog dialog, View dialogView, int rowId, int checkmarkId, String language) {
-        boolean selected = language.equals(LanguageManager.getSelectedLanguage());
-        dialogView.findViewById(checkmarkId).setVisibility(selected ? View.VISIBLE : View.GONE);
-        dialogView.findViewById(rowId).setOnClickListener(v -> {
-            dialog.dismiss();
-            if (!selected) LanguageManager.setLanguage(language);
-        });
-    }
-
-    private void openAboutUs() {
-        AboutUsFragment fragment = AboutUsFragment.newInstance();
-        replaceFragment(fragment, "about_us_fragment");
-    }
-
-    private void openHelpCenter() {
-        HelpCenterFragment fragment = HelpCenterFragment.newInstance();
-        replaceFragment(fragment, "help_center_fragment");
-    }
-
-    private void logout() {
+    public void logout() {
         String playerId = OneSignal.getUser().getPushSubscription().getId();
         String currentUserId = SupabaseManager.getInstance().getCurrentUserId();
         if (playerId != null && !playerId.isEmpty() && currentUserId != null) {

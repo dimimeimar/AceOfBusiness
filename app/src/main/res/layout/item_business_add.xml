@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="132dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout android:id="@+id/addBusinessTile"
+        android:layout_width="132dp"
+        android:layout_height="132dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="12dp"
+        android:background="@drawable/surface_dashed"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/ic_plus"
+            app:tint="@color/accent" />
+
+        <TextView style="@style/AppText.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/create_new_business"
+            android:textColor="@color/text_primary" />
+    </LinearLayout>
+</LinearLayout>

@@ -50,6 +50,11 @@ public final class CategoryUtils {
         return index >= 0 && index < names.length ? names[index] : fallback;
     }
 
+    public static String display(String category) {
+        if (category == null || category.isEmpty()) return "";
+        return category.substring(0, 1).toUpperCase(Locale.getDefault()) + category.substring(1);
+    }
+
     public static String filterFor(Context context, int index) {
         List<String> values = new ArrayList<>();
         for (String[] names : translations(context)) {

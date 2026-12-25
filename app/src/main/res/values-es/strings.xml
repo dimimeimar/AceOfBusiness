@@ -240,8 +240,8 @@
     <!-- ============================================ -->
     <string name="create_post">Crear Publicación</string>
     <string name="create_new_post">Crear Nueva Publicación</string>
-    <string name="post">PUBLICAR</string>
-    <string name="post_button_label">PUBLICAR</string>
+    <string name="post">Publicar</string>
+    <string name="post_button_label">Publicar</string>
     <string name="caption">Descripción</string>
     <string name="write_a_caption">Escribe una descripción…</string>
     <string name="tap_to_select_photo">Toca para seleccionar una foto</string>
@@ -303,9 +303,9 @@
     <string name="requested_date_and_time">Fecha y Hora Solicitadas</string>
     <string name="description">Descripción</string>
     <string name="alternative_date_suggested">Fecha Alternativa Propuesta</string>
-    <string name="accept_appointment">✓ Aceptar Cita</string>
-    <string name="reject_appointment">✗ Rechazar Cita</string>
-    <string name="suggest_alternative_date">📅 Proponer Fecha Alternativa</string>
+    <string name="accept_appointment">Aceptar Cita</string>
+    <string name="reject_appointment">Rechazar Cita</string>
+    <string name="suggest_alternative_date">Proponer Fecha Alternativa</string>
     <string name="select_date">Seleccionar Fecha</string>
     <string name="select_time">Seleccionar Hora</string>
     <string name="submit_suggestion">Enviar Propuesta</string>
@@ -324,10 +324,10 @@
     <string name="my_appointments">Mis Citas</string>
     <string name="accept_suggested_date">Aceptar Fecha Propuesta</string>
     <string name="cancel_appointment">Cancelar Cita</string>
-    <string name="status_pending_label">PENDIENTE</string>
-    <string name="status_accepted_label">ACEPTADA</string>
-    <string name="status_rejected_label">RECHAZADA</string>
-    <string name="status_suggested_label">PROPUESTA</string>
+    <string name="status_pending_label">Pendiente</string>
+    <string name="status_accepted_label">Aceptada</string>
+    <string name="status_rejected_label">Rechazada</string>
+    <string name="status_suggested_label">Propuesta</string>
     <string name="please_select_a_date">Por favor, selecciona una fecha</string>
     <string name="please_select_a_time">Por favor, selecciona una hora</string>
     <string name="please_enter_a_description">Por favor, introduce una descripción</string>
@@ -360,10 +360,8 @@
     <string name="failed_to_accept_suggested_date">Error al aceptar la fecha propuesta</string>
     <string name="appointment_cancelled">Cita cancelada</string>
     <string name="failed_to_cancel_appointment">Error al cancelar la cita</string>
-    <string name="pending">PENDIENTE</string>
-    <string name="date_label_emoji">📅 Fecha: </string>
-    <string name="time_label_emoji">🕐 Hora: </string>
-
+    <string name="pending">Pendiente</string>
+        
     <!-- ============================================ -->
     <!-- MY APPOINTMENTS (user side) -->
     <!-- ============================================ -->
@@ -386,8 +384,8 @@
     <string name="search_for_businesses">Busca empresas por nombre, categoría o ubicación</string>
     <string name="no_results_found">No se encontraron resultados</string>
     <string name="distance_km">%1$d km</string>
-    <string name="locating_with_pin">📍 Localizando...</string>
-    <string name="nearby_with_pin">📍 Cerca</string>
+    <string name="locating_with_pin">Localizando...</string>
+    <string name="nearby_with_pin">Cerca</string>
     <string name="could_not_get_location">No se pudo obtener la ubicación. Asegúrate de que el GPS esté activado.</string>
     <string name="no_businesses_available_yet">Todavía no hay empresas disponibles</string>
     <string name="no_businesses_found_within_km">No se encontraron empresas en un radio de %1$d km</string>
@@ -498,7 +496,7 @@
     <string name="photos_selected_count">%1$d/10 fotos seleccionadas</string>
     <string name="max_photos_reached">Puedes seleccionar hasta 10 fotos</string>
     <string name="cancel_accepted_appointment">Cancelar cita aceptada</string>
-    <string name="status_cancelled_label">CANCELADA</string>
+    <string name="status_cancelled_label">Cancelada</string>
     <string name="filter_status_cancelled">Canceladas</string>
     <string name="appointment_cancelled_notification_title">Cita cancelada</string>
     <string name="appointment_cancelled_notification_body">Un cliente ha cancelado su cita en %1$s</string>
@@ -507,4 +505,19 @@
     <string name="retry">Reintentar</string>
     <string name="device_language">Idioma del dispositivo</string>
 
+    <string name="back">Atrás</string>
+    <string name="following">Siguiendo</string>
+    <string name="appointments">Citas</string>
+    <string name="your_businesses">Tus negocios</string>
+    <string name="no_following_yet">Sigue un negocio y aparecerá aquí.</string>
+    <string name="edit_name">Editar nombre</string>
+    <string name="name_updated">Nombre actualizado</string>
+    <string name="name_update_failed">No se pudo cambiar el nombre. Inténtalo de nuevo.</string>
+    <string name="business_account_hint">Elígelo si tienes un negocio y quieres publicar y recibir citas.</string>
+    <string name="all_categories">Todas las categorías</string>
+    <string name="n_ratings">%1$d valoraciones</string>
+    <string name="logout_question">¿Quieres cerrar sesión?</string>
+
+    <string name="new_post">Nueva publicación</string>
+    <string name="edit_short">Editar</string>
 </resources>

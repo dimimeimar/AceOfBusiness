@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CreatePostFragment extends BaseFragment {
+    private static final String ARG_BUSINESS_ID = "business_id";
     private static final int MAX_IMAGES = 10;
 
     private Spinner businessSpinner;
@@ -58,8 +59,12 @@ public class CreatePostFragment extends BaseFragment {
     public CreatePostFragment() {
     }
 
-    public static CreatePostFragment newInstance() {
-        return new CreatePostFragment();
+    public static CreatePostFragment newInstance(String businessId) {
+        CreatePostFragment fragment = new CreatePostFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_BUSINESS_ID, businessId);
+        fragment.setArguments(args);
+        return fragment;
     }
 
     @Override
@@ -166,6 +171,15 @@ public class CreatePostFragment extends BaseFragment {
                 getContext(), android.R.layout.simple_spinner_item, businessNames);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         businessSpinner.setAdapter(adapter);
+
+        String presetId = getArguments() != null ? getArguments().getString(ARG_BUSINESS_ID) : null;
+        for (int i = 0; i < userBusinesses.size(); i++) {
+            if (userBusinesses.size() == 1 || userBusinesses.get(i).getId().equals(presetId)) {
+                businessSpinner.setSelection(i + 1);
+                break;
+            }
+        }
+        businessSpinner.setVisibility(userBusinesses.size() > 1 ? View.VISIBLE : View.GONE);
 
         if (userBusinesses.isEmpty()) {
             Toast.makeText(getContext(), getString(R.string.need_to_create_business_first), Toast.LENGTH_LONG).show();

@@ -24,6 +24,7 @@ import com.project.aceofbusiness.utils.DateUtils;
 import com.project.aceofbusiness.utils.JsonUtils;
 import com.project.aceofbusiness.utils.UiUtils;
 import com.project.aceofbusiness.utils.Screens;
+import com.project.aceofbusiness.utils.CategoryUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -34,6 +35,7 @@ import java.util.Locale;
 
 public class BusinessDisplayFragment extends BaseFragment {
     private static final String ARG_BUSINESS_ID = "business_id";
+    private static final String ARG_OWNER_ID = "owner_id";
     private static final String ARG_BUSINESS_NAME = "business_name";
     private static final String ARG_BUSINESS_DESCRIPTION = "business_description";
     private static final String ARG_BUSINESS_ADDRESS = "business_address";
@@ -49,15 +51,13 @@ public class BusinessDisplayFragment extends BaseFragment {
     private Business business;
     private ImageView businessProfileImage;
     private TextView businessNameTV, businessCategoryTV;
-    private TextView followersCount, starsCount;
-    private Button tabPosts, tabVideos, followButton;
+    private TextView followersCount, starsCount, postsCount, businessDescriptionTV;
+    private Button followButton;
+    private View phoneRow, emailRow, addressRow;
     private Button rateButton;
     private Button bookAppointmentButton;
-    private RatingBar businessRatingBar;
     private TextView ratingCountText;
     private LinearLayout postsContainer;
-    private LinearLayout videosContent;
-    private LinearLayout informationContainer;
 
     private List<Post> businessPosts;
     private boolean isFollowing = false;
@@ -71,6 +71,7 @@ public class BusinessDisplayFragment extends BaseFragment {
         BusinessDisplayFragment fragment = new BusinessDisplayFragment();
         Bundle args = new Bundle();
         args.putString(ARG_BUSINESS_ID, business.getId());
+        args.putString(ARG_OWNER_ID, business.getOwnerId());
         args.putString(ARG_BUSINESS_NAME, business.getName());
         args.putString(ARG_BUSINESS_DESCRIPTION, business.getDescription());
         args.putString(ARG_BUSINESS_ADDRESS, business.getAddress());
@@ -94,13 +95,14 @@ public class BusinessDisplayFragment extends BaseFragment {
         if (getArguments() != null) {
             business = new Business();
             business.setId(getArguments().getString(ARG_BUSINESS_ID));
+            business.setOwnerId(getArguments().getString(ARG_OWNER_ID));
             business.setName(getArguments().getString(ARG_BUSINESS_NAME));
             business.setDescription(getArguments().getString(ARG_BUSINESS_DESCRIPTION));
             business.setAddress(getArguments().getString(ARG_BUSINESS_ADDRESS));
             business.setPhone(getArguments().getString(ARG_BUSINESS_PHONE));
             business.setEmail(getArguments().getString(ARG_BUSINESS_EMAIL));
             business.setCategoryIndex(getArguments().getInt(ARG_BUSINESS_CATEGORY_INDEX, -1));
-            business.setCategory(com.project.aceofbusiness.utils.CategoryUtils.label(requireContext(),
+            business.setCategory(CategoryUtils.label(requireContext(),
                     business.getCategoryIndex(), getArguments().getString(ARG_BUSINESS_CATEGORY)));
             business.setFollowers(getArguments().getInt(ARG_BUSINESS_FOLLOWERS, 0));
             business.setRating(getArguments().getInt(ARG_BUSINESS_RATING, 0));
@@ -116,13 +118,16 @@ public class BusinessDisplayFragment extends BaseFragment {
         initializeViews(view);
         populateBusinessInfo();
         setupClickListeners();
-        setupTabNavigation();
         if (followStateLoaded) updateFollowButton();
-        if (!businessPosts.isEmpty()) populatePostsGrid();
+        if (!businessPosts.isEmpty()) {
+            postsCount.setText(String.valueOf(businessPosts.size()));
+            populatePostsGrid();
+        }
         checkIfFollowing();
         refreshBusinessRating(false);
         setupFollowButton();
         loadBusinessPosts();
+        refreshBusiness();
         return view;
     }
 
@@ -133,36 +138,86 @@ public class BusinessDisplayFragment extends BaseFragment {
         followersCount = view.findViewById(R.id.followersCount);
         starsCount = view.findViewById(R.id.starsCount);
         followButton = view.findViewById(R.id.followButton);
-        informationContainer = view.findViewById(R.id.informationContainer);
-        businessRatingBar = view.findViewById(R.id.businessRatingBar);
         ratingCountText = view.findViewById(R.id.ratingCountText);
         rateButton = view.findViewById(R.id.rateButton);
         bookAppointmentButton = view.findViewById(R.id.bookAppointmentButton);
-        tabPosts = view.findViewById(R.id.tabPosts);
-        tabVideos = view.findViewById(R.id.tabVideos);
         postsContainer = view.findViewById(R.id.postsContainer);
-        videosContent = view.findViewById(R.id.videosContent);
+        postsCount = view.findViewById(R.id.postsCount);
+        businessDescriptionTV = view.findViewById(R.id.businessDescriptionTV);
+        phoneRow = view.findViewById(R.id.phoneRow);
+        emailRow = view.findViewById(R.id.emailRow);
+        addressRow = view.findViewById(R.id.addressRow);
+        setupOwnerActions(view);
+    }
+
+    private void setupOwnerActions(View view) {
+        String currentUserId = UserManager.getInstance().getCurrentUserId();
+        boolean owner = currentUserId != null && business != null && currentUserId.equals(business.getOwnerId());
+        view.findViewById(R.id.ownerActions).setVisibility(owner ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.visitorActions).setVisibility(owner ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.followersStat).setOnClickListener(v -> showFollowersList());
+        view.findViewById(R.id.ratingStat).setOnClickListener(v -> showRatingsDialog());
+        if (!owner) return;
+        view.findViewById(R.id.ownerPostButton).setOnClickListener(v -> Screens.open(getParentFragmentManager(),
+                CreatePostFragment.newInstance(business.getId()), "create_post_fragment"));
+        view.findViewById(R.id.ownerEditButton).setOnClickListener(v -> Screens.open(getParentFragmentManager(),
+                EditBusinessFragment.newInstance(business.getId()), "edit_business_fragment"));
+    }
+
+    private void refreshBusiness() {
+        if (business == null || business.getId() == null) return;
+        SupabaseManager.getInstance().select("businesses", "id=eq." + business.getId(), new SupabaseManager.SelectCallback() {
+            @Override
+            public void onSuccess(JSONArray results) {
+                runOnUI(() -> {
+                    JSONObject row = results.optJSONObject(0);
+                    if (row == null) return;
+                    Business updated = com.project.aceofbusiness.utils.BusinessMapper.fromJson(requireContext(), row);
+                    updated.setFollowers(business.getFollowers());
+                    updated.setRating(business.getRating());
+                    updated.setRatingCount(business.getRatingCount());
+                    boolean ownerChanged = !java.util.Objects.equals(updated.getOwnerId(), business.getOwnerId());
+                    business = updated;
+                    populateBusinessInfo();
+                    if (ownerChanged) setupOwnerActions(requireView());
+                });
+            }
+
+            @Override
+            public void onError(String error) {}
+        });
+    }
+
+    private void bindContactRow(View row, int icon, String value, Runnable action) {
+        boolean hasValue = value != null && !value.isEmpty();
+        row.setVisibility(hasValue ? View.VISIBLE : View.GONE);
+        if (hasValue) UiUtils.bindRow(row, icon, value, v -> action.run());
     }
 
     private void populateBusinessInfo() {
         if (business == null) return;
 
         if (businessNameTV != null) businessNameTV.setText(business.getName() != null ? business.getName() : getString(R.string.unknown_business));
-        if (businessCategoryTV != null) businessCategoryTV.setText(business.getCategory() != null ? business.getCategory() : "");
+        if (businessCategoryTV != null) businessCategoryTV.setText(CategoryUtils.display(business.getCategory()));
         if (followersCount != null) followersCount.setText(String.valueOf(business.getFollowers()));
 
         updateRatingDisplay();
 
         UiUtils.loadImage(businessProfileImage, business.getProfileImageUrl());
+
+        String description = business.getDescription();
+        businessDescriptionTV.setText(description);
+        businessDescriptionTV.setVisibility(description == null || description.isEmpty() ? View.GONE : View.VISIBLE);
+        bindContactRow(phoneRow, R.drawable.ic_phone, business.getPhone(), this::makePhoneCall);
+        bindContactRow(emailRow, R.drawable.ic_mail, business.getEmail(), this::sendEmail);
+        bindContactRow(addressRow, R.drawable.ic_map_pin, business.getAddress(), this::openDirections);
     }
 
     private void setupClickListeners() {
-        if (informationContainer != null) informationContainer.setOnClickListener(v -> showBusinessInformation());
-        if (followersCount != null) followersCount.setOnClickListener(v -> showFollowersList());
         if (rateButton != null) rateButton.setOnClickListener(v -> showRatingDialog());
         if (bookAppointmentButton != null) bookAppointmentButton.setOnClickListener(v -> bookAppointment());
-        if (starsCount != null) starsCount.setOnClickListener(v -> showRatingsDialog());
-        if (ratingCountText != null) ratingCountText.setOnClickListener(v -> showRatingsDialog());
+        businessDescriptionTV.setOnClickListener(v -> businessDescriptionTV.setMaxLines(
+                businessDescriptionTV.getMaxLines() == 3 ? Integer.MAX_VALUE : 3));
         if (businessProfileImage != null) {
             businessProfileImage.setOnClickListener(v -> {
                 if (business != null && business.getProfileImageUrl() != null && !business.getProfileImageUrl().isEmpty()) {
@@ -194,12 +249,6 @@ public class BusinessDisplayFragment extends BaseFragment {
         Screens.open(requireActivity().getSupportFragmentManager(), fragment, "book_appointment_fragment");
     }
 
-    private void setupTabNavigation() {
-        tabPosts.setOnClickListener(v -> showTab("posts"));
-        tabVideos.setOnClickListener(v -> showTab("videos"));
-        showTab("posts");
-    }
-
     private void loadBusinessPosts() {
         if (business == null || business.getId() == null) return;
 
@@ -213,6 +262,7 @@ public class BusinessDisplayFragment extends BaseFragment {
                             String shown = businessPosts.isEmpty() ? null : gridSignature();
                             businessPosts.clear();
 
+                            postsCount.setText(String.valueOf(results.length()));
                             if (results.length() == 0) {
                                 postsContainer.removeAllViews();
                                 TextView emptyView = new TextView(getContext());
@@ -314,16 +364,9 @@ public class BusinessDisplayFragment extends BaseFragment {
     private View createGridItem(Post post) {
         View gridItem = LayoutInflater.from(getContext()).inflate(R.layout.post_grid_item, postsContainer, false);
         ImageView gridImageView = gridItem.findViewById(R.id.gridPostImageView);
-        TextView gridCaption = gridItem.findViewById(R.id.gridPostCaption);
-
         UiUtils.loadImage(gridImageView, post.getThumbnailUrl());
-
-        if (post.getCaption() != null && !post.getCaption().isEmpty()) {
-            gridCaption.setText(post.getCaption());
-            gridCaption.setVisibility(View.VISIBLE);
-        } else {
-            gridCaption.setVisibility(View.GONE);
-        }
+        gridItem.findViewById(R.id.gridMultiIcon).setVisibility(post.getImageCount() > 1 ? View.VISIBLE : View.GONE);
+        gridItem.setContentDescription(post.getCaption());
 
         gridItem.setOnClickListener(v -> openPostDetails(post));
         return gridItem;
@@ -349,34 +392,6 @@ public class BusinessDisplayFragment extends BaseFragment {
         return UiUtils.dp(requireContext(), value);
     }
 
-    private void showTab(String tabName) {
-        resetTabColors();
-        hideAllContent();
-        switch (tabName) {
-            case "posts":
-                tabPosts.setTextColor(0xFFFFFFFF);
-                tabPosts.setTypeface(null, android.graphics.Typeface.BOLD);
-                postsContainer.setVisibility(View.VISIBLE);
-                break;
-            case "videos":
-                tabVideos.setTextColor(0xFFFFFFFF);
-                tabVideos.setTypeface(null, android.graphics.Typeface.BOLD);
-                videosContent.setVisibility(View.VISIBLE);
-                break;
-        }
-    }
-
-    private void resetTabColors() {
-        int grayColor = 0xFF808080;
-        tabPosts.setTextColor(grayColor);
-        tabVideos.setTextColor(grayColor);
-    }
-
-    private void hideAllContent() {
-        postsContainer.setVisibility(View.GONE);
-        videosContent.setVisibility(View.GONE);
-    }
-
     private void setupFollowButton() {
         followButton.setOnClickListener(v -> {
             if (isFollowing) unfollowBusiness();
@@ -387,7 +402,8 @@ public class BusinessDisplayFragment extends BaseFragment {
     private void updateFollowButton() {
         followButton.setText(getString(isFollowing ? R.string.unfollow : R.string.follow));
         followButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                isFollowing ? 0xFF8A8A8A : 0xFFD6D3C4));
+                requireContext().getColor(isFollowing ? R.color.surface_high : R.color.accent)));
+        followButton.setTextColor(requireContext().getColor(isFollowing ? R.color.text_primary : R.color.on_accent));
     }
 
     private void checkIfFollowing() {
@@ -533,33 +549,6 @@ public class BusinessDisplayFragment extends BaseFragment {
         startActivity(intent);
     }
 
-    private void showBusinessInformation() {
-        if (business == null) return;
-
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(getContext());
-        View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_business_information, null);
-        builder.setView(dialogView);
-        android.app.AlertDialog dialog = builder.create();
-
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(
-                    new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-        }
-
-        ((TextView) dialogView.findViewById(R.id.dialogBusinessName)).setText(business.getName());
-        ((TextView) dialogView.findViewById(R.id.dialogBusinessDescription)).setText(business.getDescription());
-        ((TextView) dialogView.findViewById(R.id.dialogBusinessAddress)).setText(business.getAddress());
-        ((TextView) dialogView.findViewById(R.id.dialogBusinessPhone)).setText(business.getPhone());
-        ((TextView) dialogView.findViewById(R.id.dialogBusinessEmail)).setText(business.getEmail());
-
-        dialogView.findViewById(R.id.callButton).setOnClickListener(v -> { makePhoneCall(); dialog.dismiss(); });
-        dialogView.findViewById(R.id.emailButton).setOnClickListener(v -> { sendEmail(); dialog.dismiss(); });
-        dialogView.findViewById(R.id.directionsButton).setOnClickListener(v -> { openDirections(); dialog.dismiss(); });
-        dialogView.findViewById(R.id.closeButton).setOnClickListener(v -> dialog.dismiss());
-
-        dialog.show();
-    }
-
     private void makePhoneCall() {
         if (business == null || business.getPhone() == null) return;
         openExternal(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(business.getPhone()))));
@@ -595,10 +584,10 @@ public class BusinessDisplayFragment extends BaseFragment {
     private void showRatingDialog() {
         if (business == null) return;
 
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(getContext());
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = new com.google.android.material.dialog.MaterialAlertDialogBuilder(getContext());
         View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_rate_business, null);
         builder.setView(dialogView);
-        android.app.AlertDialog dialog = builder.create();
+        androidx.appcompat.app.AlertDialog dialog = builder.create();
 
         TextView businessNameDialog = dialogView.findViewById(R.id.businessNameDialog);
         RatingBar ratingBar = dialogView.findViewById(R.id.ratingBar);
@@ -762,11 +751,10 @@ public class BusinessDisplayFragment extends BaseFragment {
     }
 
     private void updateRatingDisplay() {
-        if (business == null || starsCount == null || businessRatingBar == null || ratingCountText == null) return;
+        if (business == null || starsCount == null || ratingCountText == null) return;
         float avg = business.getRatingCount() > 0 ? (float) business.getRating() / business.getRatingCount() : 0f;
         starsCount.setText(String.format(Locale.getDefault(), "%.1f", avg));
-        businessRatingBar.setRating(avg);
-        ratingCountText.setText(" (" + business.getRatingCount() + ")");
+        ratingCountText.setText(getString(R.string.n_ratings, business.getRatingCount()));
     }
 
     private void showRatingsDialog() {
@@ -803,7 +791,7 @@ public class BusinessDisplayFragment extends BaseFragment {
                 .append(String.format(Locale.getDefault(), "%.1f", average)).append(" ★\n")
                 .append(getString(R.string.total_ratings)).append(": ").append(business.getRatingCount());
 
-        new android.app.AlertDialog.Builder(getContext())
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(getContext())
                 .setTitle(business.getName())
                 .setMessage(text.toString())
                 .setPositiveButton(getString(R.string.ok), null)

@@ -38,7 +38,9 @@ public class PostDetailsActivity extends BaseActivity  {
     private final List<com.project.aceofbusiness.models.PostImage> postImages = new ArrayList<>();
     private TextView detailBusinessNameTextView, detailPostDateTextView;
     private TextView detailLikesCountTextView, detailCaptionTextView, emptyCommentsTV;
-    private TextView addCommentBtn;
+    private EditText commentEditText;
+    private View sendCommentButton, replyBar;
+    private TextView replyingToTV;
     private Button editPostButton;
     private RecyclerView commentsRecyclerView;
     private CircularImageView businessProfileImageView;
@@ -80,7 +82,12 @@ public class PostDetailsActivity extends BaseActivity  {
         businessProfileImageView = findViewById(R.id.businessProfileImageView);
         commentsRecyclerView = findViewById(R.id.commentsRecyclerView);
         emptyCommentsTV = findViewById(R.id.emptyCommentsTV);
-        addCommentBtn = findViewById(R.id.addCommentBtn);
+        commentEditText = findViewById(R.id.commentEditText);
+        sendCommentButton = findViewById(R.id.sendCommentButton);
+        replyBar = findViewById(R.id.replyBar);
+        replyingToTV = findViewById(R.id.replyingToTV);
+        findViewById(R.id.backButton).setOnClickListener(v -> finish());
+        findViewById(R.id.cancelReplyButton).setOnClickListener(v -> setReplyTarget(null));
     }
 
     private void loadPostData() {
@@ -103,11 +110,9 @@ public class PostDetailsActivity extends BaseActivity  {
         detailPostDateTextView.setText(DateUtils.timeAgo(this, post.getCreatedAt()));
         detailLikesCountTextView.setText(getString(R.string.n_likes, post.getLikes()));
 
-        if (post.getCaption() != null && !post.getCaption().isEmpty()) {
-            detailCaptionTextView.setText(businessName + " " + post.getCaption());
-        } else {
-            detailCaptionTextView.setText(businessName);
-        }
+        boolean hasCaption = post.getCaption() != null && !post.getCaption().isEmpty();
+        detailCaptionTextView.setText(post.getCaption());
+        detailCaptionTextView.setVisibility(hasCaption ? View.VISIBLE : View.GONE);
 
         String businessImageUrl = getIntent().getStringExtra("businessImageUrl");
         if (businessImageUrl != null) UiUtils.loadImage(businessProfileImageView, businessImageUrl);
@@ -133,10 +138,17 @@ public class PostDetailsActivity extends BaseActivity  {
         }
         editPostButton.setOnClickListener(v -> openEditPost());
 
-        addCommentBtn.setOnClickListener(v -> showCommentDialog(null));
+        sendCommentButton.setOnClickListener(v -> submitComment());
     }
 
     private void setupImageCarousel() {
+        float ratio = com.project.aceofbusiness.utils.ImageRatios.get(this, post.getThumbnailUrl());
+        int width = getResources().getDisplayMetrics().widthPixels;
+        int maxHeight = Math.round(getResources().getDisplayMetrics().heightPixels * 0.62f);
+        android.view.ViewGroup.LayoutParams pagerParams = postImagesViewPager.getLayoutParams();
+        pagerParams.height = Math.min(maxHeight, Math.round(width / (ratio > 0 ? Math.min(ratio, 1.8f) : 1f)));
+        postImagesViewPager.setLayoutParams(pagerParams);
+
         com.project.aceofbusiness.models.PostImage preview = new com.project.aceofbusiness.models.PostImage();
         preview.setImageUrl(post.getImageUrl());
         preview.setThumbnailUrl(post.getThumbnailUrl());
@@ -234,12 +246,13 @@ public class PostDetailsActivity extends BaseActivity  {
         commentAdapter = new CommentAdapter(this, commentsList, new CommentAdapter.CommentActionListener() {
             @Override
             public void onReply(Comment comment) {
-                showCommentDialog(comment);
+                setReplyTarget(comment);
+                focusCommentInput();
             }
 
             @Override
             public void onDelete(Comment comment) {
-                new android.app.AlertDialog.Builder(PostDetailsActivity.this)
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(PostDetailsActivity.this)
                         .setTitle(getString(R.string.delete_comment))
                         .setMessage(getString(R.string.confirm_delete_generic))
                         .setPositiveButton(getString(R.string.delete), (d, w) -> deleteComment(comment))
@@ -261,73 +274,24 @@ public class PostDetailsActivity extends BaseActivity  {
         commentsRecyclerView.setNestedScrollingEnabled(false);
     }
 
-    private void showCommentDialog(Comment replyTarget) {
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
-
-        android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
-        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
-        layout.setBackgroundColor(0xFF1A1A1A);
-        layout.setPadding(dp(16), dp(12), dp(16), dp(12));
-
-        TextView title = new TextView(this);
-        if (replyTarget != null) {
-            String name = replyTarget.getDisplayName() != null ? replyTarget.getDisplayName() : getString(R.string.default_user_label);
-            title.setText(getString(R.string.replying_to, name));
-        } else {
-            title.setText(getString(R.string.add_a_comment));
+    private void setReplyTarget(Comment target) {
+        replyingTo = target;
+        replyBar.setVisibility(target != null ? View.VISIBLE : View.GONE);
+        if (target != null) {
+            String name = target.getDisplayName() != null ? target.getDisplayName() : getString(R.string.default_user_label);
+            replyingToTV.setText(getString(R.string.replying_to, name));
         }
-        title.setTextColor(0xFFFFFFFF);
-        title.setTextSize(16);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        android.widget.LinearLayout.LayoutParams titleParams = new android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        titleParams.setMargins(0, 0, 0, dp(8));
-        title.setLayoutParams(titleParams);
-        layout.addView(title);
+    }
 
-        EditText input = new EditText(this);
-        input.setHint(getString(R.string.add_a_comment));
-        input.setHintTextColor(0xFF666666);
-        input.setTextColor(0xFFFFFFFF);
-        input.setBackgroundColor(0xFF333333);
-        input.setPadding(dp(8), dp(8), dp(8), dp(8));
-        input.setTextSize(14);
-        input.setMinLines(3);
-        input.setMaxLines(6);
-        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        input.setGravity(android.view.Gravity.TOP);
-        layout.addView(input);
+    private void focusCommentInput() {
+        commentEditText.requestFocus();
+        android.view.inputmethod.InputMethodManager keyboard = getSystemService(android.view.inputmethod.InputMethodManager.class);
+        if (keyboard != null) keyboard.showSoftInput(commentEditText, 0);
+    }
 
-        builder.setView(layout);
-
-        builder.setPositiveButton(getString(R.string.submit), null);
-        builder.setNegativeButton(getString(R.string.cancel), null);
-
-        android.app.AlertDialog dialog = builder.create();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(
-                    new android.graphics.drawable.ColorDrawable(0xFF1A1A1A));
-            dialog.getWindow().setSoftInputMode(
-                    android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        }
-
-        dialog.show();
-
-        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(0xFFC3BEBE);
-        dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setTextColor(0xFF666666);
-
-        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String content = input.getText().toString().trim();
-            if (content.isEmpty()) {
-                input.setError(getString(R.string.please_write_something));
-                return;
-            }
-            replyingTo = replyTarget;
-            sendComment(content, dialog);
-        });
-
-        input.requestFocus();
+    private void submitComment() {
+        String content = commentEditText.getText().toString().trim();
+        if (!content.isEmpty()) sendComment(content);
     }
 
     private void loadComments() {
@@ -421,13 +385,14 @@ public class PostDetailsActivity extends BaseActivity  {
         }
     }
 
-    private void sendComment(String content, android.app.AlertDialog dialog) {
+    private void sendComment(String content) {
         String currentUserId = SupabaseManager.getInstance().getCurrentUserId();
         if (currentUserId == null) {
             Toast.makeText(this, getString(R.string.please_login_to_comment), Toast.LENGTH_SHORT).show();
             return;
         }
 
+        sendCommentButton.setEnabled(false);
         try {
             JSONObject data = new JSONObject();
             data.put("post_id", post.getId());
@@ -439,17 +404,20 @@ public class PostDetailsActivity extends BaseActivity  {
                 @Override
                 public void onSuccess(JSONObject result) {
                     runOnUiThread(() -> {
-                        replyingTo = null;
                         if (!isAlive()) return;
-                        dialog.dismiss();
+                        sendCommentButton.setEnabled(true);
+                        commentEditText.setText("");
+                        setReplyTarget(null);
                         loadComments();
                     });
                 }
 
                 @Override
                 public void onError(String error) {
-                    runOnUiThread(() ->
-                            Toast.makeText(PostDetailsActivity.this, getString(R.string.failed_to_post_comment), Toast.LENGTH_SHORT).show());
+                    runOnUiThread(() -> {
+                        sendCommentButton.setEnabled(true);
+                        Toast.makeText(PostDetailsActivity.this, getString(R.string.failed_to_post_comment), Toast.LENGTH_SHORT).show();
+                    });
                 }
             });
         } catch (Exception e) {}
@@ -545,10 +513,6 @@ public class PostDetailsActivity extends BaseActivity  {
                     @Override public void onError(String error) { likeInProgress = false; }
                 }
         );
-    }
-
-    private int dp(int value) {
-        return UiUtils.dp(this, value);
     }
 
     private void openEditPost() {

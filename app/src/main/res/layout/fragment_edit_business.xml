@@ -4,164 +4,159 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent"
+    android:fillViewport="true"
     tools:context=".ui.fragments.EditBusinessFragment">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <LinearLayout android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center"
         android:paddingStart="@dimen/form_side_padding"
         android:paddingEnd="@dimen/form_side_padding"
-        android:paddingBottom="24dp"
-        >
+        android:paddingTop="4dp"
+        android:paddingBottom="24dp">
 
-        <TextView
+        <TextView style="@style/AppText.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/edit_business"
-            android:textSize="20sp"
-            android:layout_margin="20dp"
-            android:textAlignment="center"
-            android:textColor="@color/white"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:id="@+id/profileImageSelectionLayout"
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:layout_gravity="center"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="#2E2E2E"
-            android:clickable="true"
-            android:focusable="true"
-            android:layout_marginBottom="16dp">
-
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:src="@android:drawable/ic_menu_camera"
-                app:tint="#999999" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/change_profile_image"
-                android:textSize="12sp"
-                android:textColor="#999999"
-                android:layout_marginTop="8dp"
-                android:gravity="center" />
-        </LinearLayout>
-
-        <ImageView
-            android:id="@+id/businessProfileImageView"
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:layout_gravity="center"
-            android:scaleType="centerCrop"
-            android:visibility="gone"
-            android:clickable="true"
-            android:focusable="true"
-            android:layout_marginBottom="16dp" />
-
-        <Spinner
-            android:id="@+id/businessSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:background="#818181"
             android:layout_marginBottom="16dp"
-            android:layout_marginTop="8dp" />
+            android:text="@string/edit_business" />
 
-        <EditText
-            android:id="@+id/editTextBusinessName"
+        <Spinner android:id="@+id/businessSpinner"
+            style="@style/AppSpinner"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
+            android:layout_marginBottom="20dp" />
+
+        <FrameLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp">
+
+            <LinearLayout android:id="@+id/profileImageSelectionLayout"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_gravity="center_horizontal"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="10dp"
+                android:background="@drawable/surface_dashed"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:src="@drawable/ic_camera"
+                    app:tint="@color/accent" />
+
+                <TextView style="@style/AppText.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="@string/add_profile_image" />
+            </LinearLayout>
+
+            <com.project.aceofbusiness.ui.views.RoundedImageView android:id="@+id/businessProfileImageView"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_gravity="center_horizontal"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="@string/change_profile_image"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <TextView style="@style/AppText.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:background="@drawable/edittext_selector"
-            android:backgroundTint="@null"
-            android:ems="10"
-            android:hint="@string/business_name"
-            android:padding="16dp"
-            android:textSize="16sp"/>
+            android:text="@string/business_name" />
 
-        <EditText
-            android:id="@+id/editTextBusinessDescription"
+        <EditText android:id="@+id/editTextBusinessName"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/edittext_selector"
+            android:inputType="textCapSentences" />
+
+        <TextView style="@style/AppText.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:background="@drawable/edittext_selector"
-            android:backgroundTint="@null"
-            android:ems="10"
-            android:hint="@string/business_description"
-            android:padding="16dp"
-            android:textSize="16sp"/>
+            android:text="@string/business_description" />
 
-        <EditText
-            android:id="@+id/editTextBusinessAddress"
+        <EditText android:id="@+id/editTextBusinessDescription"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/edittext_selector"
+            android:inputType="textCapSentences|textMultiLine"
+            android:minLines="3"
+            android:gravity="top|start" />
+
+        <TextView style="@style/AppText.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:background="@drawable/edittext_selector"
-            android:backgroundTint="@null"
-            android:ems="10"
-            android:hint="@string/business_address"
-            android:padding="16dp"
-            android:textSize="16sp"/>
+            android:text="@string/business_address" />
 
-        <EditText
-            android:id="@+id/editTextBusinessPhone"
+        <EditText android:id="@+id/editTextBusinessAddress"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/edittext_selector"
+            android:inputType="textPostalAddress" />
+
+        <TextView style="@style/AppText.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:background="@drawable/edittext_selector"
-            android:backgroundTint="@null"
-            android:ems="10"
-            android:hint="@string/business_phone"
-            android:padding="16dp"
-            android:textSize="16sp"/>
+            android:text="@string/business_phone" />
 
-        <EditText
-            android:id="@+id/editTextBusinessEmail"
+        <EditText android:id="@+id/editTextBusinessPhone"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/edittext_selector"
+            android:inputType="phone" />
+
+        <TextView style="@style/AppText.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:background="@drawable/edittext_selector"
-            android:backgroundTint="@null"
-            android:ems="10"
-            android:hint="@string/business_email"
-            android:inputType="textEmailAddress"
-            android:padding="16dp"
-            android:textSize="16sp"/>
+            android:text="@string/business_email" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/categoryPickerButton"
-            style="@style/AppButton"
+        <EditText android:id="@+id/editTextBusinessEmail"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/edittext_selector"
+            android:inputType="textEmailAddress" />
+
+        <TextView style="@style/AppText.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="@string/category" />
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/categoryPickerButton"
+            style="@style/AppButton.Picker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:text="@string/select_category"
-            android:textSize="14sp" />
+            app:icon="@drawable/ic_layout_grid" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/updateBusinessButton"
-            style="@style/AppButton"
+        <com.google.android.material.button.MaterialButton android:id="@+id/updateBusinessButton"
+            style="@style/AppButton.Primary"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="@string/update_business"
-            android:textStyle="bold"
-            android:elevation="4dp"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/update_business" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/deleteBusinessButton"
-            style="@style/AppButton"
+        <com.google.android.material.button.MaterialButton android:id="@+id/deleteBusinessButton"
+            style="@style/AppButton.Danger"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="@string/delete_business"
-            android:textStyle="bold"
-            android:backgroundTint="#717171"
-            android:elevation="4dp"/>
-
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/delete_business" />
     </LinearLayout>
-
 </ScrollView>

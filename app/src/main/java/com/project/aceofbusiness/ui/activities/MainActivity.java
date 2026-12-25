@@ -11,6 +11,7 @@ import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.managers.SessionManager;
 import com.project.aceofbusiness.managers.SupabaseManager;
 import com.project.aceofbusiness.utils.UiUtils;
+import com.project.aceofbusiness.utils.LanguageSheet;
 
 public class MainActivity extends BaseActivity  {
     private Button openRegister, buttonLogin;
@@ -24,6 +25,7 @@ public class MainActivity extends BaseActivity  {
         enableDarkEdgeToEdge();
         setContentView(R.layout.activity_main);
         applyWindowInsets(findViewById(R.id.main));
+        findViewById(R.id.languageButton).setOnClickListener(v -> LanguageSheet.show(this));
 
         openRegister = findViewById(R.id.buttonRegister);
         emailET = findViewById(R.id.emailET);
@@ -96,15 +98,19 @@ public class MainActivity extends BaseActivity  {
     }
 
     private void showForgotPasswordDialog() {
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this);
         builder.setTitle(getString(R.string.reset_password));
 
         android.widget.EditText emailInput = new android.widget.EditText(this);
         emailInput.setHint(getString(R.string.enter_your_email));
         emailInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        emailInput.setPadding(dp(16), dp(12), dp(16), dp(12));
-        builder.setView(emailInput);
+        emailInput.setBackgroundResource(R.drawable.edittext_selector);
+        emailInput.setPadding(dp(16), dp(14), dp(16), dp(14));
+        android.widget.FrameLayout emailContainer = new android.widget.FrameLayout(this);
+        emailContainer.setPadding(dp(24), dp(12), dp(24), 0);
+        emailContainer.addView(emailInput);
+        builder.setView(emailContainer);
 
         builder.setPositiveButton(getString(R.string.send), (dialog, which) -> {
             String email = emailInput.getText().toString().trim();
@@ -149,71 +155,34 @@ public class MainActivity extends BaseActivity  {
     }
 
     private void showResetPasswordDialog(String accessToken) {
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this);
+
+        builder.setTitle(getString(R.string.set_new_password));
+        builder.setMessage(getString(R.string.enter_new_password_below));
 
         android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
         layout.setOrientation(android.widget.LinearLayout.VERTICAL);
-        layout.setBackgroundColor(0xFF1A1A1A);
-        layout.setPadding(dp(24), dp(16), dp(24), dp(16));
-
-        android.widget.TextView title = new android.widget.TextView(this);
-        title.setText(getString(R.string.set_new_password));
-        title.setTextColor(0xFFFFFFFF);
-        title.setTextSize(20);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setGravity(android.view.Gravity.CENTER);
-        layout.addView(title);
-
-        android.widget.TextView subtitle = new android.widget.TextView(this);
-        subtitle.setText(getString(R.string.enter_new_password_below));
-        subtitle.setTextColor(0xFFC3BEBE);
-        subtitle.setTextSize(13);
-        subtitle.setGravity(android.view.Gravity.CENTER);
-        android.widget.LinearLayout.LayoutParams subtitleParams =
-                new android.widget.LinearLayout.LayoutParams(
-                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        subtitleParams.setMargins(0, dp(4), 0, dp(12));
-        subtitle.setLayoutParams(subtitleParams);
-        layout.addView(subtitle);
+        layout.setPadding(dp(24), dp(12), dp(24), dp(20));
 
         android.widget.EditText passwordInput = new android.widget.EditText(this);
         passwordInput.setHint(getString(R.string.new_password));
-        passwordInput.setHintTextColor(0xFF666666);
-        passwordInput.setTextColor(0xFFFFFFFF);
-        passwordInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT |
-                android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        passwordInput.setBackgroundColor(0xFF333333);
-        passwordInput.setPadding(dp(12), dp(10), dp(12), dp(10));
-        android.widget.LinearLayout.LayoutParams inputParams =
-                new android.widget.LinearLayout.LayoutParams(
-                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        inputParams.setMargins(0, 0, 0, dp(8));
-        passwordInput.setLayoutParams(inputParams);
+        passwordInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        passwordInput.setBackgroundResource(R.drawable.edittext_selector);
+        passwordInput.setPadding(dp(16), dp(14), dp(16), dp(14));
         layout.addView(passwordInput);
 
-        android.widget.Button updateBtn = new android.widget.Button(this);
+        Button updateBtn = new com.google.android.material.button.MaterialButton(this);
         updateBtn.setText(getString(R.string.update_password));
-        updateBtn.setTextColor(0xFFFFFFFF);
-        updateBtn.setBackgroundColor(0xFF333333);
-        updateBtn.setAllCaps(false);
-        android.widget.LinearLayout.LayoutParams btnParams =
-                new android.widget.LinearLayout.LayoutParams(
-                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
-        btnParams.setMargins(0, dp(4), 0, 0);
-        updateBtn.setLayoutParams(btnParams);
-        layout.addView(updateBtn);
+        android.widget.LinearLayout.LayoutParams buttonParams = new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        buttonParams.setMargins(0, dp(16), 0, 0);
+        layout.addView(updateBtn, buttonParams);
 
         builder.setView(layout);
         builder.setOnCancelListener(d -> checkIfUserLoggedIn());
-
-        android.app.AlertDialog dialog = builder.create();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(
-                    new android.graphics.drawable.ColorDrawable(0xFF1A1A1A));
-        }
+        androidx.appcompat.app.AlertDialog dialog = builder.create();
 
         updateBtn.setOnClickListener(v -> {
             String newPassword = passwordInput.getText().toString().trim();

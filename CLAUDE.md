@@ -13,7 +13,7 @@ Read this file first in every session. It is the shared memory between sessions 
 
 ## What the app is
 
-An Instagram-like Android app for businesses. Businesses create profiles and posts (multi-image), users follow, like, comment, rate, book appointments and search nearby. Business accounts have extra screens (manage businesses, statistics, manage appointments).
+An Instagram-like Android app for businesses. Businesses create profiles and posts (multi-image), users follow, like, comment, rate, book appointments and search nearby. Business accounts have extra tools (own businesses, statistics, manage appointments).
 
 - Package: `com.project.aceofbusiness`
 - Language: Java, XML layouts, Material3 dark theme. minSdk 26, compileSdk and targetSdk 36.
@@ -28,7 +28,17 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 - `ui/activities`: `MainActivity` (login, splash), `RegisterActivity`, `HomeActivity` (bottom navigation, hosts fragments), `PostDetailsActivity`, list activities. All extend `BaseActivity`.
 - `ui/fragments`: feed, search, categories, businesses, business display, profile, statistics, appointments, create and edit business and post, help center.
 - Navigation is fragment based inside `HomeActivity`. Fragments extend `BaseFragment`.
-- Buttons use the `AppButton` style. Palette: `#0A0A0A`, `#1A1A1A`, `#333333`, `#666666`, `#C3BEBE`, `#FFFFFF`.
+- `ProfileFragment` is the hub: own businesses, following, appointments, statistics, language, help, about, logout, delete account. There is no settings menu.
+- `BusinessDisplayFragment` is both the public page and the owner page (new post and edit buttons when the viewer owns the business). The old manage and preview screens are gone.
+
+## Design system
+
+- Colors live only in `res/values/colors.xml` (`bg`, `surface`, `surface_high`, `outline`, `text_primary`, `text_secondary`, `text_disabled`, `accent`, `on_accent`, `danger`, `success`, `info`, `star`). No hex values in layouts or Java.
+- Text styles `AppText.*` (headings use `@font/slab_semibold`, Roboto Slab with Greek). Buttons `AppButton`, `.Primary` (one per screen), `.Danger`, `.Picker`, `.Text`, `.Icon`, `AppChip`. To change padding on them use `paddingStart` and `paddingEnd`, because `paddingHorizontal` does not override a style's `paddingStart`.
+- Icons are Tabler Icons (MIT) as VectorDrawables: `ic_*` and `ic_cat_NN_*`, where NN is the position in `R.array.categories`. Licences in `res/raw/third_party_licenses.txt`.
+- Dialogs use `MaterialAlertDialogBuilder`, dates and times use `Pickers`, language uses `LanguageSheet`, menu rows use `item_menu_row` with `UiUtils.bindRow`.
+- Category names are stored raw. Use `CategoryUtils.display` only when showing them.
+- Labels are in sentence case, never all caps.
 
 ## Database notes (Supabase)
 
@@ -71,7 +81,7 @@ An Instagram-like Android app for businesses. Businesses create profiles and pos
 - Open screens with `Screens.open` and tabs with `Screens.showRoot` (shared animations, double tap guard). Do not write fragment transactions by hand.
 - Feed images reserve their height before loading: `RatioImageView` plus `ImageRatios`. New uploads carry the size in the file name (`_1440x1920.jpg`).
 - `AppCache` keeps the feed and businesses in memory so returning to a screen draws immediately and then refreshes silently. It is cleared on logout and language change.
-- Language uses the official per-app API through `LanguageManager` (AppCompat `setApplicationLocales`, `autoStoreLocales`, `locales_config.xml`). No selection means device language. Never wrap contexts or override `attachBaseContext`. A new language needs strings, `locales_config.xml`, a dialog row and `CategoryUtils.LANGUAGES`.
+- Language uses the official per-app API through `LanguageManager` (AppCompat `setApplicationLocales`, `autoStoreLocales`, `locales_config.xml`). No selection means device language. Never wrap contexts or override `attachBaseContext`. A new language needs strings, `locales_config.xml`, a row in `LanguageSheet` and `CategoryUtils.LANGUAGES`.
 - Pick images with the Photo Picker and prepare them with `ImageUtils.prepare`. Show remote images with `UiUtils.loadImage`.
 
 ## History of the project

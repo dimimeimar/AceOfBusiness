@@ -23,6 +23,7 @@ public class RegisterActivity extends BaseActivity {
         enableDarkEdgeToEdge();
         setContentView(R.layout.activity_register);
         applyWindowInsets(findViewById(R.id.main));
+        findViewById(R.id.backButton).setOnClickListener(v -> finish());
 
         isBusinessAccount = findViewById(R.id.isBusinessAccount);
         editTextRegisterUsername = findViewById(R.id.editTextRegisterUsername);

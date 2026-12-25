@@ -5,11 +5,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.project.aceofbusiness.R;
 import com.project.aceofbusiness.models.Appointment;
+import com.project.aceofbusiness.utils.UiUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -58,7 +58,6 @@ public class AppointmentAdapter extends BaseAdapter {
             holder.appointmentDateTV = convertView.findViewById(R.id.appointmentDateTV);
             holder.appointmentTimeTV = convertView.findViewById(R.id.appointmentTimeTV);
             holder.statusTV = convertView.findViewById(R.id.statusTV);
-            holder.statusIcon = convertView.findViewById(R.id.statusIcon);
             holder.descriptionTV = convertView.findViewById(R.id.descriptionTV);
             convertView.setTag(holder);
         } else {
@@ -77,41 +76,12 @@ public class AppointmentAdapter extends BaseAdapter {
         }
         holder.appointmentTimeTV.setText(appointment.getRequestedTime());
 
-        if (appointment.getDescription() != null && appointment.getDescription().length() > 50) {
-            holder.descriptionTV.setText(appointment.getDescription().substring(0, 50) + "...");
-        } else {
-            holder.descriptionTV.setText(appointment.getDescription());
-        }
+        holder.descriptionTV.setText(appointment.getDescription());
 
         String status = appointment.getStatus();
 
-        switch (status.toLowerCase()) {
-            case "pending":
-                holder.statusTV.setText(context.getString(R.string.status_pending_label));
-                holder.statusTV.setTextColor(0xFFFFA500);
-                holder.statusIcon.setImageResource(android.R.drawable.ic_menu_info_details);
-                break;
-            case "accepted":
-                holder.statusTV.setText(context.getString(R.string.status_accepted_label));
-                holder.statusTV.setTextColor(0xFF4CAF50);
-                holder.statusIcon.setImageResource(android.R.drawable.checkbox_on_background);
-                break;
-            case "rejected":
-                holder.statusTV.setText(context.getString(R.string.status_rejected_label));
-                holder.statusTV.setTextColor(0xFFF44336);
-                holder.statusIcon.setImageResource(android.R.drawable.ic_delete);
-                break;
-            case "suggested":
-                holder.statusTV.setText(context.getString(R.string.status_suggested_label));
-                holder.statusTV.setTextColor(0xFF2196F3);
-                holder.statusIcon.setImageResource(android.R.drawable.ic_menu_edit);
-                break;
-            case "cancelled":
-                holder.statusTV.setText(context.getString(R.string.status_cancelled_label));
-                holder.statusTV.setTextColor(0xFF9E9E9E);
-                holder.statusIcon.setImageResource(android.R.drawable.ic_menu_close_clear_cancel);
-                break;
-        }
+        holder.statusTV.setText(statusLabel(status));
+        holder.statusTV.setTextColor(UiUtils.statusColor(context, status));
 
         convertView.setOnClickListener(v -> {
             if (actionListener != null) {
@@ -120,6 +90,16 @@ public class AppointmentAdapter extends BaseAdapter {
         });
 
         return convertView;
+    }
+
+    private String statusLabel(String status) {
+        switch (status) {
+            case "accepted": return context.getString(R.string.status_accepted_label);
+            case "rejected": return context.getString(R.string.status_rejected_label);
+            case "suggested": return context.getString(R.string.status_suggested_label);
+            case "cancelled": return context.getString(R.string.status_cancelled_label);
+            default: return context.getString(R.string.status_pending_label);
+        }
     }
 
     public void updateAppointments(List<Appointment> newAppointments) {
@@ -132,7 +112,6 @@ public class AppointmentAdapter extends BaseAdapter {
         TextView appointmentDateTV;
         TextView appointmentTimeTV;
         TextView statusTV;
-        ImageView statusIcon;
         TextView descriptionTV;
     }
 }
