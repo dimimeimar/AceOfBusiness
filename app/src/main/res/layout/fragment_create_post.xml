@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    tools:context=".ui.fragments.CreatePostFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="250dp"
+        android:paddingTop="16dp"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        >
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/create_new_post"
+            android:textSize="24sp"
+            android:textAlignment="center"
+            android:textColor="@color/white"
+            android:textStyle="bold"
+            android:layout_marginBottom="24dp"
+            />
+
+        <Spinner
+            android:id="@+id/businessSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="#818181"
+            android:layout_marginBottom="16dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addPhotosButton"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/add_photos"
+            android:icon="@android:drawable/ic_menu_camera"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:id="@+id/photoCountLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/no_photos_selected"
+            android:textColor="#C3BEBE"
+            android:textSize="13sp"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/selectedImagesRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            android:layout_marginBottom="16dp" />
+
+        <EditText
+            android:id="@+id/captionEditText"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:background="@drawable/edittext_selector"
+            android:hint="@string/write_a_caption"
+            android:gravity="top"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:maxLines="5"
+            android:layout_marginBottom="24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/postButton"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/post"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:elevation="4dp"
+            />
+
+    </LinearLayout>
+
+</ScrollView>

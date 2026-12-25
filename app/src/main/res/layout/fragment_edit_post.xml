@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    tools:context=".ui.fragments.EditPostFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="250dp"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        >
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/edit_post"
+            android:textSize="24sp"
+            android:textAlignment="center"
+            android:textColor="@color/white"
+            android:textStyle="bold"
+            android:layout_marginBottom="24dp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:background="#FFFFFF"
+            android:layout_marginBottom="16dp">
+
+            <ImageView
+                android:id="@+id/currentImageView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop" />
+
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/changeImageButton"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/change_image"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:elevation="4dp"
+            android:layout_marginBottom="16dp" />
+
+        <EditText
+            android:id="@+id/captionEditText"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:background="@drawable/edittext_selector"
+            android:hint="@string/write_a_caption"
+            android:gravity="top"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:maxLines="5"
+            android:layout_marginBottom="24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/updatePostButton"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/update_post"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:elevation="4dp"
+            android:layout_marginBottom="8dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/deletePostButton"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/delete_post"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:backgroundTint="#505050"
+            android:elevation="4dp" />
+
+    </LinearLayout>
+
+</ScrollView>

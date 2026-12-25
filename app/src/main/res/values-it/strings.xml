@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ============================================ -->
+    <!-- APP NAME -->
+    <!-- ============================================ -->
+    <string name="app_name">Ace Of Business</string>
+    <string name="ace_of_business">Ace Of Business</string>
+
+    <!-- ============================================ -->
+    <!-- AUTHENTICATION -->
+    <!-- ============================================ -->
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="login">Accedi</string>
+    <string name="create_account">Crea Account</string>
+    <string name="business_account">Account Aziendale</string>
+    <string name="register">Registrati</string>
+    <string name="username_password_empty">Il nome utente e la password non possono essere vuoti</string>
+    <string name="password_min_length">La password deve contenere più di 5 caratteri</string>
+    <string name="invalid_email_address">Indirizzo email non valido</string>
+    <string name="logging_in">Accesso in corso...</string>
+    <string name="wrong_credentials">Credenziali errate</string>
+    <string name="reset_password">Reimposta Password</string>
+    <string name="enter_your_email">Inserisci la tua email</string>
+    <string name="send">Invia</string>
+    <string name="please_enter_valid_email">Inserisci un\'email valida</string>
+    <string name="reset_email_sent">Email di reimpostazione inviata! Controlla la tua posta in arrivo.</string>
+    <string name="failed_to_send_reset_email">Invio dell\'email di reimpostazione non riuscito</string>
+    <string name="set_new_password">Imposta Nuova Password</string>
+    <string name="enter_new_password_below">Inserisci la tua nuova password qui sotto</string>
+    <string name="new_password">Nuova password</string>
+    <string name="update_password">Aggiorna Password</string>
+    <string name="password_min_length_6">La password deve contenere almeno 6 caratteri</string>
+    <string name="password_updated_successfully">Password aggiornata con successo!</string>
+    <string name="failed_to_update_password">Aggiornamento della password non riuscito</string>
+    <string name="error_with_message">Errore: %1$s</string>
+    <string name="please_fill_all_fields">Compila tutti i campi</string>
+    <string name="registering">Registrazione in corso...</string>
+    <string name="failed_to_save_user_data">Salvataggio dei dati utente non riuscito: %1$s</string>
+    <string name="registration_failed">Registrazione non riuscita: %1$s</string>
+    <string name="registration_success">Registrazione completata con successo!</string>
+    <string name="login_success">Accesso effettuato con successo!</string>
+    <string name="login_failed">Accesso non riuscito</string>
+    <string name="forgot_password">Password dimenticata?</string>
+
+    <!-- ============================================ -->
+    <!-- NAVIGATION & MENU -->
+    <!-- ============================================ -->
+    <string name="profile">Profilo</string>
+    <string name="settings">Impostazioni</string>
+    <string name="logout">Esci</string>
+    <string name="about_us">Chi Siamo</string>
+    <string name="help">Aiuto</string>
+    <string name="language">Lingua</string>
+    <string name="feed">Home</string>
+    <string name="search">Cerca</string>
+    <string name="categories">Categorie</string>
+    <string name="notifications">Notifiche</string>
+    <string name="info">Info</string>
+
+    <!-- ============================================ -->
+    <!-- LANGUAGE -->
+    <!-- ============================================ -->
+    <string name="select_language">Seleziona Lingua</string>
+    <string name="language_changed">Lingua cambiata con successo</string>
+
+    <!-- ============================================ -->
+    <!-- CATEGORIES -->
+    <!-- ============================================ -->
+    <string name="category">Categoria</string>
+    <string name="choose_your_category">Scegli la Tua Categoria</string>
+    <string name="select_category">Seleziona Categoria</string>
+    <string name="please_select_category">Seleziona una categoria</string>
+    <string name="category_asterisk">Categoria *</string>
+    <string name="search_categories">Cerca categorie...</string>
+    <string name="selecte_a_category_to_view_businesses">Seleziona una categoria per vedere le attività</string>
+
+
+    <string-array name="categories">
+        <item>estetista</item>
+        <item>moda</item>
+        <item>negozio</item>
+        <item>medico</item>
+        <item>scuola privata</item>
+        <item>decoratore</item>
+        <item>consulente</item>
+        <item>ufficio</item>
+        <item>meccanico</item>
+        <item>museo</item>
+        <item>addestratore di animali</item>
+        <item>elettricista</item>
+        <item>hotel</item>
+        <item>ristorante</item>
+        <item>caffetteria</item>
+        <item>bar</item>
+        <item>panetteria</item>
+        <item>supermercato</item>
+        <item>negozio di abbigliamento</item>
+        <item>libreria</item>
+        <item>farmacia</item>
+        <item>palestra</item>
+        <item>spa</item>
+        <item>fotografo</item>
+        <item>organizzatore di eventi</item>
+        <item>agenzia immobiliare</item>
+        <item>impresa edile</item>
+        <item>idraulico</item>
+        <item>falegname</item>
+        <item>servizi di pulizia</item>
+        <item>servizi informatici</item>
+        <item>sviluppatore web</item>
+        <item>ingegnere</item>
+        <item>avvocato</item>
+        <item>commercialista</item>
+        <item>agenzia assicurativa</item>
+        <item>agenzia di viaggi</item>
+        <item>scuola di lingue</item>
+        <item>scuola di danza</item>
+        <item>scuola di musica</item>
+        <item>studio di tatuaggi</item>
+        <item>galleria d\'arte</item>
+        <item>teatro</item>
+        <item>cinema</item>
+        <item>fioraio</item>
+        <item>negozio di animali</item>
+        <item>fattoria</item>
+        <item>cantina vinicola</item>
+        <item>ONG</item>
+        <item>corriere</item>
+        <item>banca</item>
+    </string-array>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: FIELDS & FORMS -->
+    <!-- ============================================ -->
+    <string name="business_name">Nome dell\'Attività</string>
+    <string name="business_description">Descrizione dell\'Attività</string>
+    <string name="business_address">Indirizzo dell\'Attività</string>
+    <string name="business_phone">Telefono dell\'Attività</string>
+    <string name="business_email">Email dell\'Attività</string>
+    <string name="phone_number">Numero di Telefono</string>
+    <string name="add_business">Aggiungi Attività</string>
+    <string name="update_business">Aggiorna Attività</string>
+    <string name="delete_business">Elimina Attività</string>
+    <string name="edit_business">Modifica Attività</string>
+    <string name="add_new_business">Aggiungi Nuova Attività</string>
+    <string name="create_new_business">Crea Nuova Attività</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: CREATE -->
+    <!-- ============================================ -->
+    <string name="add_profile_image">Aggiungi Foto Profilo</string>
+    <string name="change_profile_image">Cambia Foto Profilo</string>
+    <string name="change_image">Cambia Immagine</string>
+    <string name="uploading_image">Caricamento immagine...</string>
+    <string name="image_upload_failed">Caricamento immagine non riuscito: %1$s</string>
+    <string name="failed_to_process_image">Elaborazione dell\'immagine non riuscita</string>
+    <string name="saving">Salvataggio...</string>
+    <string name="business_added_successfully">Attività aggiunta con successo</string>
+    <string name="failed_to_add_business">Aggiunta dell\'attività non riuscita: %1$s</string>
+    <string name="failed_to_load_image">Caricamento dell\'immagine non riuscito</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: EDIT -->
+    <!-- ============================================ -->
+    <string name="select_a_business_to_edit">Seleziona un\'attività da modificare</string>
+    <string name="please_select_a_business_to_edit">Seleziona un\'attività da modificare</string>
+    <string name="updating">Aggiornamento...</string>
+    <string name="business_updated_successfully">Attività aggiornata con successo</string>
+    <string name="failed_to_update_business">Aggiornamento dell\'attività non riuscito: %1$s</string>
+    <string name="please_select_a_business_to_delete">Seleziona un\'attività da eliminare</string>
+    <string name="confirm_delete_business">Sei sicuro di voler eliminare %1$s? Questa azione non può essere annullata.</string>
+    <string name="deleting">Eliminazione...</string>
+    <string name="business_deleted_successfully">Attività eliminata con successo</string>
+    <string name="failed_to_delete_business">Eliminazione dell\'attività non riuscita</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: PREVIEW -->
+    <!-- ============================================ -->
+    <string name="preview_business">Anteprima Attività</string>
+    <string name="preview_your_business">Anteprima della Tua Attività</string>
+    <string name="select_a_business_to_preview">Seleziona un\'attività da visualizzare in anteprima</string>
+    <string name="no_businesses_to_preview">Non hai nessuna attività da visualizzare in anteprima</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: MANAGE / LIST -->
+    <!-- ============================================ -->
+    <string name="manage_businesses">Gestisci Attività</string>
+    <string name="manage_your_businesses">Gestisci le Tue Attività</string>
+    <string name="failed_to_load_businesses">Caricamento delle attività non riuscito</string>
+    <string name="select_a_business">Seleziona un\'attività</string>
+    <string name="need_to_create_business_first">Devi prima creare un\'attività</string>
+    <string name="please_select_a_business">Seleziona un\'attività</string>
+    <string name="no_businesses_found">Nessuna attività trovata</string>
+    <string name="no_businesses_found_for_category">Nessuna attività trovata per %1$s</string>
+    <string name="error_loading_businesses">Errore durante il caricamento delle attività</string>
+    <string name="error_loading_businesses_retry">Errore durante il caricamento delle attività. Riprova.</string>
+    <string name="no_businesses_yet">Non hai ancora nessuna attività</string>
+    <string name="filter_all_businesses">Tutte le Attività</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS DISPLAY (profile / follow / rate) -->
+    <!-- ============================================ -->
+    <string name="followers">Follower</string>
+    <string name="follow">Segui</string>
+    <string name="unfollow">Smetti di Seguire</string>
+    <string name="information">Informazioni</string>
+    <string name="posts">Post</string>
+    <string name="videos">Video</string>
+    <string name="rate">Valuta</string>
+    <string name="rating">Valutazione</string>
+    <string name="no_followers_yet">Ancora nessun follower</string>
+    <string name="cannot_follow_not_authenticated">Impossibile seguire: Utente non autenticato</string>
+    <string name="now_following">Ora segui %1$s</string>
+    <string name="failed_to_follow">Impossibile seguire</string>
+    <string name="unfollowed_business">Hai smesso di seguire %1$s</string>
+    <string name="failed_to_unfollow">Impossibile smettere di seguire</string>
+    <string name="followers_of">Follower di %1$s</string>
+    <string name="invalid_business">Attività non valida</string>
+    <string name="failed_to_load_followers">Caricamento dei follower non riuscito</string>
+    <string name="error_loading_followers">Errore durante il caricamento dei follower</string>
+    <string name="no_posts_yet">Ancora nessun post</string>
+    <string name="failed_to_load_posts">Caricamento dei post non riuscito: %1$s</string>
+    <string name="failed_to_load_posts_simple">Caricamento dei post non riuscito</string>
+    <string name="zero_stars">0 stelle</string>
+    <string name="one_star">1 stella</string>
+    <string name="n_stars">%1$d stelle</string>
+    <string name="user_not_authenticated">Utente non autenticato</string>
+    <string name="please_select_a_rating">Seleziona una valutazione</string>
+    <string name="rating_updated">Valutazione aggiornata!</string>
+    <string name="failed_to_update_rating">Aggiornamento della valutazione non riuscito</string>
+    <string name="rating_submitted">Valutazione inviata!</string>
+    <string name="failed_to_submit_rating">Invio della valutazione non riuscito</string>
+    <string name="no_ratings_yet">Ancora nessuna valutazione</string>
+    <string name="unknown_business">Attività Sconosciuta</string>
+    <string name="error_loading_business">Errore durante il caricamento dell\'attività</string>
+
+    <!-- ============================================ -->
+    <!-- POSTS -->
+    <!-- ============================================ -->
+    <string name="create_post">Crea Post</string>
+    <string name="create_new_post">Crea Nuovo Post</string>
+    <string name="post">PUBBLICA</string>
+    <string name="post_button_label">PUBBLICA</string>
+    <string name="caption">Didascalia</string>
+    <string name="write_a_caption">Scrivi una didascalia…</string>
+    <string name="tap_to_select_photo">Tocca per selezionare una foto</string>
+    <string name="_0_likes">0 mi piace</string>
+    <string name="likes">Mi Piace</string>
+    <string name="n_likes">%1$d mi piace</string>
+    <string name="no_likes_yet">Ancora nessun mi piace</string>
+    <string name="caption_text_goes_here">Il testo della didascalia va qui</string>
+    <string name="business_name_caption_text_goes_here">Nome dell\'Attività Il testo della didascalia va qui…</string>
+    <string name="_2_hours_ago">2 ore fa</string>
+    <string name="please_write_a_caption">Scrivi una didascalia</string>
+    <string name="please_select_an_image">Seleziona un\'immagine</string>
+    <string name="uploading">Caricamento...</string>
+    <string name="upload_failed">Caricamento non riuscito: %1$s</string>
+    <string name="post_created_successfully">Post creato con successo!</string>
+    <string name="failed_to_create_post">Creazione del post non riuscita: %1$s</string>
+    <string name="update_post">Aggiorna Post</string>
+    <string name="failed_to_update_post">Aggiornamento del post non riuscito</string>
+    <string name="confirm_delete_post">Sei sicuro di voler eliminare questo post?</string>
+    <string name="post_updated_successfully">Post aggiornato con successo!</string>
+    <string name="post_deleted_successfully">Post eliminato con successo</string>
+    <string name="failed_to_delete_post">Eliminazione del post non riuscita</string>
+    <string name="delete_post">Elimina Post</string>
+    <string name="edit_post">Modifica Post</string>
+
+    <!-- ============================================ -->
+    <!-- COMMENTS -->
+    <!-- ============================================ -->
+    <string name="comments">Commenti</string>
+    <string name="no_comments_yet">Ancora nessun commento. Sii il primo!</string>
+    <string name="add_a_comment">Aggiungi un commento...</string>
+    <string name="reply">Rispondi</string>
+    <string name="delete_comment">Elimina Commento</string>
+    <string name="confirm_delete_generic">Sei sicuro?</string>
+    <string name="default_user_label">Utente</string>
+    <string name="replying_to">Risposta a %1$s</string>
+    <string name="please_write_something">Scrivi qualcosa</string>
+    <string name="please_login_to_comment">Accedi per commentare</string>
+    <string name="failed_to_post_comment">Pubblicazione del commento non riuscita</string>
+    <string name="failed_to_delete_comment">Eliminazione del commento non riuscita</string>
+    <string name="unknown_label">Sconosciuto</string>
+    <string name="add_comment">+ Aggiungi commento</string>
+
+    <!-- ============================================ -->
+    <!-- RATING & REVIEWS -->
+    <!-- ============================================ -->
+    <string name="rate_this_business">Valuta questa Attività</string>
+    <string name="_0_stars">0 stelle</string>
+    <string name="submit">Invia</string>
+    <string name="cancel">Annulla</string>
+
+    <!-- ============================================ -->
+    <!-- APPOINTMENTS -->
+    <!-- ============================================ -->
+    <string name="appointment_description">Descrizione dell\'appuntamento...</string>
+    <string name="appointment_details">Dettagli Appuntamento</string>
+    <string name="business_information">Informazioni sull\'Attività</string>
+    <string name="map">Mappa</string>
+    <string name="requested_date_and_time">Data e Ora Richieste</string>
+    <string name="description">Descrizione</string>
+    <string name="alternative_date_suggested">Data Alternativa Proposta</string>
+    <string name="accept_appointment">✓ Accetta Appuntamento</string>
+    <string name="reject_appointment">✗ Rifiuta Appuntamento</string>
+    <string name="suggest_alternative_date">📅 Proponi Data Alternativa</string>
+    <string name="select_date">Seleziona Data</string>
+    <string name="select_time">Seleziona Ora</string>
+    <string name="submit_suggestion">Invia Proposta</string>
+    <string name="status_pending">Stato: IN ATTESA</string>
+    <string name="reason_for_rejection">Motivo del rifiuto...</string>
+    <string name="appointment_description_hint">Descrizione dell\'appuntamento...</string>
+    <string name="book_appointment">Prenota Appuntamento</string>
+    <string name="submit_appointment">Invia Appuntamento</string>
+    <string name="appointment_reason_hint">Indica il motivo dell\'appuntamento o eventuali richieste speciali...</string>
+    <string name="date_placeholder">--/--/----</string>
+    <string name="time_placeholder">--:--</string>
+    <string name="manage_appointments">Gestisci Appuntamenti</string>
+    <string name="filter_by_business">Filtra per Attività</string>
+    <string name="filter_by_status">Filtra per Stato</string>
+    <string name="no_appointments_found">Nessun appuntamento trovato</string>
+    <string name="my_appointments">I Miei Appuntamenti</string>
+    <string name="accept_suggested_date">Accetta Data Proposta</string>
+    <string name="cancel_appointment">Annulla Appuntamento</string>
+    <string name="status_pending_label">IN ATTESA</string>
+    <string name="status_accepted_label">ACCETTATO</string>
+    <string name="status_rejected_label">RIFIUTATO</string>
+    <string name="status_suggested_label">PROPOSTO</string>
+    <string name="please_select_a_date">Seleziona una data</string>
+    <string name="please_select_a_time">Seleziona un\'ora</string>
+    <string name="please_enter_a_description">Inserisci una descrizione</string>
+    <string name="submitting">Invio in corso...</string>
+    <string name="appointment_submitted_successfully">Richiesta di appuntamento inviata con successo!</string>
+    <string name="invalid_appointment">Appuntamento non valido</string>
+    <string name="appointment_not_found">Appuntamento non trovato</string>
+    <string name="failed_to_parse_appointment">Elaborazione dell\'appuntamento non riuscita</string>
+    <string name="failed_to_load_appointment">Caricamento dell\'appuntamento non riuscito</string>
+    <string name="status_prefix">Stato: %1$s</string>
+    <string name="suggested_prefix">Proposto: %1$s</string>
+    <string name="time_prefix">Ora: %1$s</string>
+    <string name="user_prefix">Utente: %1$s</string>
+    <string name="appointment_accepted">Appuntamento accettato!</string>
+    <string name="appointment_rejected">Appuntamento rifiutato</string>
+    <string name="alternative_date_suggested_msg">Data alternativa proposta</string>
+    <string name="failed_to_update_appointment">Aggiornamento dell\'appuntamento non riuscito</string>
+    <string name="filter_all_statuses">Tutti gli Stati</string>
+    <string name="no_appointments_yet">Ancora nessun appuntamento</string>
+    <string name="failed_to_load_appointments">Caricamento degli appuntamenti non riuscito</string>
+    <string name="error_loading_appointments">Errore durante il caricamento degli appuntamenti</string>
+    <string name="no_appointments_found_with_filters">Nessun appuntamento trovato con i filtri attuali</string>
+    <string name="requested_date_prefix">Data Richiesta: %1$s</string>
+    <string name="requested_time_prefix">Ora Richiesta: %1$s</string>
+    <string name="date_placeholder_dash">-</string>
+    <string name="suggested_date_prefix">Data Proposta: %1$s</string>
+    <string name="suggested_time_prefix">Ora Proposta: %1$s</string>
+    <string name="no_suggested_date_to_accept">Nessuna data proposta da accettare</string>
+    <string name="suggested_date_accepted">Data proposta accettata!</string>
+    <string name="failed_to_accept_suggested_date">Accettazione della data proposta non riuscita</string>
+    <string name="appointment_cancelled">Appuntamento annullato</string>
+    <string name="failed_to_cancel_appointment">Annullamento dell\'appuntamento non riuscito</string>
+    <string name="pending">IN ATTESA</string>
+    <string name="date_label_emoji">📅 Data: </string>
+    <string name="time_label_emoji">🕐 Ora: </string>
+
+    <!-- ============================================ -->
+    <!-- MY APPOINTMENTS (user side) -->
+    <!-- ============================================ -->
+
+    <!-- ============================================ -->
+    <!-- NOTIFICATIONS -->
+    <!-- ============================================ -->
+    <string name="mark_all_as_read">Segna tutto come letto</string>
+    <string name="no_notifications_yet">Ancora nessuna notifica</string>
+    <string name="mark_as_read">Segna come letto</string>
+    <string name="just_now">proprio ora</string>
+    <string name="time_minutes">min</string>
+    <string name="time_hours">h</string>
+    <string name="time_days">g</string>
+
+    <!-- ============================================ -->
+    <!-- SEARCH -->
+    <!-- ============================================ -->
+    <string name="search_businesses">Cerca attività...</string>
+    <string name="search_for_businesses">Cerca attività per nome, categoria o posizione</string>
+    <string name="no_results_found">Nessun risultato trovato</string>
+    <string name="distance_km">%1$d km</string>
+    <string name="locating_with_pin">📍 Individuazione posizione...</string>
+    <string name="nearby_with_pin">📍 Nelle Vicinanze</string>
+    <string name="could_not_get_location">Impossibile ottenere la posizione. Assicurati che il GPS sia attivo.</string>
+    <string name="no_businesses_available_yet">Ancora nessuna attività disponibile</string>
+    <string name="no_businesses_found_within_km">Nessuna attività trovata entro %1$d km</string>
+
+    <!-- ============================================ -->
+    <!-- STATISTICS -->
+    <!-- ============================================ -->
+    <string name="view_statistics">Visualizza Statistiche</string>
+    <string name="my_statistics">Le Mie Statistiche</string>
+    <string name="overview">Panoramica</string>
+    <string name="businesses">Attività</string>
+    <string name="total_likes">Totale Mi Piace</string>
+    <string name="total_followers">Totale Follower</string>
+    <string name="ratings">Valutazioni</string>
+    <string name="average_rating">Valutazione Media</string>
+    <string name="total_ratings">Totale Valutazioni</string>
+    <string name="highlights">Punti Salienti</string>
+    <string name="most_liked_post">Post con Più Mi Piace:</string>
+    <string name="best_rated_business">Attività Meglio Valutata:</string>
+    <string name="caption_with_likes">%1$s (%2$d mi piace)</string>
+
+    <!-- ============================================ -->
+    <!-- ABOUT US -->
+    <!-- ============================================ -->
+    <string name="about_ace_of_business">Informazioni su Ace of Business</string>
+    <string name="what_we_do">Cosa Facciamo</string>
+    <string name="what_we_do_text">Ace of Business è una piattaforma completa progettata per collegare le attività locali con i clienti. Offriamo strumenti che permettono alle attività di mostrare i propri servizi, interagire con i follower e far crescere la propria clientela attraverso post, valutazioni e aggiornamenti in tempo reale.</string>
+    <string name="key_features">Caratteristiche Principali</string>
+    <string name="key_features_text">• Crea e gestisci più profili aziendali\n• Condividi post con foto e aggiornamenti\n• Ricevi valutazioni e recensioni dai clienti\n• Monitora follower e coinvolgimento\n• Elenchi di attività suddivisi per categoria\n• Notifiche e aggiornamenti in tempo reale</string>
+    <string name="about_the_developer">Informazioni sullo Sviluppatore</string>
+    <string name="about_dev_text">Sviluppato con passione per supportare le attività locali e gli imprenditori. La nostra missione è offrire una piattaforma facile da usare che aiuti le attività a crescere e a connettersi con la propria comunità.</string>
+    <string name="email_contact">Contatto: aobsupport@gmail.com</string>
+
+    <!-- ============================================ -->
+    <!-- HELP CENTER -->
+    <!-- ============================================ -->
+    <string name="help_center">Centro Assistenza</string>
+    <string name="here_to_help">Siamo qui per aiutarti! Inviaci le tue domande o richieste.</string>
+    <string name="your_name">Il Tuo Nome</string>
+    <string name="enter_your_name">Inserisci il tuo nome</string>
+    <string name="your_email">La Tua Email</string>
+    <string name="your_email_example_com">your.email@example.com</string>
+    <string name="subject_asterisk">Oggetto *</string>
+    <string name="brief_description_of_your_issue">Breve descrizione del tuo problema</string>
+    <string name="message">Messaggio *</string>
+    <string name="please_provide_details_about_your_inquiry">Fornisci dettagli sulla tua richiesta…</string>
+    <string name="email_support">Di solito rispondiamo entro 24–48 ore.\nPer questioni urgenti, scrivici a: support@aceofbusiness.com</string>
+    <string name="sending">Invio in corso...</string>
+    <string name="please_enter_name">Inserisci il tuo nome</string>
+    <string name="please_enter_subject">Inserisci un oggetto</string>
+    <string name="please_enter_message">Inserisci il tuo messaggio</string>
+    <string name="message_sent_success">Il tuo messaggio è stato inviato con successo!</string>
+    <string name="message_sent_failed">Invio del messaggio non riuscito. Riprova.</string>
+    <string name="help_category_technical_issue">Problema Tecnico</string>
+    <string name="help_category_business_account_help">Assistenza Account Aziendale</string>
+    <string name="help_category_feature_request">Richiesta di Funzionalità</string>
+    <string name="help_category_report_problem">Segnala un Problema</string>
+    <string name="help_category_general_inquiry">Richiesta Generale</string>
+    <string name="help_category_other">Altro</string>
+
+    <!-- ============================================ -->
+    <!-- USER PROFILE -->
+    <!-- ============================================ -->
+    <string name="failed_to_load_user_data">Caricamento dei dati utente non riuscito: %1$s</string>
+
+    <!-- ============================================ -->
+    <!-- HOME / MISC -->
+    <!-- ============================================ -->
+    <string name="business_is_null">L\'attività è nulla</string>
+    <string name="invalid_post">Post non valido</string>
+    <string name="failed_to_load_likes">Caricamento dei mi piace non riuscito</string>
+    <string name="error_loading_likes">Errore durante il caricamento dei mi piace</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- ============================================ -->
+    <!-- COMMON ACTIONS -->
+    <!-- ============================================ -->
+    <string name="call">Chiama</string>
+    <string name="directions">Indicazioni</string>
+    <string name="ok">OK</string>
+    <string name="yes">Sì</string>
+    <string name="no">No</string>
+    <string name="save">Salva</string>
+    <string name="close">Chiudi</string>
+    <string name="done">Fatto</string>
+    <string name="loading">Caricamento…</string>
+    <string name="error">Errore</string>
+    <string name="delete">Elimina</string>
+
+    <!-- ============================================ -->
+    <!-- GENERIC / PLACEHOLDER (check XML layout usage) -->
+    <!-- ============================================ -->
+    <string name="videos_coming_soon">Video in arrivo…</string>
+
+    <string name="delete_account">Elimina account</string>
+    <string name="delete_account_message">Il tuo account e tutti i tuoi dati verranno eliminati definitivamente: attività, post, commenti, mi piace, follower, valutazioni e appuntamenti. Questa azione non può essere annullata.</string>
+    <string name="account_deleted">Il tuo account è stato eliminato</string>
+    <string name="delete_account_failed">Impossibile eliminare l\'account. Riprova.</string>
+</resources>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/nyc"
+    android:padding="12dp"
+    android:orientation="vertical"
+    android:gravity="center"
+    tools:context=".ui.fragments.ManageBusinessesFragment">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/manage_your_businesses"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        android:textAlignment="center"
+        android:layout_marginBottom="40dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/createNewBusinessBtn"
+        style="@style/AppButton"
+        android:layout_width="280dp"
+        android:layout_height="56dp"
+        android:layout_marginBottom="3dp"
+        android:text="@string/create_new_business"
+        android:elevation="4dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/createPostBtn"
+        style="@style/AppButton"
+        android:layout_width="280dp"
+        android:layout_height="56dp"
+        android:layout_marginBottom="2dp"
+        android:text="@string/create_post"
+        android:textStyle="bold"
+        android:elevation="4dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/editBusinessBtn"
+        style="@style/AppButton"
+        android:layout_width="280dp"
+        android:layout_height="56dp"
+        android:layout_marginBottom="2dp"
+        android:text="@string/edit_business"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        android:elevation="4dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/previewBusinessBtn"
+        style="@style/AppButton"
+        android:layout_width="280dp"
+        android:layout_height="56dp"
+        android:layout_marginBottom="2dp"
+        android:text="@string/preview_business"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        android:elevation="4dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/manageAppointmentsBtn"
+        style="@style/AppButton"
+        android:layout_width="280dp"
+        android:layout_height="56dp"
+        android:layout_marginBottom="2dp"
+        android:text="@string/manage_appointments"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        android:elevation="4dp" />
+
+
+</LinearLayout>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "844994189304",
+    "project_id": "aceofbusiness-78382",
+    "storage_bucket": "aceofbusiness-78382.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:844994189304:android:653be2cd166ca5a384a80d",
+        "android_client_info": {
+          "package_name": "com.project.aceofbusiness"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqdNPY7tDj_deXv5P8SyWGQQRAVkZ4yNw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ============================================ -->
+    <!-- APP NAME -->
+    <!-- ============================================ -->
+    <string name="app_name">Ace Of Business</string>
+    <string name="ace_of_business">Ace Of Business</string>
+
+    <!-- ============================================ -->
+    <!-- AUTHENTICATION -->
+    <!-- ============================================ -->
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="login">Login</string>
+    <string name="create_account">Create Account</string>
+    <string name="business_account">Business Account</string>
+    <string name="register">Register</string>
+    <string name="username_password_empty">Username and password cannot be empty</string>
+    <string name="password_min_length">Password must be more than 5 characters</string>
+    <string name="invalid_email_address">Invalid email address</string>
+    <string name="logging_in">Logging in...</string>
+    <string name="wrong_credentials">Wrong credentials</string>
+    <string name="reset_password">Reset Password</string>
+    <string name="enter_your_email">Enter your email</string>
+    <string name="send">Send</string>
+    <string name="please_enter_valid_email">Please enter a valid email</string>
+    <string name="reset_email_sent">Reset email sent! Check your inbox.</string>
+    <string name="failed_to_send_reset_email">Failed to send reset email</string>
+    <string name="set_new_password">Set New Password</string>
+    <string name="enter_new_password_below">Enter your new password below</string>
+    <string name="new_password">New password</string>
+    <string name="update_password">Update Password</string>
+    <string name="password_min_length_6">Password must be at least 6 characters</string>
+    <string name="password_updated_successfully">Password updated successfully!</string>
+    <string name="failed_to_update_password">Failed to update password</string>
+    <string name="error_with_message">Error: %1$s</string>
+    <string name="please_fill_all_fields">Please fill all fields</string>
+    <string name="registering">Registering...</string>
+    <string name="failed_to_save_user_data">Failed to save user data: %1$s</string>
+    <string name="registration_failed">Registration failed: %1$s</string>
+    <string name="registration_success">Registration successful!</string>
+    <string name="login_success">Login successful!</string>
+    <string name="login_failed">Login failed</string>
+    <string name="forgot_password">Forgot password?</string>
+
+    <!-- ============================================ -->
+    <!-- NAVIGATION & MENU -->
+    <!-- ============================================ -->
+    <string name="profile">Profile</string>
+    <string name="settings">Settings</string>
+    <string name="logout">Logout</string>
+    <string name="about_us">About Us</string>
+    <string name="help">Help</string>
+    <string name="language">Language</string>
+    <string name="feed">Feed</string>
+    <string name="search">Search</string>
+    <string name="categories">Categories</string>
+    <string name="notifications">Notifications</string>
+    <string name="info">Info</string>
+
+    <!-- ============================================ -->
+    <!-- LANGUAGE -->
+    <!-- ============================================ -->
+    <string name="select_language">Select Language</string>
+    <string name="language_changed">Language changed successfully</string>
+
+    <!-- ============================================ -->
+    <!-- CATEGORIES -->
+    <!-- ============================================ -->
+    <string name="category">Category</string>
+    <string name="choose_your_category">Choose Your Category</string>
+    <string name="select_category">Select Category</string>
+    <string name="please_select_category">Please select a category</string>
+    <string name="category_asterisk">Category *</string>
+    <string name="search_categories">Search categories...</string>
+    <string name="selecte_a_category_to_view_businesses">Select a category to view businesses</string>
+
+
+    <string-array name="categories">
+        <item>beautician</item>
+        <item>fashion</item>
+        <item>shop</item>
+        <item>doctor</item>
+        <item>private school</item>
+        <item>decorator</item>
+        <item>councilor</item>
+        <item>office</item>
+        <item>mechanic</item>
+        <item>museum</item>
+        <item>animal trainer</item>
+        <item>electrician</item>
+        <item>hotel</item>
+        <item>restaurant</item>
+        <item>cafe</item>
+        <item>bar</item>
+        <item>bakery</item>
+        <item>supermarket</item>
+        <item>clothing store</item>
+        <item>bookshop</item>
+        <item>pharmacy</item>
+        <item>gym</item>
+        <item>spa</item>
+        <item>photographer</item>
+        <item>event planner</item>
+        <item>real estate agency</item>
+        <item>construction company</item>
+        <item>plumber</item>
+        <item>carpenter</item>
+        <item>cleaning services</item>
+        <item>it services</item>
+        <item>web developer</item>
+        <item>engineer</item>
+        <item>lawyer</item>
+        <item>accountant</item>
+        <item>insurance agency</item>
+        <item>travel agency</item>
+        <item>language school</item>
+        <item>dance school</item>
+        <item>music school</item>
+        <item>tattoo studio</item>
+        <item>art gallery</item>
+        <item>theater</item>
+        <item>cinema</item>
+        <item>florist</item>
+        <item>pet shop</item>
+        <item>farm</item>
+        <item>winery</item>
+        <item>ngo</item>
+        <item>courier</item>
+        <item>bank</item>
+    </string-array>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: FIELDS & FORMS -->
+    <!-- ============================================ -->
+    <string name="business_name">Business Name</string>
+    <string name="business_description">Business Description</string>
+    <string name="business_address">Business Address</string>
+    <string name="business_phone">Business Phone</string>
+    <string name="business_email">Business Email</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="add_business">Add Business</string>
+    <string name="update_business">Update Business</string>
+    <string name="delete_business">Delete Business</string>
+    <string name="edit_business">Edit Business</string>
+    <string name="add_new_business">Add New Business</string>
+    <string name="create_new_business">Create New Business</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: CREATE -->
+    <!-- ============================================ -->
+    <string name="add_profile_image">Add Profile Image</string>
+    <string name="change_profile_image">Change Profile Image</string>
+    <string name="change_image">Change Image</string>
+    <string name="uploading_image">Uploading image...</string>
+    <string name="image_upload_failed">Image upload failed: %1$s</string>
+    <string name="failed_to_process_image">Failed to process image</string>
+    <string name="saving">Saving...</string>
+    <string name="business_added_successfully">Business added successfully</string>
+    <string name="failed_to_add_business">Failed to add business: %1$s</string>
+    <string name="failed_to_load_image">Failed to load image</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: EDIT -->
+    <!-- ============================================ -->
+    <string name="select_a_business_to_edit">Select a business to edit</string>
+    <string name="please_select_a_business_to_edit">Please select a business to edit</string>
+    <string name="updating">Updating...</string>
+    <string name="business_updated_successfully">Business updated successfully</string>
+    <string name="failed_to_update_business">Failed to update business: %1$s</string>
+    <string name="please_select_a_business_to_delete">Please select a business to delete</string>
+    <string name="confirm_delete_business">Are you sure you want to delete %1$s? This action cannot be undone.</string>
+    <string name="deleting">Deleting...</string>
+    <string name="business_deleted_successfully">Business deleted successfully</string>
+    <string name="failed_to_delete_business">Failed to delete business</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: PREVIEW -->
+    <!-- ============================================ -->
+    <string name="preview_business">Preview Business</string>
+    <string name="preview_your_business">Preview Your Business</string>
+    <string name="select_a_business_to_preview">Select a business to preview</string>
+    <string name="no_businesses_to_preview">You don\'t have any businesses to preview</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: MANAGE / LIST -->
+    <!-- ============================================ -->
+    <string name="manage_businesses">Manage Businesses</string>
+    <string name="manage_your_businesses">Manage Your Businesses</string>
+    <string name="failed_to_load_businesses">Failed to load businesses</string>
+    <string name="select_a_business">Select a business</string>
+    <string name="need_to_create_business_first">You need to create a business first</string>
+    <string name="please_select_a_business">Please select a business</string>
+    <string name="no_businesses_found">No businesses found</string>
+    <string name="no_businesses_found_for_category">No businesses found for %1$s</string>
+    <string name="error_loading_businesses">Error loading businesses</string>
+    <string name="error_loading_businesses_retry">Error loading businesses. Please try again.</string>
+    <string name="no_businesses_yet">You don\'t have any businesses yet</string>
+    <string name="filter_all_businesses">All Businesses</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS DISPLAY (profile / follow / rate) -->
+    <!-- ============================================ -->
+    <string name="followers">Followers</string>
+    <string name="follow">Follow</string>
+    <string name="unfollow">Unfollow</string>
+    <string name="information">Information</string>
+    <string name="posts">Posts</string>
+    <string name="videos">Videos</string>
+    <string name="rate">Rate</string>
+    <string name="rating">Rating</string>
+    <string name="no_followers_yet">No followers yet</string>
+    <string name="cannot_follow_not_authenticated">Cannot follow: User not authenticated</string>
+    <string name="now_following">Following %1$s</string>
+    <string name="failed_to_follow">Failed to follow</string>
+    <string name="unfollowed_business">Unfollowed %1$s</string>
+    <string name="failed_to_unfollow">Failed to unfollow</string>
+    <string name="followers_of">Followers of %1$s</string>
+    <string name="invalid_business">Invalid business</string>
+    <string name="failed_to_load_followers">Failed to load followers</string>
+    <string name="error_loading_followers">Error loading followers</string>
+    <string name="no_posts_yet">No posts yet</string>
+    <string name="failed_to_load_posts">Failed to load posts: %1$s</string>
+    <string name="failed_to_load_posts_simple">Failed to load posts</string>
+    <string name="zero_stars">0 stars</string>
+    <string name="one_star">1 star</string>
+    <string name="n_stars">%1$d stars</string>
+    <string name="user_not_authenticated">User not authenticated</string>
+    <string name="please_select_a_rating">Please select a rating</string>
+    <string name="rating_updated">Rating updated!</string>
+    <string name="failed_to_update_rating">Failed to update rating</string>
+    <string name="rating_submitted">Rating submitted!</string>
+    <string name="failed_to_submit_rating">Failed to submit rating</string>
+    <string name="no_ratings_yet">No ratings yet</string>
+    <string name="unknown_business">Unknown Business</string>
+    <string name="error_loading_business">Error loading business</string>
+
+    <!-- ============================================ -->
+    <!-- POSTS -->
+    <!-- ============================================ -->
+    <string name="create_post">Create Post</string>
+    <string name="create_new_post">Create New Post</string>
+    <string name="post">POST</string>
+    <string name="post_button_label">POST</string>
+    <string name="caption">Caption</string>
+    <string name="write_a_caption">Write a caption…</string>
+    <string name="tap_to_select_photo">Tap to select photo</string>
+    <string name="add_photos">Add Photos</string>
+    <string name="no_photos_selected">No photos selected</string>
+    <string name="photos_selected_count">%1$d/10 photos selected</string>
+    <string name="max_photos_reached">You can select up to 10 photos</string>
+    <string name="_0_likes">0 likes</string>
+    <string name="likes">Likes</string>
+    <string name="n_likes">%1$d likes</string>
+    <string name="no_likes_yet">No likes yet</string>
+    <string name="caption_text_goes_here">Caption text goes here</string>
+    <string name="business_name_caption_text_goes_here">Business Name Caption text goes here…</string>
+    <string name="_2_hours_ago">2 hours ago</string>
+    <string name="please_write_a_caption">Please write a caption</string>
+    <string name="please_select_an_image">Please select an image</string>
+    <string name="uploading">Uploading...</string>
+    <string name="upload_failed">Upload failed: %1$s</string>
+    <string name="post_created_successfully">Post created successfully!</string>
+    <string name="failed_to_create_post">Failed to create post: %1$s</string>
+    <string name="update_post">Update Post</string>
+    <string name="failed_to_update_post">Failed to update post</string>
+    <string name="confirm_delete_post">Are you sure you want to delete this post?</string>
+    <string name="post_updated_successfully">Post updated successfully!</string>
+    <string name="post_deleted_successfully">Post deleted successfully</string>
+    <string name="failed_to_delete_post">Failed to delete post</string>
+    <string name="delete_post">Delete Post</string>
+    <string name="edit_post">Edit Post</string>
+
+    <!-- ============================================ -->
+    <!-- COMMENTS -->
+    <!-- ============================================ -->
+    <string name="comments">Comments</string>
+    <string name="no_comments_yet">No comments yet. Be the first!</string>
+    <string name="add_a_comment">Add a comment...</string>
+    <string name="reply">Reply</string>
+    <string name="delete_comment">Delete Comment</string>
+    <string name="confirm_delete_generic">Are you sure?</string>
+    <string name="default_user_label">User</string>
+    <string name="replying_to">Replying to %1$s</string>
+    <string name="please_write_something">Please write something</string>
+    <string name="please_login_to_comment">Please login to comment</string>
+    <string name="failed_to_post_comment">Failed to post comment</string>
+    <string name="failed_to_delete_comment">Failed to delete comment</string>
+    <string name="unknown_label">Unknown</string>
+    <string name="add_comment">+ Add comment</string>
+
+    <!-- ============================================ -->
+    <!-- RATING & REVIEWS -->
+    <!-- ============================================ -->
+    <string name="rate_this_business">Rate this Business</string>
+    <string name="_0_stars">0 stars</string>
+    <string name="submit">Submit</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- ============================================ -->
+    <!-- APPOINTMENTS -->
+    <!-- ============================================ -->
+    <string name="appointment_description">Description of the appointment...</string>
+    <string name="appointment_details">Appointment Details</string>
+    <string name="business_information">Business Information</string>
+    <string name="map">Map</string>
+    <string name="requested_date_and_time">Requested Date and Time</string>
+    <string name="description">Description</string>
+    <string name="alternative_date_suggested">Alternative Date Suggested</string>
+    <string name="accept_appointment">✓ Accept Appointment</string>
+    <string name="reject_appointment">✗ Reject Appointment</string>
+    <string name="suggest_alternative_date">📅 Suggest Alternative Date</string>
+    <string name="select_date">Select Date</string>
+    <string name="select_time">Select Time</string>
+    <string name="submit_suggestion">Submit Suggestion</string>
+    <string name="status_pending">Status: PENDING</string>
+    <string name="reason_for_rejection">Reason for rejection...</string>
+    <string name="appointment_description_hint">Appointment description...</string>
+    <string name="book_appointment">Book Appointment</string>
+    <string name="submit_appointment">Submit Appointment</string>
+    <string name="appointment_reason_hint">Enter reason for appointment or any special requests...</string>
+    <string name="date_placeholder">--/--/----</string>
+    <string name="time_placeholder">--:--</string>
+    <string name="manage_appointments">Manage Appointments</string>
+    <string name="filter_by_business">Filter by Business</string>
+    <string name="filter_by_status">Filter by Status</string>
+    <string name="no_appointments_found">No appointments found</string>
+    <string name="my_appointments">My Appointments</string>
+    <string name="accept_suggested_date">Accept Suggested Date</string>
+    <string name="cancel_appointment">Cancel Appointment</string>
+    <string name="cancel_accepted_appointment">Cancel Accepted Appointment</string>
+    <string name="status_pending_label">PENDING</string>
+    <string name="status_accepted_label">ACCEPTED</string>
+    <string name="status_rejected_label">REJECTED</string>
+    <string name="status_suggested_label">SUGGESTED</string>
+    <string name="please_select_a_date">Please select a date</string>
+    <string name="please_select_a_time">Please select a time</string>
+    <string name="please_enter_a_description">Please enter a description</string>
+    <string name="submitting">Submitting...</string>
+    <string name="appointment_submitted_successfully">Appointment request submitted successfully!</string>
+    <string name="status_cancelled_label">CANCELLED</string>
+    <string name="appointment_cancelled_notification_title">Appointment Cancelled</string>
+    <string name="appointment_cancelled_notification_body">A customer cancelled their appointment at %1$s</string>
+    <string name="filter_status_cancelled">Cancelled</string>
+
+    <string name="invalid_appointment">Invalid appointment</string>
+    <string name="appointment_not_found">Appointment not found</string>
+    <string name="failed_to_parse_appointment">Failed to parse appointment</string>
+    <string name="failed_to_load_appointment">Failed to load appointment</string>
+    <string name="status_prefix">Status: %1$s</string>
+    <string name="suggested_prefix">Suggested: %1$s</string>
+    <string name="time_prefix">Time: %1$s</string>
+    <string name="user_prefix">User: %1$s</string>
+    <string name="appointment_accepted">Appointment accepted!</string>
+    <string name="appointment_rejected">Appointment rejected</string>
+    <string name="alternative_date_suggested_msg">Alternative date suggested</string>
+    <string name="failed_to_update_appointment">Failed to update appointment</string>
+    <string name="filter_all_statuses">All Statuses</string>
+    <string name="no_appointments_yet">No appointments yet</string>
+    <string name="failed_to_load_appointments">Failed to load appointments</string>
+    <string name="error_loading_appointments">Error loading appointments</string>
+    <string name="no_appointments_found_with_filters">No appointments found with current filters</string>
+    <string name="requested_date_prefix">Requested Date: %1$s</string>
+    <string name="requested_time_prefix">Requested Time: %1$s</string>
+    <string name="date_placeholder_dash">-</string>
+    <string name="suggested_date_prefix">Suggested Date: %1$s</string>
+    <string name="suggested_time_prefix">Suggested Time: %1$s</string>
+    <string name="no_suggested_date_to_accept">No suggested date to accept</string>
+    <string name="suggested_date_accepted">Suggested date accepted!</string>
+    <string name="failed_to_accept_suggested_date">Failed to accept suggested date</string>
+    <string name="appointment_cancelled">Appointment cancelled</string>
+    <string name="failed_to_cancel_appointment">Failed to cancel appointment</string>
+    <string name="pending">PENDING</string>
+    <string name="date_label_emoji">📅 Date: </string>
+    <string name="time_label_emoji">🕐 Time: </string>
+
+    <!-- ============================================ -->
+    <!-- MY APPOINTMENTS (user side) -->
+    <!-- ============================================ -->
+
+    <!-- ============================================ -->
+    <!-- NOTIFICATIONS -->
+    <!-- ============================================ -->
+    <string name="mark_all_as_read">Mark all as read</string>
+    <string name="no_notifications_yet">No notifications yet</string>
+    <string name="mark_as_read">Mark as read</string>
+    <string name="just_now">now</string>
+    <string name="time_minutes">m</string>
+    <string name="time_hours">h</string>
+    <string name="time_days">d</string>
+
+
+    <!-- ============================================ -->
+    <!-- SEARCH -->
+    <!-- ============================================ -->
+    <string name="search_businesses">Search businesses...</string>
+    <string name="search_for_businesses">Search for businesses by name, category, or location</string>
+    <string name="no_results_found">No results found</string>
+    <string name="distance_km">%1$d km</string>
+    <string name="locating_with_pin">📍 Locating...</string>
+    <string name="nearby_with_pin">📍 Nearby</string>
+    <string name="could_not_get_location">Could not get location. Please make sure GPS is enabled.</string>
+    <string name="no_businesses_available_yet">No businesses available yet</string>
+    <string name="no_businesses_found_within_km">No businesses found within %1$d km</string>
+
+    <!-- ============================================ -->
+    <!-- STATISTICS -->
+    <!-- ============================================ -->
+    <string name="view_statistics">View Statistics</string>
+    <string name="my_statistics">My Statistics</string>
+    <string name="overview">Overview</string>
+    <string name="businesses">Businesses</string>
+    <string name="total_likes">Total Likes</string>
+    <string name="total_followers">Total Followers</string>
+    <string name="ratings">Ratings</string>
+    <string name="average_rating">Average Rating</string>
+    <string name="total_ratings">Total Ratings</string>
+    <string name="highlights">Highlights</string>
+    <string name="most_liked_post">Most Liked Post:</string>
+    <string name="best_rated_business">Best Rated Business:</string>
+    <string name="caption_with_likes">%1$s (%2$d likes)</string>
+
+    <!-- ============================================ -->
+    <!-- ABOUT US -->
+    <!-- ============================================ -->
+    <string name="about_ace_of_business">About Ace of Business</string>
+    <string name="what_we_do">What We Do</string>
+    <string name="what_we_do_text">Ace of Business is a comprehensive platform designed to connect local businesses with customers. We provide tools for businesses to showcase their services, engage with followers, and grow their customer base through posts, ratings, and real-time updates.</string>
+    <string name="key_features">Key Features</string>
+    <string name="key_features_text">• Create and manage multiple business profiles\n• Share posts with photos and updates\n• Receive ratings and reviews from customers\n• Track followers and engagement\n• Categorized business listings\n• Real-time notifications and updates</string>
+    <string name="about_the_developer">About the Developer</string>
+    <string name="about_dev_text">Developed with passion to support local businesses and entrepreneurs. Our mission is to provide an easy-to-use platform that helps businesses grow and connect with their community.</string>
+    <string name="email_contact">Contact: aobsupport@gmail.com</string>
+
+    <!-- ============================================ -->
+    <!-- HELP CENTER -->
+    <!-- ============================================ -->
+    <string name="help_center">Help Center</string>
+    <string name="here_to_help">We\'re here to help! Send us your questions or concerns.</string>
+    <string name="your_name">Your Name</string>
+    <string name="enter_your_name">Enter your name</string>
+    <string name="your_email">Your Email</string>
+    <string name="your_email_example_com">your.email@example.com</string>
+    <string name="subject_asterisk">Subject *</string>
+    <string name="brief_description_of_your_issue">Brief description of your issue</string>
+    <string name="message">Message *</string>
+    <string name="please_provide_details_about_your_inquiry">Please provide details about your inquiry…</string>
+    <string name="email_support">We typically respond within 24–48 hours.\nFor urgent matters, email us at: support@aceofbusiness.com</string>
+    <string name="sending">Sending...</string>
+    <string name="please_enter_name">Please enter your name</string>
+    <string name="please_enter_subject">Please enter a subject</string>
+    <string name="please_enter_message">Please enter your message</string>
+    <string name="message_sent_success">Your message has been sent successfully!</string>
+    <string name="message_sent_failed">Failed to send message. Please try again.</string>
+    <string name="help_category_technical_issue">Technical Issue</string>
+    <string name="help_category_business_account_help">Business Account Help</string>
+    <string name="help_category_feature_request">Feature Request</string>
+    <string name="help_category_report_problem">Report a Problem</string>
+    <string name="help_category_general_inquiry">General Inquiry</string>
+    <string name="help_category_other">Other</string>
+
+    <!-- ============================================ -->
+    <!-- USER PROFILE -->
+    <!-- ============================================ -->
+    <string name="failed_to_load_user_data">Failed to load user data: %1$s</string>
+
+    <!-- ============================================ -->
+    <!-- HOME / MISC -->
+    <!-- ============================================ -->
+    <string name="business_is_null">Business is null</string>
+    <string name="invalid_post">Invalid post</string>
+    <string name="failed_to_load_likes">Failed to load likes</string>
+    <string name="error_loading_likes">Error loading likes</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+
+    <!-- ============================================ -->
+    <!-- COMMON ACTIONS -->
+    <!-- ============================================ -->
+    <string name="call">Call</string>
+    <string name="directions">Directions</string>
+    <string name="ok">OK</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="save">Save</string>
+    <string name="close">Close</string>
+    <string name="done">Done</string>
+    <string name="loading">Loading…</string>
+    <string name="error">Error</string>
+    <string name="delete">Delete</string>
+
+    <!-- ============================================ -->
+    <!-- GENERIC / PLACEHOLDER (check XML layout usage) -->
+    <!-- ============================================ -->
+    <string name="videos_coming_soon">Videos coming soon…</string>
+    <string name="no_connection_title">No Internet Connection</string>
+    <string name="no_connection_message">Please check your connection and try again.</string>
+    <string name="retry">Retry</string>
+
+    <string name="delete_account">Delete account</string>
+    <string name="delete_account_message">Your account and all your data will be permanently deleted: businesses, posts, comments, likes, follows, ratings and appointments. This cannot be undone.</string>
+    <string name="account_deleted">Your account has been deleted</string>
+    <string name="delete_account_failed">Could not delete account. Please try again.</string>
+
+</resources>

@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ============================================ -->
+    <!-- APP NAME -->
+    <!-- ============================================ -->
+    <string name="app_name">Ace Of Business</string>
+    <string name="ace_of_business">Ace Of Business</string>
+
+    <!-- ============================================ -->
+    <!-- AUTHENTICATION -->
+    <!-- ============================================ -->
+    <string name="email">Email</string>
+    <string name="password">Κωδικός</string>
+    <string name="login">Σύνδεση</string>
+    <string name="create_account">Δημιουργία Λογαριασμού</string>
+    <string name="business_account">Επαγγελματικός Λογαριασμός</string>
+    <string name="register">Εγγραφή</string>
+    <string name="username_password_empty">Το όνομα χρήστη και ο κωδικός δεν μπορούν να είναι κενά</string>
+    <string name="password_min_length">Ο κωδικός πρέπει να έχει περισσότερους από 5 χαρακτήρες</string>
+    <string name="invalid_email_address">Μη έγκυρη διεύθυνση email</string>
+    <string name="logging_in">Σύνδεση...</string>
+    <string name="wrong_credentials">Λανθασμένα στοιχεία σύνδεσης</string>
+    <string name="reset_password">Επαναφορά Κωδικού</string>
+    <string name="enter_your_email">Εισάγετε το email σας</string>
+    <string name="send">Αποστολή</string>
+    <string name="please_enter_valid_email">Παρακαλώ εισάγετε ένα έγκυρο email</string>
+    <string name="reset_email_sent">Το email επαναφοράς στάλθηκε! Ελέγξτε τα εισερχόμενά σας.</string>
+    <string name="failed_to_send_reset_email">Αποτυχία αποστολής email επαναφοράς</string>
+    <string name="set_new_password">Ορισμός Νέου Κωδικού</string>
+    <string name="enter_new_password_below">Εισάγετε τον νέο κωδικό σας παρακάτω</string>
+    <string name="new_password">Νέος κωδικός</string>
+    <string name="update_password">Ενημέρωση Κωδικού</string>
+    <string name="password_min_length_6">Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες</string>
+    <string name="password_updated_successfully">Ο κωδικός ενημερώθηκε επιτυχώς!</string>
+    <string name="failed_to_update_password">Αποτυχία ενημέρωσης κωδικού</string>
+    <string name="error_with_message">Σφάλμα: %1$s</string>
+    <string name="please_fill_all_fields">Παρακαλώ συμπληρώστε όλα τα πεδία</string>
+    <string name="registering">Εγγραφή...</string>
+    <string name="failed_to_save_user_data">Αποτυχία αποθήκευσης στοιχείων χρήστη: %1$s</string>
+    <string name="registration_failed">Η εγγραφή απέτυχε: %1$s</string>
+    <string name="registration_success">Η εγγραφή ολοκληρώθηκε επιτυχώς!</string>
+    <string name="login_success">Η σύνδεση ήταν επιτυχής!</string>
+    <string name="login_failed">Η σύνδεση απέτυχε</string>
+    <string name="forgot_password">Ξεχάσατε τον κωδικό;</string>
+
+    <!-- ============================================ -->
+    <!-- NAVIGATION & MENU -->
+    <!-- ============================================ -->
+    <string name="profile">Προφίλ</string>
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="logout">Αποσύνδεση</string>
+    <string name="about_us">Σχετικά με Εμάς</string>
+    <string name="help">Βοήθεια</string>
+    <string name="language">Γλώσσα</string>
+    <string name="feed">Ροή</string>
+    <string name="search">Αναζήτηση</string>
+    <string name="categories">Κατηγορίες</string>
+    <string name="notifications">Ειδοποιήσεις</string>
+    <string name="info">Πληροφορίες</string>
+
+    <!-- ============================================ -->
+    <!-- LANGUAGE -->
+    <!-- ============================================ -->
+    <string name="select_language">Επιλογή Γλώσσας</string>
+    <string name="language_changed">Η γλώσσα άλλαξε επιτυχώς</string>
+
+    <!-- ============================================ -->
+    <!-- CATEGORIES -->
+    <!-- ============================================ -->
+    <string name="category">Κατηγορία</string>
+    <string name="choose_your_category">Επιλέξτε την Κατηγορία σας</string>
+    <string name="select_category">Επιλογή Κατηγορίας</string>
+    <string name="please_select_category">Παρακαλώ επιλέξτε μια κατηγορία</string>
+    <string name="category_asterisk">Κατηγορία *</string>
+    <string name="search_categories">Αναζήτηση κατηγοριών...</string>
+    <string name="selecte_a_category_to_view_businesses">Επιλέξτε μια κατηγορία για να δείτε επιχειρήσεις</string>
+
+
+    <string-array name="categories">
+        <item>κομμωτής/αισθητικός</item>
+        <item>μόδα</item>
+        <item>κατάστημα</item>
+        <item>γιατρός</item>
+        <item>ιδιωτικό σχολείο</item>
+        <item>διακοσμητής</item>
+        <item>σύμβουλος</item>
+        <item>γραφείο</item>
+        <item>μηχανικός αυτοκινήτων</item>
+        <item>μουσείο</item>
+        <item>εκπαιδευτής ζώων</item>
+        <item>ηλεκτρολόγος</item>
+        <item>ξενοδοχείο</item>
+        <item>εστιατόριο</item>
+        <item>καφετέρια</item>
+        <item>μπαρ</item>
+        <item>αρτοποιείο</item>
+        <item>σούπερ μάρκετ</item>
+        <item>κατάστημα ρούχων</item>
+        <item>βιβλιοπωλείο</item>
+        <item>φαρμακείο</item>
+        <item>γυμναστήριο</item>
+        <item>σπα</item>
+        <item>φωτογράφος</item>
+        <item>διοργανωτής εκδηλώσεων</item>
+        <item>μεσιτικό γραφείο</item>
+        <item>κατασκευαστική εταιρεία</item>
+        <item>υδραυλικός</item>
+        <item>ξυλουργός</item>
+        <item>υπηρεσίες καθαρισμού</item>
+        <item>υπηρεσίες πληροφορικής</item>
+        <item>προγραμματιστής ιστοσελίδων</item>
+        <item>μηχανικός</item>
+        <item>δικηγόρος</item>
+        <item>λογιστής</item>
+        <item>ασφαλιστικό γραφείο</item>
+        <item>ταξιδιωτικό γραφείο</item>
+        <item>σχολή ξένων γλωσσών</item>
+        <item>σχολή χορού</item>
+        <item>σχολή μουσικής</item>
+        <item>στούντιο τατουάζ</item>
+        <item>γκαλερί τέχνης</item>
+        <item>θέατρο</item>
+        <item>σινεμά</item>
+        <item>ανθοπωλείο</item>
+        <item>κατάστημα κατοικίδιων</item>
+        <item>αγρόκτημα</item>
+        <item>οινοποιείο</item>
+        <item>ΜΚΟ</item>
+        <item>υπηρεσία διανομής</item>
+        <item>τράπεζα</item>
+    </string-array>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: FIELDS & FORMS -->
+    <!-- ============================================ -->
+    <string name="business_name">Όνομα Επιχείρησης</string>
+    <string name="business_description">Περιγραφή Επιχείρησης</string>
+    <string name="business_address">Διεύθυνση Επιχείρησης</string>
+    <string name="business_phone">Τηλέφωνο Επιχείρησης</string>
+    <string name="business_email">Email Επιχείρησης</string>
+    <string name="phone_number">Αριθμός Τηλεφώνου</string>
+    <string name="add_business">Προσθήκη Επιχείρησης</string>
+    <string name="update_business">Ενημέρωση Επιχείρησης</string>
+    <string name="delete_business">Διαγραφή Επιχείρησης</string>
+    <string name="edit_business">Επεξεργασία Επιχείρησης</string>
+    <string name="add_new_business">Προσθήκη Νέας Επιχείρησης</string>
+    <string name="create_new_business">Δημιουργία Νέας Επιχείρησης</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: CREATE -->
+    <!-- ============================================ -->
+    <string name="add_profile_image">Προσθήκη Φωτογραφίας Προφίλ</string>
+    <string name="change_profile_image">Αλλαγή Φωτογραφίας Προφίλ</string>
+    <string name="change_image">Αλλαγή Εικόνας</string>
+    <string name="uploading_image">Μεταφόρτωση εικόνας...</string>
+    <string name="image_upload_failed">Η μεταφόρτωση εικόνας απέτυχε: %1$s</string>
+    <string name="failed_to_process_image">Αποτυχία επεξεργασίας εικόνας</string>
+    <string name="saving">Αποθήκευση...</string>
+    <string name="business_added_successfully">Η επιχείρηση προστέθηκε επιτυχώς</string>
+    <string name="failed_to_add_business">Αποτυχία προσθήκης επιχείρησης: %1$s</string>
+    <string name="failed_to_load_image">Αποτυχία φόρτωσης εικόνας</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: EDIT -->
+    <!-- ============================================ -->
+    <string name="select_a_business_to_edit">Επιλέξτε μια επιχείρηση για επεξεργασία</string>
+    <string name="please_select_a_business_to_edit">Παρακαλώ επιλέξτε μια επιχείρηση για επεξεργασία</string>
+    <string name="updating">Ενημέρωση...</string>
+    <string name="business_updated_successfully">Η επιχείρηση ενημερώθηκε επιτυχώς</string>
+    <string name="failed_to_update_business">Αποτυχία ενημέρωσης επιχείρησης: %1$s</string>
+    <string name="please_select_a_business_to_delete">Παρακαλώ επιλέξτε μια επιχείρηση για διαγραφή</string>
+    <string name="confirm_delete_business">Είστε σίγουροι ότι θέλετε να διαγράψετε το %1$s; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <string name="deleting">Διαγραφή...</string>
+    <string name="business_deleted_successfully">Η επιχείρηση διαγράφηκε επιτυχώς</string>
+    <string name="failed_to_delete_business">Αποτυχία διαγραφής επιχείρησης</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: PREVIEW -->
+    <!-- ============================================ -->
+    <string name="preview_business">Προεπισκόπηση Επιχείρησης</string>
+    <string name="preview_your_business">Προεπισκόπηση της Επιχείρησής σας</string>
+    <string name="select_a_business_to_preview">Επιλέξτε μια επιχείρηση για προεπισκόπηση</string>
+    <string name="no_businesses_to_preview">Δεν έχετε καμία επιχείρηση για προεπισκόπηση</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS: MANAGE / LIST -->
+    <!-- ============================================ -->
+    <string name="manage_businesses">Διαχείριση Επιχειρήσεων</string>
+    <string name="manage_your_businesses">Διαχειριστείτε τις Επιχειρήσεις σας</string>
+    <string name="failed_to_load_businesses">Αποτυχία φόρτωσης επιχειρήσεων</string>
+    <string name="select_a_business">Επιλέξτε μια επιχείρηση</string>
+    <string name="need_to_create_business_first">Πρέπει πρώτα να δημιουργήσετε μια επιχείρηση</string>
+    <string name="please_select_a_business">Παρακαλώ επιλέξτε μια επιχείρηση</string>
+    <string name="no_businesses_found">Δεν βρέθηκαν επιχειρήσεις</string>
+    <string name="no_businesses_found_for_category">Δεν βρέθηκαν επιχειρήσεις για %1$s</string>
+    <string name="error_loading_businesses">Σφάλμα φόρτωσης επιχειρήσεων</string>
+    <string name="error_loading_businesses_retry">Σφάλμα φόρτωσης επιχειρήσεων. Παρακαλώ δοκιμάστε ξανά.</string>
+    <string name="no_businesses_yet">Δεν έχετε καμία επιχείρηση ακόμα</string>
+    <string name="filter_all_businesses">Όλες οι Επιχειρήσεις</string>
+
+    <!-- ============================================ -->
+    <!-- BUSINESS DISPLAY (profile / follow / rate) -->
+    <!-- ============================================ -->
+    <string name="followers">Ακόλουθοι</string>
+    <string name="follow">Ακολούθηση</string>
+    <string name="unfollow">Κατάργηση Ακολούθησης</string>
+    <string name="information">Πληροφορίες</string>
+    <string name="posts">Δημοσιεύσεις</string>
+    <string name="videos">Βίντεο</string>
+    <string name="rate">Βαθμολόγηση</string>
+    <string name="rating">Βαθμολογία</string>
+    <string name="no_followers_yet">Κανένας ακόλουθος ακόμα</string>
+    <string name="cannot_follow_not_authenticated">Δεν είναι δυνατή η ακολούθηση: Ο χρήστης δεν είναι συνδεδεμένος</string>
+    <string name="now_following">Ακολουθείτε τώρα το %1$s</string>
+    <string name="failed_to_follow">Αποτυχία ακολούθησης</string>
+    <string name="unfollowed_business">Καταργήθηκε η ακολούθηση του %1$s</string>
+    <string name="failed_to_unfollow">Αποτυχία κατάργησης ακολούθησης</string>
+    <string name="followers_of">Ακόλουθοι του %1$s</string>
+    <string name="invalid_business">Μη έγκυρη επιχείρηση</string>
+    <string name="failed_to_load_followers">Αποτυχία φόρτωσης ακολούθων</string>
+    <string name="error_loading_followers">Σφάλμα φόρτωσης ακολούθων</string>
+    <string name="no_posts_yet">Καμία δημοσίευση ακόμα</string>
+    <string name="failed_to_load_posts">Αποτυχία φόρτωσης δημοσιεύσεων: %1$s</string>
+    <string name="failed_to_load_posts_simple">Αποτυχία φόρτωσης δημοσιεύσεων</string>
+    <string name="zero_stars">0 αστέρια</string>
+    <string name="one_star">1 αστέρι</string>
+    <string name="n_stars">%1$d αστέρια</string>
+    <string name="user_not_authenticated">Ο χρήστης δεν είναι συνδεδεμένος</string>
+    <string name="please_select_a_rating">Παρακαλώ επιλέξτε μια βαθμολογία</string>
+    <string name="rating_updated">Η βαθμολογία ενημερώθηκε!</string>
+    <string name="failed_to_update_rating">Αποτυχία ενημέρωσης βαθμολογίας</string>
+    <string name="rating_submitted">Η βαθμολογία υποβλήθηκε!</string>
+    <string name="failed_to_submit_rating">Αποτυχία υποβολής βαθμολογίας</string>
+    <string name="no_ratings_yet">Καμία βαθμολογία ακόμα</string>
+    <string name="unknown_business">Άγνωστη Επιχείρηση</string>
+    <string name="error_loading_business">Σφάλμα φόρτωσης επιχείρησης</string>
+
+    <!-- ============================================ -->
+    <!-- POSTS -->
+    <!-- ============================================ -->
+    <string name="create_post">Δημιουργία Δημοσίευσης</string>
+    <string name="create_new_post">Δημιουργία Νέας Δημοσίευσης</string>
+    <string name="post">ΔΗΜΟΣΙΕΥΣΗ</string>
+    <string name="post_button_label">ΔΗΜΟΣΙΕΥΣΗ</string>
+    <string name="caption">Λεζάντα</string>
+    <string name="write_a_caption">Γράψτε μια λεζάντα…</string>
+    <string name="tap_to_select_photo">Πατήστε για επιλογή φωτογραφίας</string>
+    <string name="_0_likes">0 μου αρέσει</string>
+    <string name="likes">Μου αρέσει</string>
+    <string name="n_likes">%1$d μου αρέσει</string>
+    <string name="no_likes_yet">Κανένα "μου αρέσει" ακόμα</string>
+    <string name="caption_text_goes_here">Εδώ μπαίνει το κείμενο της λεζάντας</string>
+    <string name="business_name_caption_text_goes_here">Όνομα Επιχείρησης Εδώ μπαίνει η λεζάντα…</string>
+    <string name="_2_hours_ago">πριν από 2 ώρες</string>
+    <string name="please_write_a_caption">Παρακαλώ γράψτε μια λεζάντα</string>
+    <string name="please_select_an_image">Παρακαλώ επιλέξτε μια εικόνα</string>
+    <string name="uploading">Μεταφόρτωση...</string>
+    <string name="upload_failed">Η μεταφόρτωση απέτυχε: %1$s</string>
+    <string name="post_created_successfully">Η δημοσίευση δημιουργήθηκε επιτυχώς!</string>
+    <string name="failed_to_create_post">Αποτυχία δημιουργίας δημοσίευσης: %1$s</string>
+    <string name="update_post">Ενημέρωση Δημοσίευσης</string>
+    <string name="failed_to_update_post">Αποτυχία ενημέρωσης δημοσίευσης</string>
+    <string name="confirm_delete_post">Είστε σίγουροι ότι θέλετε να διαγράψετε αυτή τη δημοσίευση;</string>
+    <string name="post_updated_successfully">Η δημοσίευση ενημερώθηκε επιτυχώς!</string>
+    <string name="post_deleted_successfully">Η δημοσίευση διαγράφηκε επιτυχώς</string>
+    <string name="failed_to_delete_post">Αποτυχία διαγραφής δημοσίευσης</string>
+    <string name="delete_post">Διαγραφή Δημοσίευσης</string>
+    <string name="edit_post">Επεξεργασία Δημοσίευσης</string>
+
+    <!-- ============================================ -->
+    <!-- COMMENTS -->
+    <!-- ============================================ -->
+    <string name="comments">Σχόλια</string>
+    <string name="no_comments_yet">Κανένα σχόλιο ακόμα. Γίνετε ο πρώτος!</string>
+    <string name="add_a_comment">Προσθέστε ένα σχόλιο...</string>
+    <string name="reply">Απάντηση</string>
+    <string name="delete_comment">Διαγραφή Σχολίου</string>
+    <string name="confirm_delete_generic">Είστε σίγουροι;</string>
+    <string name="default_user_label">Χρήστης</string>
+    <string name="replying_to">Απάντηση στον/στην %1$s</string>
+    <string name="please_write_something">Παρακαλώ γράψτε κάτι</string>
+    <string name="please_login_to_comment">Παρακαλώ συνδεθείτε για να σχολιάσετε</string>
+    <string name="failed_to_post_comment">Αποτυχία δημοσίευσης σχολίου</string>
+    <string name="failed_to_delete_comment">Αποτυχία διαγραφής σχολίου</string>
+    <string name="unknown_label">Άγνωστο</string>
+    <string name="add_comment">+ Προσθήκη σχολίου</string>
+
+    <!-- ============================================ -->
+    <!-- RATING & REVIEWS -->
+    <!-- ============================================ -->
+    <string name="rate_this_business">Βαθμολογήστε αυτή την Επιχείρηση</string>
+    <string name="_0_stars">0 αστέρια</string>
+    <string name="submit">Υποβολή</string>
+    <string name="cancel">Ακύρωση</string>
+
+    <!-- ============================================ -->
+    <!-- APPOINTMENTS -->
+    <!-- ============================================ -->
+    <string name="appointment_description">Περιγραφή του ραντεβού...</string>
+    <string name="appointment_details">Λεπτομέρειες Ραντεβού</string>
+    <string name="business_information">Πληροφορίες Επιχείρησης</string>
+    <string name="map">Χάρτης</string>
+    <string name="requested_date_and_time">Αιτούμενη Ημερομηνία και Ώρα</string>
+    <string name="description">Περιγραφή</string>
+    <string name="alternative_date_suggested">Προτεινόμενη Εναλλακτική Ημερομηνία</string>
+    <string name="accept_appointment">✓ Αποδοχή Ραντεβού</string>
+    <string name="reject_appointment">✗ Απόρριψη Ραντεβού</string>
+    <string name="suggest_alternative_date">📅 Πρόταση Εναλλακτικής Ημερομηνίας</string>
+    <string name="select_date">Επιλογή Ημερομηνίας</string>
+    <string name="select_time">Επιλογή Ώρας</string>
+    <string name="submit_suggestion">Υποβολή Πρότασης</string>
+    <string name="status_pending">Κατάσταση: ΕΚΚΡΕΜΕΙ</string>
+    <string name="reason_for_rejection">Λόγος απόρριψης...</string>
+    <string name="appointment_description_hint">Περιγραφή ραντεβού...</string>
+    <string name="book_appointment">Κλείσιμο Ραντεβού</string>
+    <string name="submit_appointment">Υποβολή Ραντεβού</string>
+    <string name="appointment_reason_hint">Εισάγετε τον λόγο για το ραντεβού ή τυχόν ειδικά αιτήματα...</string>
+    <string name="date_placeholder">--/--/----</string>
+    <string name="time_placeholder">--:--</string>
+    <string name="manage_appointments">Διαχείριση Ραντεβού</string>
+    <string name="filter_by_business">Φιλτράρισμα κατά Επιχείρηση</string>
+    <string name="filter_by_status">Φιλτράρισμα κατά Κατάσταση</string>
+    <string name="no_appointments_found">Δεν βρέθηκαν ραντεβού</string>
+    <string name="my_appointments">Τα Ραντεβού μου</string>
+    <string name="accept_suggested_date">Αποδοχή Προτεινόμενης Ημερομηνίας</string>
+    <string name="cancel_appointment">Ακύρωση Ραντεβού</string>
+    <string name="status_pending_label">ΕΚΚΡΕΜΕΙ</string>
+    <string name="status_accepted_label">ΕΓΚΡΙΘΗΚΕ</string>
+    <string name="status_rejected_label">ΑΠΟΡΡΙΦΘΗΚΕ</string>
+    <string name="status_suggested_label">ΠΡΟΤΑΘΗΚΕ</string>
+    <string name="please_select_a_date">Παρακαλώ επιλέξτε μια ημερομηνία</string>
+    <string name="please_select_a_time">Παρακαλώ επιλέξτε μια ώρα</string>
+    <string name="please_enter_a_description">Παρακαλώ εισάγετε μια περιγραφή</string>
+    <string name="submitting">Υποβολή...</string>
+    <string name="appointment_submitted_successfully">Το αίτημα ραντεβού υποβλήθηκε επιτυχώς!</string>
+    <string name="invalid_appointment">Μη έγκυρο ραντεβού</string>
+    <string name="appointment_not_found">Το ραντεβού δεν βρέθηκε</string>
+    <string name="failed_to_parse_appointment">Αποτυχία επεξεργασίας ραντεβού</string>
+    <string name="failed_to_load_appointment">Αποτυχία φόρτωσης ραντεβού</string>
+    <string name="status_prefix">Κατάσταση: %1$s</string>
+    <string name="suggested_prefix">Προτεινόμενη: %1$s</string>
+    <string name="time_prefix">Ώρα: %1$s</string>
+    <string name="user_prefix">Χρήστης: %1$s</string>
+    <string name="appointment_accepted">Το ραντεβού εγκρίθηκε!</string>
+    <string name="appointment_rejected">Το ραντεβού απορρίφθηκε</string>
+    <string name="alternative_date_suggested_msg">Προτάθηκε εναλλακτική ημερομηνία</string>
+    <string name="failed_to_update_appointment">Αποτυχία ενημέρωσης ραντεβού</string>
+    <string name="filter_all_statuses">Όλες οι Καταστάσεις</string>
+    <string name="no_appointments_yet">Κανένα ραντεβού ακόμα</string>
+    <string name="failed_to_load_appointments">Αποτυχία φόρτωσης ραντεβού</string>
+    <string name="error_loading_appointments">Σφάλμα φόρτωσης ραντεβού</string>
+    <string name="no_appointments_found_with_filters">Δεν βρέθηκαν ραντεβού με τα τρέχοντα φίλτρα</string>
+    <string name="requested_date_prefix">Αιτούμενη Ημερομηνία: %1$s</string>
+    <string name="requested_time_prefix">Αιτούμενη Ώρα: %1$s</string>
+    <string name="date_placeholder_dash">-</string>
+    <string name="suggested_date_prefix">Προτεινόμενη Ημερομηνία: %1$s</string>
+    <string name="suggested_time_prefix">Προτεινόμενη Ώρα: %1$s</string>
+    <string name="no_suggested_date_to_accept">Δεν υπάρχει προτεινόμενη ημερομηνία για αποδοχή</string>
+    <string name="suggested_date_accepted">Η προτεινόμενη ημερομηνία έγινε αποδεκτή!</string>
+    <string name="failed_to_accept_suggested_date">Αποτυχία αποδοχής προτεινόμενης ημερομηνίας</string>
+    <string name="appointment_cancelled">Το ραντεβού ακυρώθηκε</string>
+    <string name="failed_to_cancel_appointment">Αποτυχία ακύρωσης ραντεβού</string>
+    <string name="pending">ΕΚΚΡΕΜΕΙ</string>
+    <string name="date_label_emoji">📅 Ημερομηνία: </string>
+    <string name="time_label_emoji">🕐 Ώρα: </string>
+
+    <!-- ============================================ -->
+    <!-- MY APPOINTMENTS (user side) -->
+    <!-- ============================================ -->
+
+    <!-- ============================================ -->
+    <!-- NOTIFICATIONS -->
+    <!-- ============================================ -->
+    <string name="mark_all_as_read">Σήμανση όλων ως αναγνωσμένα</string>
+    <string name="no_notifications_yet">Καμία ειδοποίηση ακόμα</string>
+    <string name="mark_as_read">Σήμανση ως αναγνωσμένο</string>
+    <string name="just_now">τώρα</string>
+    <string name="time_minutes">λ</string>
+    <string name="time_hours">ω</string>
+    <string name="time_days">η</string>
+
+    <!-- ============================================ -->
+    <!-- SEARCH -->
+    <!-- ============================================ -->
+    <string name="search_businesses">Αναζήτηση επιχειρήσεων...</string>
+    <string name="search_for_businesses">Αναζητήστε επιχειρήσεις με όνομα, κατηγορία ή τοποθεσία</string>
+    <string name="no_results_found">Δεν βρέθηκαν αποτελέσματα</string>
+    <string name="distance_km">%1$d χλμ</string>
+    <string name="locating_with_pin">📍 Εντοπισμός...</string>
+    <string name="nearby_with_pin">📍 Κοντά</string>
+    <string name="could_not_get_location">Δεν ήταν δυνατός ο εντοπισμός τοποθεσίας. Βεβαιωθείτε ότι το GPS είναι ενεργοποιημένο.</string>
+    <string name="no_businesses_available_yet">Δεν υπάρχουν ακόμα διαθέσιμες επιχειρήσεις</string>
+    <string name="no_businesses_found_within_km">Δεν βρέθηκαν επιχειρήσεις εντός %1$d χλμ</string>
+
+    <!-- ============================================ -->
+    <!-- STATISTICS -->
+    <!-- ============================================ -->
+    <string name="view_statistics">Προβολή Στατιστικών</string>
+    <string name="my_statistics">Τα Στατιστικά μου</string>
+    <string name="overview">Επισκόπηση</string>
+    <string name="businesses">Επιχειρήσεις</string>
+    <string name="total_likes">Σύνολο "Μου Αρέσει"</string>
+    <string name="total_followers">Σύνολο Ακολούθων</string>
+    <string name="ratings">Βαθμολογίες</string>
+    <string name="average_rating">Μέση Βαθμολογία</string>
+    <string name="total_ratings">Σύνολο Βαθμολογιών</string>
+    <string name="highlights">Κορυφαία Στοιχεία</string>
+    <string name="most_liked_post">Δημοσίευση με τα Περισσότερα "Μου Αρέσει":</string>
+    <string name="best_rated_business">Επιχείρηση με την Καλύτερη Βαθμολογία:</string>
+    <string name="caption_with_likes">%1$s (%2$d μου αρέσει)</string>
+
+    <!-- ============================================ -->
+    <!-- ABOUT US -->
+    <!-- ============================================ -->
+    <string name="about_ace_of_business">Σχετικά με το Ace of Business</string>
+    <string name="what_we_do">Τι Κάνουμε</string>
+    <string name="what_we_do_text">Το Ace of Business είναι μια ολοκληρωμένη πλατφόρμα σχεδιασμένη να συνδέει τοπικές επιχειρήσεις με πελάτες. Παρέχουμε εργαλεία στις επιχειρήσεις για να προβάλλουν τις υπηρεσίες τους, να επικοινωνούν με τους ακολούθους τους και να αναπτύσσουν την πελατειακή τους βάση μέσω δημοσιεύσεων, βαθμολογιών και ενημερώσεων σε πραγματικό χρόνο.</string>
+    <string name="key_features">Βασικά Χαρακτηριστικά</string>
+    <string name="key_features_text">• Δημιουργήστε και διαχειριστείτε πολλαπλά επαγγελματικά προφίλ\n• Μοιραστείτε δημοσιεύσεις με φωτογραφίες και ενημερώσεις\n• Λάβετε βαθμολογίες και κριτικές από πελάτες\n• Παρακολουθήστε ακολούθους και αλληλεπίδραση\n• Καταχωρίσεις επιχειρήσεων ανά κατηγορία\n• Ειδοποιήσεις και ενημερώσεις σε πραγματικό χρόνο</string>
+    <string name="about_the_developer">Σχετικά με τον Προγραμματιστή</string>
+    <string name="about_dev_text">Αναπτύχθηκε με πάθος για να υποστηρίξει τοπικές επιχειρήσεις και επιχειρηματίες. Η αποστολή μας είναι να παρέχουμε μια εύχρηστη πλατφόρμα που βοηθά τις επιχειρήσεις να αναπτυχθούν και να συνδεθούν με την κοινότητά τους.</string>
+    <string name="email_contact">Επικοινωνία: aobsupport@gmail.com</string>
+
+    <!-- ============================================ -->
+    <!-- HELP CENTER -->
+    <!-- ============================================ -->
+    <string name="help_center">Κέντρο Βοήθειας</string>
+    <string name="here_to_help">Είμαστε εδώ για να βοηθήσουμε! Στείλτε μας τις ερωτήσεις ή τις ανησυχίες σας.</string>
+    <string name="your_name">Το Όνομά σας</string>
+    <string name="enter_your_name">Εισάγετε το όνομά σας</string>
+    <string name="your_email">Το Email σας</string>
+    <string name="your_email_example_com">your.email@example.com</string>
+    <string name="subject_asterisk">Θέμα *</string>
+    <string name="brief_description_of_your_issue">Σύντομη περιγραφή του προβλήματός σας</string>
+    <string name="message">Μήνυμα *</string>
+    <string name="please_provide_details_about_your_inquiry">Παρακαλώ δώστε λεπτομέρειες σχετικά με το ερώτημά σας…</string>
+    <string name="email_support">Συνήθως απαντάμε εντός 24–48 ωρών.\nΓια επείγοντα θέματα, στείλτε email στο: support@aceofbusiness.com</string>
+    <string name="sending">Αποστολή...</string>
+    <string name="please_enter_name">Παρακαλώ εισάγετε το όνομά σας</string>
+    <string name="please_enter_subject">Παρακαλώ εισάγετε ένα θέμα</string>
+    <string name="please_enter_message">Παρακαλώ εισάγετε το μήνυμά σας</string>
+    <string name="message_sent_success">Το μήνυμά σας στάλθηκε επιτυχώς!</string>
+    <string name="message_sent_failed">Αποτυχία αποστολής μηνύματος. Παρακαλώ δοκιμάστε ξανά.</string>
+    <string name="help_category_technical_issue">Τεχνικό Πρόβλημα</string>
+    <string name="help_category_business_account_help">Βοήθεια Επαγγελματικού Λογαριασμού</string>
+    <string name="help_category_feature_request">Αίτημα Λειτουργίας</string>
+    <string name="help_category_report_problem">Αναφορά Προβλήματος</string>
+    <string name="help_category_general_inquiry">Γενικό Ερώτημα</string>
+    <string name="help_category_other">Άλλο</string>
+
+    <!-- ============================================ -->
+    <!-- USER PROFILE -->
+    <!-- ============================================ -->
+    <string name="failed_to_load_user_data">Αποτυχία φόρτωσης στοιχείων χρήστη: %1$s</string>
+
+    <!-- ============================================ -->
+    <!-- HOME / MISC -->
+    <!-- ============================================ -->
+    <string name="business_is_null">Η επιχείρηση είναι κενή</string>
+    <string name="invalid_post">Μη έγκυρη δημοσίευση</string>
+    <string name="failed_to_load_likes">Αποτυχία φόρτωσης "μου αρέσει"</string>
+    <string name="error_loading_likes">Σφάλμα φόρτωσης "μου αρέσει"</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- ============================================ -->
+    <!-- COMMON ACTIONS -->
+    <!-- ============================================ -->
+    <string name="call">Κλήση</string>
+    <string name="directions">Οδηγίες</string>
+    <string name="ok">ΟΚ</string>
+    <string name="yes">Ναι</string>
+    <string name="no">Όχι</string>
+    <string name="save">Αποθήκευση</string>
+    <string name="close">Κλείσιμο</string>
+    <string name="done">Τέλος</string>
+    <string name="loading">Φόρτωση…</string>
+    <string name="error">Σφάλμα</string>
+    <string name="delete">Διαγραφή</string>
+
+    <!-- ============================================ -->
+    <!-- GENERIC / PLACEHOLDER (check XML layout usage) -->
+    <!-- ============================================ -->
+    <string name="videos_coming_soon">Τα βίντεο έρχονται σύντομα…</string>
+
+    <string name="delete_account">Διαγραφή λογαριασμού</string>
+    <string name="delete_account_message">Ο λογαριασμός σας και όλα τα δεδομένα σας θα διαγραφούν οριστικά: επιχειρήσεις, αναρτήσεις, σχόλια, likes, ακόλουθοι, αξιολογήσεις και ραντεβού. Η ενέργεια δεν αναιρείται.</string>
+    <string name="account_deleted">Ο λογαριασμός σας διαγράφηκε</string>
+    <string name="delete_account_failed">Η διαγραφή του λογαριασμού απέτυχε. Δοκιμάστε ξανά.</string>
+</resources>
